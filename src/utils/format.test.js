@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatEuros, formatQty, plural, shoppingListText } from './format.js'
-import { buildCart } from './planner.js'
+import { formatEuros, formatQty, plural } from './format.js'
 
 // Intl utilise des espaces insécables : on les normalise pour comparer.
 const plain = (text) => text.replace(/[\u00a0\u202f]/g, ' ')
@@ -22,27 +21,5 @@ describe('format', () => {
     expect(plural(1, 'recette')).toBe('1 recette')
     expect(plural(3, 'recette')).toBe('3 recettes')
     expect(plural(3, 'repas')).toBe('3 repas')
-  })
-
-  it('produit une liste texte groupée par rayon', () => {
-    const { items, total } = buildCart(['toast_avocat_oeuf'], 'lidl')
-    expect(plain(shoppingListText({ items, total, storeId: 'lidl', meals: 1, people: 1 }))).toBe(
-      [
-        'Liste de courses Lidl (1 repas pour 1 personne)',
-        '',
-        'FRUITS & LÉGUMES',
-        '- Avocat : 1 × pièce, 0,95 €',
-        '- Citron : 1 × pièce, 0,39 €',
-        '- Tomate : 1 × pièce (≈ 120 g), 0,35 €',
-        '',
-        'ÉPICERIE',
-        '- Pain de mie : 1 × paquet 500 g (≈ 20 tranches), 1,09 €',
-        '',
-        'FRAIS',
-        '- Œufs : 1 × boîte de 6, 1,65 €',
-        '',
-        'Total estimé : 4,43 €',
-      ].join('\n'),
-    )
   })
 })

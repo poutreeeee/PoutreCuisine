@@ -1,36 +1,47 @@
 import { TriangleAlert } from 'lucide-react'
 import { storeName } from '../data/options.js'
 import { formatEuros, plural } from '../utils/format.js'
+import { ProgressBar } from './Controls.jsx'
 import Price from './Price.jsx'
 
-export default function Summary({ summary, plan }) {
-  const { total, perMeal, perPortion, savings } = summary
-  const budget = Math.round(plan.budget * 100)
+function OverBudget({ summary, plan, budget, extrasCents }) {
+  // minCost n'est connu que si rien (stock, prix, portions) n'a changé depuis la génération.
+  if (plan.minCost === null) {
+    return (
+      <>
+        <strong>Le budget est dépassé.</strong> Retire des portions, remplace une recette ou génère un nouveau plan.
+      </>
+    )
+  }
+  return (
+    <>
+      <strong>{formatEuros(budget)} ne suffisent pas.</strong> Pour {plan.meals.length} repas de{' '}
+      {plural(plan.people, 'personne')} chez {storeName(plan.storeId)}, il faut au moins{' '}
+      {formatEuros(plan.minCost + extrasCents)}
+      {extrasCents > 0 && ', articles hors repas compris'}.{' '}
+      {summary.total === plan.minCost ? 'Voici le panier le moins cher.' : 'Ton panier actuel dépasse ce minimum.'}
+    </>
+  )
+}
+
+export default function Summary({ ref, summary, plan, budget, total, extrasCents }) {
+  const { perPortion, portions, savings } = summary
   const over = total > budget
   const percent = Math.round((total / budget) * 100)
 
   return (
-    <section aria-label="Budget" className="px-5 pt-3">
+    <section ref={ref} aria-label="Budget" className="px-5 pt-3">
       {over && (
         <div role="alert" className="mb-4 flex gap-3 rounded-xl bg-alerte-clair p-4 text-alerte">
           <TriangleAlert size={22} className="mt-0.5 shrink-0" aria-hidden="true" />
           <p className="text-pretty">
-            {plan.minCost === null ? (
-              // Le plan tenait dans le budget quand il a été généré.
-              'Les prix ont été mis à jour et ce plan dépasse maintenant ton budget. Génère un nouveau plan.'
-            ) : (
-              <>
-                <strong>{formatEuros(budget)} ne suffisent pas.</strong> Pour {plan.recipeIds.length} repas de{' '}
-                {plural(plan.people, 'personne')} chez {storeName(plan.storeId)}, il faut au moins {formatEuros(plan.minCost)}.{' '}
-                {total === plan.minCost ? 'Voici le panier le moins cher.' : 'Ton panier actuel dépasse ce minimum.'}
-              </>
-            )}
+            <OverBudget summary={summary} plan={plan} budget={budget} extrasCents={extrasCents} />
           </p>
         </div>
       )}
 
       <div className="rounded-xl bg-white p-4">
-        <div className="flex items-end justify-between gap-3" aria-live="polite">
+        <div className="mb-4 flex items-end justify-between gap-3" aria-live="polite">
           <Price cents={total} size="lg" />
           <p className="pb-1 text-right text-doux">
             sur {formatEuros(budget)}
@@ -41,25 +52,17 @@ export default function Summary({ summary, plan }) {
           </p>
         </div>
 
-        <div
-          role="progressbar"
-          aria-label="Budget utilisé"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.min(percent, 100)}
-          aria-valuetext={`${percent} % du budget`}
-          className="mt-4 h-3 overflow-hidden rounded-full bg-trait"
-        >
-          <div
-            style={{ width: `${Math.min(percent, 100)}%` }}
-            className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${over ? 'bg-alerte' : 'bg-basilic'}`}
-          />
-        </div>
+        <ProgressBar label="Budget utilisé" percent={percent} valueText={`${percent} % du budget`} alert={over} />
+        {extrasCents > 0 && (
+          <p className="mt-2 text-sm text-doux">Dont {formatEuros(extrasCents)} d'articles hors repas.</p>
+        )}
 
         <dl className="mt-4 grid grid-cols-2 gap-4">
           <div>
             <dt className="text-sm text-doux">Coût moyen par repas</dt>
-            <dd className="font-display text-xl font-bold tabular-nums">{formatEuros(perMeal)}</dd>
+            <dd className="font-display text-xl font-bold tabular-nums">
+              {formatEuros(Math.round((summary.total * plan.people) / portions))}
+            </dd>
             {plan.people > 1 && <dd className="text-sm text-doux">soit {formatEuros(perPortion)} par personne</dd>}
           </div>
           <div>

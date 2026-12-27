@@ -1,8 +1,12 @@
 import { useState } from 'react'
-import { ArrowRight, ChefHat, Minus, Plus } from 'lucide-react'
+import { ArrowRight, ChefHat } from 'lucide-react'
 import { BUDGET, FILTERS, MEALS, PEOPLE, STORES, storeName } from '../data/options.js'
-import { plural } from '../utils/format.js'
+import { formatEuros, formatInteger, plural } from '../utils/format.js'
 import { filterRecipes } from '../utils/planner.js'
+import { describePlan } from '../utils/shopping.js'
+import { Chip, Fold, Stepper, Switch } from './Controls.jsx'
+import NutritionSettings from './NutritionSettings.jsx'
+import PantryPicker from './PantryPicker.jsx'
 
 const clampBudget = (value) => Math.min(BUDGET.max, Math.max(BUDGET.min, value))
 const mealNumbers = Array.from({ length: MEALS.max }, (_, i) => i + 1)
@@ -19,21 +23,25 @@ function Field({ title, aside, children }) {
   )
 }
 
-function StepButton({ label, icon: Icon, atLimit, onClick }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-disabled={atLimit}
-      onClick={atLimit ? undefined : onClick}
-      className={`flex size-12 items-center justify-center rounded-lg ${atLimit ? 'text-doux/40' : 'bg-basilic-clair text-basilic'}`}
-    >
-      <Icon size={22} strokeWidth={2.5} aria-hidden="true" />
-    </button>
-  )
+function goalsText({ goalKcal, goalProtein }) {
+  const goals = []
+  if (goalKcal !== null) goals.push(`${formatInteger(goalKcal)} kcal`)
+  if (goalProtein !== null) goals.push(`${goalProtein} g de protéines`)
+  return goals.join(', ') || 'Facultatif'
 }
 
-export default function HomeForm({ prefs, setPrefs, plan, onGenerate, onResume }) {
+export default function HomeForm({
+  prefs,
+  setPrefs,
+  plan,
+  extrasCents,
+  pantry,
+  onStock,
+  nutrition,
+  setNutrition,
+  onGenerate,
+  onResume,
+}) {
   // Texte en cours de frappe : il peut être vide ou hors limites jusqu'à la validation.
   const [budgetText, setBudgetText] = useState(String(prefs.budget))
   const update = (changes) => setPrefs({ ...prefs, ...changes })
@@ -84,7 +92,7 @@ export default function HomeForm({ prefs, setPrefs, plan, onGenerate, onResume }
           className="mt-5 flex min-h-12 items-center justify-between gap-3 rounded-xl bg-basilic-clair px-4 py-2.5 text-left font-medium text-basilic"
         >
           <span>
-            Reprendre mon plan : {plan.recipeIds.length} repas pour {plural(plan.people, 'personne')} chez {storeName(plan.storeId)}
+            Reprendre mon plan : {describePlan(plan)} chez {storeName(plan.storeId)}
           </span>
           <ArrowRight size={20} className="shrink-0" aria-hidden="true" />
         </button>
@@ -125,6 +133,11 @@ export default function HomeForm({ prefs, setPrefs, plan, onGenerate, onResume }
             <span>{BUDGET.min} €</span>
             <span>{BUDGET.sliderMax} €</span>
           </div>
+          {extrasCents > 0 && (
+            <p className="mt-2 text-sm text-doux">
+              Ce budget paie aussi tes articles hors repas : {formatEuros(extrasCents)}.
+            </p>
+          )}
         </Field>
 
         <Field title="Magasin">
@@ -173,36 +186,24 @@ export default function HomeForm({ prefs, setPrefs, plan, onGenerate, onResume }
 
         <Field title="Personnes par repas">
           <div className="flex items-center justify-between rounded-xl bg-white p-1.5">
-            <StepButton
-              label="Une personne de moins"
-              icon={Minus}
-              atLimit={prefs.people <= PEOPLE.min}
-              onClick={() => update({ people: prefs.people - 1 })}
-            />
-            <output className="font-display text-xl font-bold tabular-nums">{plural(prefs.people, 'personne')}</output>
-            <StepButton
-              label="Une personne de plus"
-              icon={Plus}
-              atLimit={prefs.people >= PEOPLE.max}
-              onClick={() => update({ people: prefs.people + 1 })}
-            />
+            <Stepper
+              value={prefs.people}
+              limits={PEOPLE}
+              less="Une personne de moins"
+              more="Une personne de plus"
+              onChange={(people) => update({ people })}
+            >
+              <span className="text-xl">{plural(prefs.people, 'personne')}</span>
+            </Stepper>
           </div>
         </Field>
 
         <Field title="Filtres" aside="Facultatif">
           <div className="flex flex-wrap gap-2">
             {FILTERS.map((filter) => (
-              <label key={filter.id} className="relative">
-                <input
-                  type="checkbox"
-                  checked={prefs.filters.includes(filter.id)}
-                  onChange={() => toggleFilter(filter.id)}
-                  className="peer sr-only"
-                />
-                <span className="flex min-h-11 items-center rounded-full border-2 border-trait bg-white px-4 font-medium peer-checked:border-basilic peer-checked:bg-basilic peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-basilic">
-                  {filter.name}
-                </span>
-              </label>
+              <Chip key={filter.id} checked={prefs.filters.includes(filter.id)} onChange={() => toggleFilter(filter.id)}>
+                {filter.name}
+              </Chip>
             ))}
           </div>
           {available < prefs.meals && (
@@ -211,6 +212,20 @@ export default function HomeForm({ prefs, setPrefs, plan, onGenerate, onResume }
             </p>
           )}
         </Field>
+
+        <div className="flex flex-col gap-3">
+          <Fold title="Déjà chez moi" aside={pantry.length > 0 ? plural(pantry.length, 'ingrédient') : 'Facultatif'}>
+            <PantryPicker pantry={pantry} onToggle={onStock} />
+          </Fold>
+          <Fold title="Nutrition" aside={goalsText(nutrition)}>
+            <NutritionSettings nutrition={nutrition} setNutrition={setNutrition} />
+            <div className="mt-3 border-t border-trait pt-1.5">
+              <Switch checked={nutrition.show} onChange={(show) => setNutrition((current) => ({ ...current, show }))}>
+                Afficher les macros des recettes
+              </Switch>
+            </div>
+          </Fold>
+        </div>
       </div>
 
       <div className="sticky bottom-0 -mx-5 mt-auto border-t border-trait bg-fond px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">

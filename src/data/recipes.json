@@ -21,7 +21,7 @@
     "steps": [
       "Cuire les spaghetti dans de l'eau salée.",
       "Dorer les lardons à sec dans une poêle.",
-      "Battre un œuf par personne avec la crème et le parmesan, poivrer.",
+      "Battre un œuf par portion avec la crème et le parmesan, poivrer.",
       "Hors du feu, mélanger les pâtes égouttées, les lardons et la sauce."
     ]
   },
@@ -58,7 +58,7 @@
       { "id": "huile_tournesol", "qty": 10 }, { "id": "herbes", "qty": 1 }
     ],
     "steps": [
-      "Dorer 6 min dans l'huile une courgette par personne, coupée en petits dés.",
+      "Dorer 6 min dans l'huile une courgette par portion, coupée en petits dés.",
       "Ajouter les gnocchis et les poêler 5 min.",
       "Parsemer d'herbes et de mozzarella en morceaux.",
       "Couvrir 1 min pour faire fondre et servir."
@@ -165,7 +165,7 @@
     ],
     "steps": [
       "Couper la carotte et la courgette en rondelles.",
-      "Cuire la carotte 10 min dans 30 cl d'eau par personne avec le bouillon, le cumin et les tomates.",
+      "Cuire la carotte 10 min dans 30 cl d'eau par portion avec le bouillon, le cumin et les tomates.",
       "Ajouter la courgette et les pois chiches, cuire encore 12 min.",
       "Verser sur la semoule gonflée à l'eau chaude."
     ]
@@ -205,9 +205,9 @@
     ],
     "steps": [
       "Cuire les œufs mollets, 6 min dans l'eau bouillante.",
-      "Écraser un avocat par personne avec le jus de citron, saler et poivrer.",
+      "Écraser un avocat par portion avec le jus de citron, saler et poivrer.",
       "Griller le pain et le tartiner d'avocat.",
-      "Ajouter une tomate par personne, en tranches, et les œufs coupés en deux."
+      "Ajouter une tomate par portion, en tranches, et les œufs coupés en deux."
     ]
   },
   {
@@ -244,7 +244,7 @@
     ],
     "steps": [
       "Cuire les lentilles 25 min à l'eau non salée, puis rincer à l'eau froide.",
-      "Cuire un œuf dur par personne, 10 min.",
+      "Cuire un œuf dur par portion, 10 min.",
       "Mélanger la moutarde, le vinaigre et l'huile d'olive.",
       "Assembler avec les carottes râpées, la feta et les œufs coupés en deux."
     ]
@@ -257,7 +257,7 @@
     ],
     "steps": [
       "Rincer et égoutter les pois chiches.",
-      "Couper en dés un demi-concombre et une tomate par personne, ainsi que la feta.",
+      "Couper en dés un demi-concombre et une tomate par portion, ainsi que la feta.",
       "Ajouter les olives, l'huile d'olive et le jus de citron.",
       "Mélanger, poivrer et servir frais."
     ]
@@ -271,8 +271,8 @@
     ],
     "steps": [
       "Cuire les pommes de terre en dés 15 min à l'eau, avec les haricots verts les 8 dernières minutes.",
-      "Cuire un œuf dur par personne, 10 min.",
-      "Couper une tomate par personne, égoutter le thon.",
+      "Cuire un œuf dur par portion, 10 min.",
+      "Couper une tomate par portion, égoutter le thon.",
       "Assembler le tout avec les olives, l'huile d'olive et le vinaigre."
     ]
   },
@@ -311,7 +311,7 @@
     "steps": [
       "Dorer les chipolatas à la poêle avec l'oignon émincé, 6 min.",
       "Ajouter les lentilles, la carotte en rondelles, le bouillon et le concentré de tomate.",
-      "Couvrir de 35 cl d'eau par personne et laisser mijoter 30 min.",
+      "Couvrir de 35 cl d'eau par portion et laisser mijoter 30 min.",
       "Servir avec la moutarde."
     ]
   },
@@ -336,7 +336,7 @@
     ],
     "steps": [
       "Couper les légumes en morceaux.",
-      "Les cuire 20 min dans 40 cl d'eau par personne avec le bouillon.",
+      "Les cuire 20 min dans 40 cl d'eau par portion avec le bouillon.",
       "Mixer avec la crème et poivrer.",
       "Servir avec le pain grillé à l'emmental."
     ]

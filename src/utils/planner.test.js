@@ -1,18 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import ingredients from '../data/ingredients.json'
 import recipes from '../data/recipes.json'
-import { AISLES, FILTERS, STORES } from '../data/options.js'
+import { AISLES, FILTERS, STAPLES, STORES } from '../data/options.js'
+import { averageMacros, macrosOf } from './nutrition.js'
 import {
   buildCart,
   cartCost,
+  createMarket,
   filterRecipes,
   findCheapest,
   generatePlan,
-  groupByAisle,
   portionCost,
   recipeById,
   replaceMeal,
   summarize,
+  toMeals,
 } from './planner.js'
 
 // Générateur pseudo-aléatoire à graine, pour des tests reproductibles.
@@ -26,12 +28,20 @@ function seeded(seed) {
   }
 }
 
+const allIds = recipes.map((r) => r.id)
+const market = (storeId, extra = {}) => createMarket({ storeId, ...extra })
+const lidl = market('lidl')
+const cost = (ids, m = lidl, people = 1) => cartCost(toMeals(ids, people), m)
+const cart = (ids, m = lidl, people = 1) => buildCart(toMeals(ids, people), m)
+const line = (items, id) => items.find((i) => i.ingredient.id === id)
+const idsOf = (plan) => plan.meals.map((m) => m.recipeId)
+
 const filterSets = [[], ...FILTERS.map((f) => [f.id]), ['vegetarien', 'rapide'], ['proteine', 'vegetarien', 'rapide']]
 
 describe('données', () => {
   it('a des identifiants uniques et des ingrédients complets', () => {
     expect(new Set(ingredients.map((i) => i.id)).size).toBe(ingredients.length)
-    expect(new Set(recipes.map((r) => r.id)).size).toBe(recipes.length)
+    expect(new Set(allIds).size).toBe(recipes.length)
     for (const i of ingredients) {
       expect(AISLES, i.id).toContain(i.aisle)
       expect(i.pack.size, i.id).toBeGreaterThan(0)
@@ -50,6 +60,7 @@ describe('données', () => {
       }
       for (const t of r.tags) expect(tags).toContain(t)
     }
+    for (const id of STAPLES) expect(known.has(id), id).toBe(true)
   })
 
   it('utilise chaque ingrédient dans au moins une recette', () => {
@@ -59,6 +70,10 @@ describe('données', () => {
 
   it('étiquette « rapide » exactement les recettes de moins de 20 min', () => {
     for (const r of recipes) expect(r.tags.includes('rapide'), r.id).toBe(r.time < 20)
+  })
+
+  it('étiquette « proteine » exactement les recettes à 30 g de protéines ou plus', () => {
+    for (const r of recipes) expect(r.tags.includes('proteine'), r.id).toBe(macrosOf(r.id).protein >= 30)
   })
 
   it('ne met ni viande ni poisson dans les recettes végétariennes', () => {
@@ -72,69 +87,139 @@ describe('données', () => {
     const totals = STORES.map((s) => ingredients.reduce((sum, i) => sum + i.prices[s.id], 0))
     expect(totals).toEqual([...totals].sort((a, b) => a - b))
   })
+
+  it('donne des calories cohérentes avec les macros (4/4/9 kcal par gramme, fibres comprises)', () => {
+    for (const { id, nutrition: n } of ingredients) {
+      const computed = 4 * n.protein + 4 * n.carbs + 9 * n.fat
+      // Les épices et le vinaigre s'écartent (fibres, acide), mais pèsent quelques grammes.
+      if (['vinaigre', 'paprika', 'herbes'].includes(id)) continue
+      expect(Math.abs(n.kcal - computed), id).toBeLessThanOrEqual(Math.max(8, n.kcal * 0.22))
+    }
+  })
+})
+
+describe('macros', () => {
+  it('compte pour 100 g ou à l’unité selon l’ingrédient', () => {
+    // 3 tranches de pain, 1 avocat, 2 œufs, 1 tomate, ¼ citron.
+    const m = macrosOf('toast_avocat_oeuf')
+    expect(m.kcal).toBeCloseTo(3 * 68 + 230 + 2 * 72 + 22 + 0.25 * 15)
+    // 100 g de spaghetti, 70 g de lardons, 50 ml de crème, 1 œuf, 20 g de parmesan.
+    expect(macrosOf('spaghetti_carbonara').protein).toBeCloseTo(12 + 0.7 * 16 + 0.5 * 2.4 + 6.3 + 0.2 * 35)
+  })
+
+  it('pondère la moyenne par les portions', () => {
+    const a = macrosOf('shakshuka').protein
+    const b = macrosOf('poulet_curry_coco').protein
+    const average = averageMacros([
+      { recipeId: 'shakshuka', portions: 1 },
+      { recipeId: 'poulet_curry_coco', portions: 3 },
+    ])
+    expect(average.protein).toBeCloseTo((a + 3 * b) / 4)
+  })
 })
 
 describe('panier', () => {
   it('mutualise les conditionnements entre recettes', () => {
     // 2 recettes à 100 g de spaghetti : un seul paquet de 500 g.
-    const { items } = buildCart(['spaghetti_bolognaise', 'spaghetti_carbonara'], 'lidl')
-    expect(items.find((i) => i.ingredient.id === 'spaghetti')).toMatchObject({ qty: 200, packs: 1, cost: 79 })
+    const { items } = cart(['spaghetti_bolognaise', 'spaghetti_carbonara'])
+    expect(line(items, 'spaghetti')).toMatchObject({ qty: 200, packs: 1, cost: 79 })
   })
 
   it('achète un conditionnement de plus quand le premier ne suffit pas', () => {
     // 3 + 2 + 2 œufs = 7 : deux boîtes de 6.
-    const { items } = buildCart(['omelette_champignons', 'shakshuka', 'riz_saute_oeufs'], 'lidl')
-    expect(items.find((i) => i.ingredient.id === 'oeuf')).toMatchObject({ qty: 7, packs: 2, cost: 330 })
+    const { items } = cart(['omelette_champignons', 'shakshuka', 'riz_saute_oeufs'])
+    expect(line(items, 'oeuf')).toMatchObject({ qty: 7, packs: 2, cost: 330 })
   })
 
   it("n'achète pas un paquet de trop à cause des arrondis", () => {
     // 4 × 0,25 laitue = 1 laitue.
-    const { items } = buildCart(Array(4).fill('croque_monsieur'), 'lidl')
-    expect(items.find((i) => i.ingredient.id === 'laitue').packs).toBe(1)
+    expect(line(cart(Array(4).fill('croque_monsieur')).items, 'laitue').packs).toBe(1)
   })
 
   it('calcule le total, la moyenne et les économies de façon cohérente', () => {
     const ids = ['spaghetti_bolognaise', 'penne_thon_tomate', 'chili_sin_carne']
-    const s = summarize(ids, 'carrefour')
+    const carrefour = market('carrefour')
+    const s = summarize(toMeals(ids, 4), carrefour)
     expect(s.total).toBe(s.items.reduce((sum, i) => sum + i.cost, 0))
-    expect(s.perMeal).toBe(Math.round(s.total / 3))
-    expect(s.savings).toBe(ids.reduce((sum, id) => sum + cartCost([id], 'carrefour'), 0) - s.total)
+    expect(s.portions).toBe(12)
+    expect(s.perPortion).toBe(Math.round(s.total / 12))
+    expect(s.savings).toBe(ids.reduce((sum, id) => sum + cost([id], carrefour, 4), 0) - s.total)
     expect(s.savings).toBeGreaterThan(0)
   })
 
-  it('multiplie les quantités par le nombre de personnes avant d’arrondir aux paquets', () => {
-    // 4 × 100 g = un paquet de 500 g ; 6 × 100 g = deux paquets.
-    const spaghetti = (people) =>
-      buildCart(['spaghetti_bolognaise'], 'lidl', people).items.find((i) => i.ingredient.id === 'spaghetti')
-    expect(spaghetti(4)).toMatchObject({ qty: 400, packs: 1 })
-    expect(spaghetti(6)).toMatchObject({ qty: 600, packs: 2 })
-
-    const s = summarize(['spaghetti_bolognaise', 'chili_sin_carne'], 'lidl', 4)
-    expect(s.total).toBe(cartCost(['spaghetti_bolognaise', 'chili_sin_carne'], 'lidl', 4))
-    expect(s.perMeal).toBe(Math.round(s.total / 2))
-    expect(s.perPortion).toBe(Math.round(s.total / 8))
-  })
-
-  it('garde tous les articles une fois groupés par rayon', () => {
-    const { items } = buildCart(recipes.map((r) => r.id), 'auchan')
-    expect(groupByAisle(items).flatMap((g) => g.items)).toHaveLength(ingredients.length)
+  it('suit les portions de chaque recette avant d’arrondir aux paquets', () => {
+    // 100 g par portion : 1 + 3 portions = 400 g (un paquet) ; 1 + 5 = 600 g (deux paquets).
+    const spaghetti = (portions) =>
+      line(
+        buildCart(
+          [
+            { recipeId: 'spaghetti_bolognaise', portions: 1 },
+            { recipeId: 'spaghetti_carbonara', portions },
+          ],
+          lidl,
+        ).items,
+        'spaghetti',
+      )
+    expect(spaghetti(3)).toMatchObject({ qty: 400, packs: 1 })
+    expect(spaghetti(5)).toMatchObject({ qty: 600, packs: 2 })
   })
 
   it('donne un coût par portion inférieur au panier de la recette seule', () => {
     for (const r of recipes) {
-      expect(portionCost(r, 'lidl'), r.id).toBeGreaterThan(0)
-      expect(portionCost(r, 'lidl'), r.id).toBeLessThanOrEqual(cartCost([r.id], 'lidl'))
+      expect(portionCost(r, lidl), r.id).toBeGreaterThan(0)
+      expect(portionCost(r, lidl), r.id).toBeLessThanOrEqual(cost([r.id]))
+    }
+  })
+})
+
+describe('stock et prix personnalisés', () => {
+  it('sort du budget les ingrédients déjà à la maison, sans les perdre', () => {
+    const ids = ['riz_saute_oeufs', 'chili_sin_carne']
+    const m = market('lidl', { pantry: ['riz', 'oeuf', 'thon'] })
+    const { items, stock, total } = cart(ids, m)
+    expect(items.some((i) => ['riz', 'oeuf'].includes(i.ingredient.id))).toBe(false)
+    // Le thon est en stock mais ne sert à aucune de ces recettes.
+    expect(stock.map((s) => s.ingredient.id).sort()).toEqual(['oeuf', 'riz'])
+    expect(line(stock, 'riz').qty).toBe(140)
+    expect(total).toBe(cost(ids) - 175 - 165)
+  })
+
+  it('utilise le prix corrigé, seulement dans le magasin concerné', () => {
+    const customPrices = { lidl: { spaghetti: 120 } }
+    const ids = ['spaghetti_carbonara']
+    expect(cost(ids, market('lidl', { customPrices }))).toBe(cost(ids) - 79 + 120)
+    expect(cost(ids, market('carrefour', { customPrices }))).toBe(cost(ids, market('carrefour')))
+  })
+
+  it('en tient compte dans la génération et le minimum annoncé', () => {
+    const pantry = ['riz', 'huile_tournesol', 'oignon', 'oeuf', 'pain_de_mie']
+    const m = market('lidl', { pantry, customPrices: { lidl: { tomates_concassees: 400, thon: 10 } } })
+    const { total } = findCheapest(allIds, 5, m, 2)
+    expect(total).toBeLessThan(findCheapest(allIds, 5, lidl, 2).total)
+    const request = { count: 5, people: 2, market: m, random: seeded(1) }
+    const exact = generatePlan({ ...request, budget: total / 100 })
+    expect(exact.status).toBe('ok')
+    expect(cartCost(exact.meals, m)).toBeLessThanOrEqual(total)
+    expect(generatePlan({ ...request, budget: (total - 1) / 100 })).toMatchObject({ status: 'over', minCost: total })
+  })
+
+  it('fonctionne même si tout est déjà en stock', () => {
+    const m = market('lidl', { pantry: ingredients.map((i) => i.id) })
+    for (const proteinFocus of [false, true]) {
+      const plan = generatePlan({ budget: 5, count: 7, market: m, proteinFocus, random: seeded(2) })
+      expect(plan.status).toBe('ok')
+      expect(summarize(plan.meals, m)).toMatchObject({ total: 0, savings: 0, items: [] })
     }
   })
 })
 
 describe('findCheapest', () => {
   // Énumération naïve de toutes les combinaisons, sans élagage.
-  function bruteForce(poolIds, meals, storeId, repeats, people = 1) {
+  function bruteForce(poolIds, count, m, repeats, people = 1) {
     let min = Infinity
     const go = (from, ids) => {
-      if (ids.length === meals) {
-        min = Math.min(min, cartCost(ids, storeId, people))
+      if (ids.length === count) {
+        min = Math.min(min, cost(ids, m, people))
         return
       }
       for (let r = from; r < poolIds.length; r++) {
@@ -146,40 +231,42 @@ describe('findCheapest', () => {
   }
 
   it('trouve le vrai minimum, avec ou sans répétitions', () => {
-    const all = recipes.map((r) => r.id)
     const trio = filterRecipes(['proteine', 'vegetarien', 'rapide']).map((r) => r.id)
-    for (const { id: storeId } of STORES) {
-      for (const meals of [1, 2, 3]) {
-        expect(findCheapest(all, meals, storeId).total).toBe(bruteForce(all, meals, storeId, 1))
-        expect(findCheapest(all, meals, storeId, 4).total).toBe(bruteForce(all, meals, storeId, 1, 4))
+    const markets = [
+      ...STORES.map((s) => market(s.id)),
+      market('lidl', { pantry: ['riz', 'huile_tournesol', 'oeuf'], customPrices: { lidl: { emmental: 250, tofu: 0 } } }),
+    ]
+    for (const m of markets) {
+      for (const count of [1, 2, 3]) {
+        expect(findCheapest(allIds, count, m).total).toBe(bruteForce(allIds, count, m, 1))
       }
-      for (const meals of [4, 7, 14]) {
-        const repeats = Math.ceil(meals / trio.length)
-        const { recipeIds, total } = findCheapest(trio, meals, storeId)
-        expect(total).toBe(bruteForce(trio, meals, storeId, repeats))
-        expect(findCheapest(trio, meals, storeId, 3).total).toBe(bruteForce(trio, meals, storeId, repeats, 3))
-        expect(cartCost(recipeIds, storeId)).toBe(total)
+      expect(findCheapest(allIds, 3, m, 4).total).toBe(bruteForce(allIds, 3, m, 1, 4))
+      for (const count of [4, 7, 14]) {
+        const repeats = Math.ceil(count / trio.length)
+        const { recipeIds, total } = findCheapest(trio, count, m)
+        expect(total).toBe(bruteForce(trio, count, m, repeats))
+        expect(findCheapest(trio, count, m, 3).total).toBe(bruteForce(trio, count, m, repeats, 3))
+        expect(cost(recipeIds, m)).toBe(total)
       }
     }
   })
 
   it('ne se laisse pas piéger par un minimum local (9 et 10 repas)', () => {
-    const all = recipes.map((r) => r.id)
-    for (const meals of [9, 10]) {
-      const { recipeIds, total } = findCheapest(all, meals, 'lidl')
-      expect(cartCost(recipeIds, 'lidl')).toBe(total)
+    for (const count of [9, 10]) {
+      const { recipeIds, total } = findCheapest(allIds, count, lidl)
+      expect(cost(recipeIds)).toBe(total)
       // Échanger deux recettes à la fois ne doit rien améliorer.
-      const rest = all.filter((id) => !recipeIds.includes(id))
-      for (let i = 0; i < meals; i++) {
-        for (let j = i + 1; j < meals; j++) {
+      const rest = allIds.filter((id) => !recipeIds.includes(id))
+      let best = Infinity
+      for (let i = 0; i < count; i++) {
+        for (let j = i + 1; j < count; j++) {
           const kept = recipeIds.filter((_, k) => k !== i && k !== j)
           for (let a = 0; a < rest.length; a++) {
-            for (let b = a + 1; b < rest.length; b++) {
-              expect(cartCost([...kept, rest[a], rest[b]], 'lidl')).toBeGreaterThanOrEqual(total)
-            }
+            for (let b = a + 1; b < rest.length; b++) best = Math.min(best, cost([...kept, rest[a], rest[b]]))
           }
         }
       }
+      expect(best).toBeGreaterThanOrEqual(total)
     }
   })
 })
@@ -187,124 +274,148 @@ describe('findCheapest', () => {
 describe('generatePlan', () => {
   it('respecte strictement budget, nombre de repas et filtres', () => {
     let seed = 1
+    const sizes = [[1, 5], [1, 15], [4, 15], [4, 25], [7, 15], [7, 30], [7, 60], [14, 50], [14, 70], [14, 100]]
     for (const { id: storeId } of STORES) {
+      const m = market(storeId)
       for (const filters of filterSets) {
-        for (const [meals, budget] of [[1, 5], [1, 15], [4, 15], [4, 25], [7, 15], [7, 30], [7, 60], [14, 50], [14, 70], [14, 100]]) {
-            const plan = generatePlan({ budget, storeId, meals, filters, random: seeded(seed++) })
-            const total = cartCost(plan.recipeIds, storeId)
-            expect(plan.recipeIds).toHaveLength(meals)
-            for (const id of plan.recipeIds) {
-              for (const f of filters) expect(recipeById.get(id).tags).toContain(f)
-            }
-            if (plan.status === 'ok') {
-              expect(total).toBeLessThanOrEqual(budget * 100)
-            } else {
-              expect(plan.status).toBe('over')
-              expect(total).toBeGreaterThan(budget * 100)
-              expect(total).toBe(plan.minCost)
-            }
+        for (const [count, budget] of sizes) {
+          const proteinFocus = seed % 2 === 0
+          const plan = generatePlan({ budget, count, filters, market: m, proteinFocus, random: seeded(seed++) })
+          const total = cartCost(plan.meals, m)
+          expect(plan.meals).toHaveLength(count)
+          for (const id of idsOf(plan)) for (const f of filters) expect(recipeById.get(id).tags).toContain(f)
+          if (plan.status === 'ok') {
+            expect(total).toBeLessThanOrEqual(budget * 100)
+          } else {
+            expect(plan.status).toBe('over')
+            expect(total).toBeGreaterThan(budget * 100)
+            expect(total).toBe(plan.minCost)
           }
+        }
       }
     }
   })
 
   it('respecte aussi le budget pour plusieurs personnes, remplacements compris', () => {
+    const m = market('carrefour')
     for (const people of [2, 4, 10]) {
       for (const budget of [30, 90, 300]) {
         const random = seeded(people * budget)
-        const request = { budget, storeId: 'carrefour', people, filters: [] }
-        const plan = generatePlan({ ...request, meals: 5, random })
-        const total = cartCost(plan.recipeIds, 'carrefour', people)
+        const plan = generatePlan({ budget, count: 5, people, market: m, random })
+        const total = cartCost(plan.meals, m)
+        expect(plan.meals.every((meal) => meal.portions === people)).toBe(true)
         if (plan.status === 'over') {
           expect(total).toBe(plan.minCost)
           expect(total).toBeGreaterThan(budget * 100)
           continue
         }
         expect(total).toBeLessThanOrEqual(budget * 100)
-        const next = replaceMeal({ ...request, recipeIds: plan.recipeIds, index: 1, random })
-        expect(cartCost(next.recipeIds, 'carrefour', people)).toBeLessThanOrEqual(budget * 100)
+        const next = replaceMeal({ meals: plan.meals, index: 1, budget, market: m, random })
+        expect(cartCost(next.meals, m)).toBeLessThanOrEqual(budget * 100)
       }
     }
   })
 
   it('trouve un plan pile au coût minimum, et bascule un centime en dessous', () => {
-    const poolIds = recipes.map((r) => r.id)
-    for (const meals of [1, 5, 10, 14]) {
-      const min = findCheapest(poolIds, meals, 'lidl').total
-      const request = { storeId: 'lidl', meals, random: seeded(meals) }
+    for (const count of [1, 5, 10, 14]) {
+      const min = findCheapest(allIds, count, lidl).total
+      const request = { count, market: lidl, random: seeded(count) }
       expect(generatePlan({ ...request, budget: min / 100 }).status).toBe('ok')
       expect(generatePlan({ ...request, budget: (min - 1) / 100 })).toMatchObject({ status: 'over', minCost: min })
     }
   })
 
   it('ne répète une recette que si le filtre laisse trop peu de choix', () => {
-    const all = generatePlan({ budget: 150, storeId: 'lidl', meals: 14, random: seeded(3) })
-    expect(new Set(all.recipeIds).size).toBe(14)
+    for (const proteinFocus of [false, true]) {
+      const request = { budget: 150, count: 14, market: lidl, proteinFocus, random: seeded(3) }
+      expect(new Set(idsOf(generatePlan(request))).size).toBe(14)
 
-    const filters = ['proteine', 'vegetarien', 'rapide']
-    const pool = filterRecipes(filters).length
-    const few = generatePlan({ budget: 150, storeId: 'lidl', meals: 14, filters, random: seeded(3) })
-    expect(new Set(few.recipeIds).size).toBe(pool)
+      const filters = ['proteine', 'vegetarien', 'rapide']
+      expect(new Set(idsOf(generatePlan({ ...request, filters }))).size).toBe(filterRecipes(filters).length)
+    }
   })
 
   it('varie les menus d’un tirage à l’autre', () => {
-    const menus = new Set(
-      Array.from({ length: 10 }, (_, i) =>
-        generatePlan({ budget: 60, storeId: 'lidl', meals: 5, random: seeded(i) }).recipeIds.sort().join(),
-      ),
-    )
-    expect(menus.size).toBeGreaterThan(5)
+    for (const proteinFocus of [false, true]) {
+      const menus = new Set(
+        Array.from({ length: 10 }, (_, i) =>
+          idsOf(generatePlan({ budget: 60, count: 5, market: lidl, proteinFocus, random: seeded(i) })).sort().join(),
+        ),
+      )
+      expect(menus.size).toBeGreaterThan(5)
+    }
+  })
+
+  it('donne nettement plus de protéines par euro quand elles sont prioritaires', () => {
+    const proteinPerEuro = (proteinFocus) => {
+      let protein = 0
+      let cents = 0
+      for (let seed = 0; seed < 30; seed++) {
+        const { meals } = generatePlan({ budget: 45, count: 6, market: lidl, proteinFocus, random: seeded(seed) })
+        protein += averageMacros(meals).protein * 6
+        cents += cartCost(meals, lidl)
+      }
+      return protein / (cents / 100)
+    }
+    expect(proteinPerEuro(true)).toBeGreaterThan(proteinPerEuro(false) * 1.1)
+  })
+
+  it('se rapproche de l’objectif de protéines par portion', () => {
+    const average = (proteinTarget) => {
+      let sum = 0
+      for (let seed = 0; seed < 30; seed++) {
+        const request = { budget: 60, count: 6, market: lidl, proteinFocus: true, random: seeded(seed) }
+        sum += averageMacros(generatePlan({ ...request, proteinTarget }).meals).protein
+      }
+      return sum / 30
+    }
+    expect(average(40)).toBeGreaterThan(average(0) + 1)
   })
 })
 
 describe('replaceMeal', () => {
-  it('ne change que la recette demandée et reste dans le budget', () => {
+  it('ne change que la recette demandée, garde ses portions et reste dans le budget', () => {
+    const m = market('leclerc')
     for (let seed = 0; seed < 40; seed++) {
       const random = seeded(seed)
-      const request = { budget: 35, storeId: 'leclerc', filters: [] }
-      const plan = generatePlan({ ...request, meals: 6, random })
+      const plan = generatePlan({ budget: 35, count: 6, market: m, random })
       const index = seed % 6
-      const next = replaceMeal({ ...request, recipeIds: plan.recipeIds, index, random })
+      const meals = plan.meals.map((meal, i) => (i === index ? { ...meal, portions: 2 } : meal))
+      const next = replaceMeal({ meals, index, budget: 40, market: m, proteinFocus: seed % 2 === 0, random })
       if (next.status === 'none') {
-        expect(next.recipeIds).toEqual(plan.recipeIds)
+        expect(next.meals).toBe(meals)
         continue
       }
       expect(next.status).toBe('ok')
-      expect(next.recipeIds[index]).not.toBe(plan.recipeIds[index])
-      expect(next.recipeIds.toSpliced(index, 1)).toEqual(plan.recipeIds.toSpliced(index, 1))
-      expect(new Set(next.recipeIds).size).toBe(6)
-      expect(cartCost(next.recipeIds, 'leclerc')).toBeLessThanOrEqual(3500)
+      expect(next.meals[index].recipeId).not.toBe(meals[index].recipeId)
+      expect(next.meals[index].portions).toBe(2)
+      expect(next.meals.filter((_, i) => i !== index)).toEqual(meals.filter((_, i) => i !== index))
+      expect(new Set(idsOf(next)).size).toBe(6)
+      expect(cartCost(next.meals, m)).toBeLessThanOrEqual(4000)
     }
   })
 
   it('évite les recettes déjà écartées tant qu’il en reste d’autres', () => {
-    const pool = recipes.map((r) => r.id)
-    const next = replaceMeal({
-      recipeIds: [pool[0]],
-      index: 0,
-      budget: 500,
-      storeId: 'lidl',
-      rejected: pool.slice(0, -1),
-    })
-    expect(next.recipeIds).toEqual([pool.at(-1)])
+    const rejected = allIds.slice(0, -1)
+    const next = replaceMeal({ meals: toMeals([allIds[0]], 1), index: 0, budget: 500, market: lidl, rejected })
+    expect(idsOf(next)).toEqual([allIds.at(-1)])
   })
 
   it('ne dépasse jamais le nombre de répétitions prévu, même après beaucoup de remplacements', () => {
-    for (const [filters, meals] of [[['proteine', 'vegetarien', 'rapide'], 14], [['vegetarien', 'rapide'], 12]]) {
-      const limit = Math.ceil(meals / filterRecipes(filters).length)
+    for (const [filters, count] of [[['proteine', 'vegetarien', 'rapide'], 14], [['vegetarien', 'rapide'], 12]]) {
+      const limit = Math.ceil(count / filterRecipes(filters).length)
       for (const budget of [5, 200]) {
-        const random = seeded(meals)
-        const request = { budget, storeId: 'lidl', filters }
-        const plan = generatePlan({ ...request, meals, random })
-        let { recipeIds } = plan
+        const random = seeded(count)
+        const plan = generatePlan({ budget, count, filters, market: lidl, random })
+        let { meals } = plan
         const rejected = []
         for (let i = 0; i < 60; i++) {
-          const index = i % meals
-          rejected.push(recipeIds[index])
-          recipeIds = replaceMeal({ ...request, recipeIds, index, rejected, random }).recipeIds
-          const most = Math.max(...recipeIds.map((id) => recipeIds.filter((x) => x === id).length))
-          expect(most).toBeLessThanOrEqual(limit)
-          if (plan.status === 'over') expect(cartCost(recipeIds, 'lidl')).toBeGreaterThanOrEqual(plan.minCost)
+          const index = i % count
+          rejected.push(meals[index].recipeId)
+          meals = replaceMeal({ meals, index, budget, filters, rejected, market: lidl, random }).meals
+          const ids = meals.map((m) => m.recipeId)
+          expect(Math.max(...ids.map((id) => ids.filter((x) => x === id).length))).toBeLessThanOrEqual(limit)
+          if (plan.status === 'over') expect(cartCost(meals, lidl)).toBeGreaterThanOrEqual(plan.minCost)
         }
       }
     }
@@ -312,33 +423,31 @@ describe('replaceMeal', () => {
 
   it('signale quand toutes les recettes du filtre servent déjà', () => {
     const filters = ['proteine', 'vegetarien', 'rapide']
-    const recipeIds = filterRecipes(filters).map((r) => r.id)
-    const next = replaceMeal({ recipeIds, index: 0, budget: 500, storeId: 'lidl', filters })
-    expect(next).toEqual({ status: 'exhausted', recipeIds })
+    const meals = toMeals(filterRecipes(filters).map((r) => r.id), 1)
+    expect(replaceMeal({ meals, index: 0, budget: 500, filters, market: lidl })).toEqual({ status: 'exhausted', meals })
   })
 
   it('repart de la plus ancienne recette écartée quand toutes l’ont été', () => {
-    const [current, ...rejected] = recipes.map((r) => r.id)
-    const next = replaceMeal({ recipeIds: [current], index: 0, budget: 500, storeId: 'lidl', rejected })
-    expect(next.recipeIds).toEqual([rejected[0]])
+    const [current, ...rejected] = allIds
+    const next = replaceMeal({ meals: toMeals([current], 1), index: 0, budget: 500, market: lidl, rejected })
+    expect(idsOf(next)).toEqual([rejected[0]])
   })
 
   it('ne touche à rien si aucune alternative ne tient dans le budget', () => {
-    const { recipeIds, total } = findCheapest(recipes.map((r) => r.id), 1, 'lidl')
-    const next = replaceMeal({ recipeIds, index: 0, budget: total / 100, storeId: 'lidl' })
-    const rivals = recipes.filter((r) => r.id !== recipeIds[0] && cartCost([r.id], 'lidl') <= total)
-    expect(next.status).toBe(rivals.length > 0 ? 'ok' : 'none')
-    if (next.status === 'none') expect(next.recipeIds).toEqual(recipeIds)
+    const { recipeIds, total } = findCheapest(allIds, 1, lidl)
+    const meals = toMeals(recipeIds, 1)
+    const next = replaceMeal({ meals, index: 0, budget: total / 100, market: lidl })
+    expect(allIds.filter((id) => id !== recipeIds[0] && cost([id]) <= total)).toEqual([])
+    expect(next).toEqual({ status: 'none', meals })
   })
 
   it('propose l’alternative la moins chère si le plan dépassait déjà le budget', () => {
-    const plan = generatePlan({ budget: 5, storeId: 'auchan', meals: 7 })
-    const next = replaceMeal({ recipeIds: plan.recipeIds, index: 2, budget: 5, storeId: 'auchan' })
-    const others = plan.recipeIds.toSpliced(2, 1)
-    const options = recipes
-      .filter((r) => !plan.recipeIds.includes(r.id))
-      .map((r) => cartCost([...others, r.id], 'auchan'))
+    const m = market('auchan')
+    const plan = generatePlan({ budget: 5, count: 7, market: m })
+    const next = replaceMeal({ meals: plan.meals, index: 2, budget: 5, market: m })
+    const others = idsOf(plan).filter((_, i) => i !== 2)
+    const options = allIds.filter((id) => !idsOf(plan).includes(id)).map((id) => cost([...others, id], m))
     expect(next.status).toBe('over')
-    expect(cartCost(next.recipeIds, 'auchan')).toBe(Math.min(...options))
+    expect(cartCost(next.meals, m)).toBe(Math.min(...options))
   })
 })
