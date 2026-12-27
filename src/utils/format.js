@@ -2,6 +2,9 @@ const euroFormat = new Intl.NumberFormat('fr-FR', { style: 'currency', currency:
 const numberFormat = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 })
 const integerFormat = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 
+/** Texte sans accents ni majuscules, pour chercher dedans. */
+export const plain = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('œ', 'oe')
+
 export const formatEuros = (cents) => euroFormat.format(cents / 100)
 /** « le riz, l'ail » : noms d'ingrédients au fil d'une phrase. */
 export const listNames = (names) => names.map((name) => name.charAt(0).toLowerCase() + name.slice(1)).join(', ')

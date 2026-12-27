@@ -1089,5 +1089,653 @@
       { "with": ["plaques"], "time": 6, "steps": ["Chauffer le lait à feu doux sans le faire bouillir.", "Ajouter le chocolat en morceaux et fouetter jusqu'à ce qu'il soit fondu."] }
     ],
     "plate": ["bol:chocolat", "chocolat", "herbes"]
+  },
+  {
+    "id": "steak_frites", "name": "Steak frites maison",
+    "ingredients": { "steak": 150, "pomme_de_terre": 300, "laitue": 0.25, "huile_tournesol": 12, "vinaigre": 5, "moutarde": 5 },
+    "optional": ["moutarde"],
+    "methods": [
+      { "with": ["four", "plaques"], "time": 50, "steps": ["Préchauffer le four à 220 °C et couper les pommes de terre en bâtonnets, puis les rincer et bien les sécher.", "Les enrober de la moitié de l'huile et les cuire au four 35 min sur une plaque, en les retournant à mi-cuisson.", "Saisir le steak à la poêle dans le reste d'huile, 2 à 3 min par face, puis le laisser reposer 3 min.", "Assaisonner la laitue avec le vinaigre{moutarde: et la moutarde}, saler et servir."] },
+      { "with": ["airfryer", "plaques"], "time": 35, "steps": ["Couper les pommes de terre en bâtonnets, les rincer et bien les sécher.", "Les enrober de la moitié de l'huile et les cuire à l'airfryer 22 min à 190 °C, en secouant deux fois.", "Saisir le steak à la poêle dans le reste d'huile, 2 à 3 min par face, puis le laisser reposer 3 min.", "Assaisonner la laitue avec le vinaigre{moutarde: et la moutarde}, saler et servir."] }
+    ],
+    "plate": ["salade", "frites", "steak"]
+  },
+  {
+    "id": "steak_haricots_verts", "name": "Steak, haricots verts et pommes sautées",
+    "ingredients": { "steak": 150, "pomme_de_terre": 250, "haricots_verts": 200, "ail": 1, "beurre": 8, "huile_tournesol": 10 },
+    "optional": ["ail"],
+    "methods": [
+      { "with": ["plaques"], "time": 35, "steps": ["Couper les pommes de terre en dés et les cuire à couvert dans la moitié de l'huile, 15 min, puis les dorer 5 min à découvert.", "Cuire les haricots verts surgelés 10 min à l'eau bouillante salée et les égoutter.", "Saisir le steak dans le reste d'huile, 2 à 3 min par face, puis le laisser reposer 3 min.", "Réchauffer les haricots verts dans le beurre{ail: avec l'ail haché}, 2 min, et servir avec les pommes de terre et le steak."] },
+      { "with": ["airfryer", "plaques"], "time": 30, "steps": ["Couper les pommes de terre en dés, les enrober de la moitié de l'huile et les cuire à l'airfryer 20 min à 200 °C, en secouant à mi-cuisson.", "Cuire les haricots verts surgelés 10 min à l'eau bouillante salée et les égoutter.", "Saisir le steak à la poêle dans le reste d'huile, 2 à 3 min par face, puis le laisser reposer 3 min.", "Réchauffer les haricots verts dans le beurre{ail: avec l'ail haché}, 2 min, et servir avec les pommes de terre et le steak."] }
+    ],
+    "plate": ["haricots_verts", "pdt", "steak"]
+  },
+  {
+    "id": "boeuf_gingembre_brocoli", "name": "Bœuf sauté au gingembre et brocoli",
+    "ingredients": { "steak": 150, "riz": 70, "brocoli": 200, "sauce_soja": 15, "gingembre": 2, "ail": 1, "miel": 8, "huile_tournesol": 10 },
+    "optional": ["ail", "miel"],
+    "methods": [
+      { "with": ["plaques"], "time": 22, "steps": ["Cuire le riz à l'eau salée et couper le steak en fines lanières.", "Cuire le brocoli en petits bouquets dans une poêle avec un fond d'eau, à couvert, 6 min, puis le réserver.", "Saisir le bœuf à feu vif dans l'huile, 2 min.", "Ajouter [le brocoli|la sauce soja|le gingembre|ail=l'ail haché|miel=le miel], mélanger 2 min et servir sur le riz."] },
+      { "with": ["micro_ondes", "plaques"], "time": 20, "steps": ["Cuire le riz à l'eau salée et couper le steak en fines lanières.", "Cuire le brocoli en petits bouquets au micro-ondes, à couvert avec un fond d'eau, 5 min.", "Saisir le bœuf à feu vif dans l'huile, 2 min.", "Ajouter [le brocoli|la sauce soja|le gingembre|ail=l'ail haché|miel=le miel], mélanger 2 min et servir sur le riz."] }
+    ],
+    "plate": ["riz", "brocoli", "boeuf"]
+  },
+  {
+    "id": "couscous_merguez", "name": "Couscous aux merguez",
+    "ingredients": { "merguez": 2, "semoule": 70, "carotte": 100, "courgette": 0.5, "pois_chiches": 65, "oignon": 0.5, "concentre_tomate": 20, "cumin": 2, "bouillon": 0.5, "huile_olive": 5 },
+    "optional": ["oignon"],
+    "methods": [
+      { "with": ["plaques"], "time": 40, "steps": ["Faire revenir [oignon=l'oignon émincé|la carotte en rondelles] dans l'huile, 5 min.", "Ajouter le concentré de tomate, le cumin, le bouillon et de l'eau à hauteur, puis mijoter 10 min à couvert.", "Ajouter la courgette en tronçons et les pois chiches rincés, puis cuire encore 12 min.", "Cuire les merguez à la poêle 12 min, en les tournant, jusqu'à ce qu'elles soient cuites à cœur.", "Faire gonfler la semoule dans son volume d'eau bouillante salée, 5 min, et servir avec les légumes et les merguez."] },
+      { "with": ["airfryer", "plaques"], "time": 40, "steps": ["Faire revenir [oignon=l'oignon émincé|la carotte en rondelles] dans l'huile à la casserole, 5 min.", "Ajouter le concentré de tomate, le cumin, le bouillon et de l'eau à hauteur, puis mijoter 10 min à couvert.", "Ajouter la courgette en tronçons et les pois chiches rincés, puis cuire encore 12 min.", "Cuire les merguez à l'airfryer 10 min à 190 °C, en les retournant, jusqu'à ce qu'elles soient cuites à cœur.", "Faire gonfler la semoule dans son volume d'eau bouillante salée, 5 min, et servir avec les légumes et les merguez."] }
+    ],
+    "plate": ["semoule", "courgette", "carotte", "pois_chiches_peu", "merguez"]
+  },
+  {
+    "id": "merguez_boulgour_poivron", "name": "Merguez, boulgour et poivron grillé",
+    "ingredients": { "merguez": 2, "boulgour": 70, "poivron": 1, "oignon": 0.5, "yaourt": 60, "cumin": 1, "huile_olive": 8 },
+    "optional": ["oignon", "yaourt", "cumin"],
+    "methods": [
+      { "with": ["airfryer", "plaques"], "time": 25, "steps": ["Cuire [le poivron en lanières|oignon=l'oignon en quartiers] à l'airfryer avec l'huile, 10 min à 200 °C.", "Ajouter les merguez et cuire encore 10 min à 190 °C, jusqu'à ce qu'elles soient cuites à cœur.", "Pendant ce temps, cuire le boulgour à l'eau salée selon le paquet et l'égoutter.", "{yaourt:Mélanger le yaourt avec du sel pour faire la sauce.}", "Servir le boulgour avec les légumes et les merguez{cumin:, saupoudré de cumin}."] },
+      { "with": ["four", "plaques"], "time": 35, "steps": ["Préchauffer le four à 210 °C.", "Cuire sur une plaque [le poivron en lanières|oignon=l'oignon en quartiers] avec l'huile et les merguez, 25 min, jusqu'à ce qu'elles soient cuites à cœur.", "Pendant ce temps, cuire le boulgour à l'eau salée selon le paquet et l'égoutter.", "{yaourt:Mélanger le yaourt avec du sel pour faire la sauce.}", "Servir le boulgour avec les légumes et les merguez{cumin:, saupoudré de cumin}."] },
+      { "with": ["plaques"], "time": 25, "steps": ["Griller [le poivron en lanières|oignon=l'oignon en quartiers] dans une poêle avec l'huile, 12 min.", "Ajouter les merguez et cuire 12 min en les tournant, jusqu'à ce qu'elles soient cuites à cœur.", "Pendant ce temps, cuire le boulgour à l'eau salée selon le paquet et l'égoutter.", "{yaourt:Mélanger le yaourt avec du sel pour faire la sauce.}", "Servir le boulgour avec les légumes et les merguez{cumin:, saupoudré de cumin}."] }
+    ],
+    "plate": ["boulgour", "poivron", "merguez", "yaourt"]
+  },
+  {
+    "id": "riz_tomate_merguez", "name": "Riz à la tomate et aux merguez",
+    "ingredients": { "merguez": 2, "riz": 75, "tomates_concassees": 200, "poivron": 0.5, "oignon": 0.5, "ail": 1, "paprika": 2, "huile_olive": 5 },
+    "optional": ["oignon", "ail", "poivron"],
+    "methods": [
+      { "with": ["plaques"], "time": 35, "steps": ["Couper les merguez en tronçons et les dorer dans l'huile, 5 min, dans une grande casserole.", "Ajouter [oignon=l'oignon émincé|ail=l'ail haché|poivron=le poivron en dés|le paprika] et faire revenir 4 min.", "Verser le riz, les tomates et environ deux fois le volume du riz en eau, puis saler.", "Couvrir et cuire à feu doux 20 min en remuant de temps en temps, jusqu'à ce que le riz soit tendre et les merguez cuites à cœur."] }
+    ],
+    "plate": ["riz", "sauce:tomate", "poivron", "merguez"]
+  },
+  {
+    "id": "tartiflette", "name": "Tartiflette",
+    "ingredients": { "pomme_de_terre": 300, "reblochon": 75, "lardons": 50, "oignon": 0.5, "creme": 30 },
+    "methods": [
+      { "with": ["plaques", "four"], "time": 50, "steps": ["Préchauffer le four à 210 °C et cuire les pommes de terre en rondelles à l'eau salée, 12 min.", "Faire revenir les lardons et l'oignon émincé à la poêle, 8 min.", "Mélanger avec les pommes de terre et la crème dans un plat.", "Couvrir de fromage en tranches et cuire au four 18 min, jusqu'à ce que le dessus soit doré."] },
+      { "with": ["plaques", "airfryer"], "time": 40, "steps": ["Cuire les pommes de terre en rondelles à l'eau salée, 15 min.", "Faire revenir les lardons et l'oignon émincé à la poêle, 8 min.", "Mélanger avec les pommes de terre et la crème dans un petit plat qui tient dans l'airfryer.", "Couvrir de fromage en tranches et cuire à l'airfryer 10 min à 180 °C, jusqu'à ce que le dessus soit doré."] }
+    ],
+    "plate": ["gratin", "pdt", "lardons", "oignon"]
+  },
+  {
+    "id": "penne_tartiflette", "name": "Penne façon tartiflette",
+    "ingredients": { "penne": 90, "reblochon": 50, "lardons": 50, "oignon": 0.5, "creme": 30 },
+    "optional": ["oignon"],
+    "methods": [
+      { "with": ["plaques"], "time": 20, "steps": ["Cuire les penne dans de l'eau salée et garder un peu d'eau de cuisson.", "Faire revenir [les lardons|oignon=l'oignon émincé] à la poêle, 7 min.", "Ajouter la crème et le fromage en dés, puis laisser fondre à feu doux avec un peu d'eau de cuisson.", "Mélanger aux pâtes égouttées et poivrer."] }
+    ],
+    "plate": ["penne", "sauce:creme", "lardons", "oignon"]
+  },
+  {
+    "id": "endives_jambon", "name": "Endives au jambon gratinées",
+    "ingredients": { "endives": 2, "jambon": 2, "lait": 150, "farine": 12, "beurre": 12, "emmental": 40 },
+    "methods": [
+      { "with": ["plaques", "four"], "time": 50, "steps": ["Retirer le cœur dur des endives et les cuire à la vapeur ou dans un fond d'eau à couvert, 20 min, puis bien les égoutter.", "Préchauffer le four à 200 °C.", "Faire fondre le beurre, ajouter la farine, puis le lait peu à peu en fouettant jusqu'à épaississement.", "Rouler chaque endive dans une tranche de jambon, napper de sauce et parsemer d'emmental.", "Gratiner au four 15 min."] },
+      { "with": ["micro_ondes", "plaques", "airfryer"], "time": 35, "steps": ["Retirer le cœur dur des endives et les cuire au micro-ondes, à couvert avec un fond d'eau, 10 min, puis bien les presser.", "Faire fondre le beurre à la casserole, ajouter la farine, puis le lait peu à peu en fouettant jusqu'à épaississement.", "Rouler chaque endive dans une tranche de jambon et la placer dans un petit plat qui tient dans l'airfryer.", "Napper de sauce, parsemer d'emmental et gratiner à l'airfryer 10 min à 180 °C."] }
+    ],
+    "plate": ["gratin", "endives", "jambon", "rape"]
+  },
+  {
+    "id": "pizza_margherita", "name": "Pizza margherita",
+    "ingredients": { "pate_pizza": 200, "tomates_concassees": 80, "mozzarella": 62.5, "herbes": 1, "huile_olive": 5 },
+    "optional": ["herbes"],
+    "methods": [
+      { "with": ["four"], "time": 30, "steps": ["Préchauffer le four à 220 °C et bien égoutter les tomates et la mozzarella.", "Étaler la pâte sur une plaque et la couvrir de tomates salées.", "Ajouter [la mozzarella en morceaux|herbes=les herbes|un filet d'huile].", "Cuire au four 12 à 15 min, jusqu'à ce que les bords soient dorés."] },
+      { "with": ["plaques"], "time": 22, "steps": ["Bien égoutter les tomates et la mozzarella, puis étaler la pâte à la taille de la poêle.", "Huiler la poêle, y poser la pâte et cuire 3 min à feu moyen.", "La retourner, ajouter [les tomates salées|la mozzarella en morceaux|herbes=les herbes].", "Couvrir et cuire à feu doux 8 min, jusqu'à ce que la pâte soit cuite et le fromage fondu."] },
+      { "with": ["airfryer"], "time": 22, "steps": ["Bien égoutter les tomates et la mozzarella, puis étaler la pâte en petites pizzas qui tiennent dans l'airfryer.", "Les couvrir de tomates salées.", "Ajouter [la mozzarella en morceaux|herbes=les herbes|un filet d'huile].", "Cuire une pizza à la fois à l'airfryer, 8 à 10 min à 190 °C."] }
+    ],
+    "plate": ["pizza", "mozza", "herbes"]
+  },
+  {
+    "id": "pizza_jambon_champignons", "name": "Pizza jambon-champignons",
+    "ingredients": { "pate_pizza": 200, "tomates_concassees": 80, "mozzarella": 62.5, "jambon": 1, "champignons": 60, "herbes": 1 },
+    "optional": ["herbes"],
+    "methods": [
+      { "with": ["four"], "time": 30, "steps": ["Préchauffer le four à 220 °C, émincer finement les champignons et égoutter les tomates et la mozzarella.", "Étaler la pâte sur une plaque et la couvrir de tomates salées.", "Ajouter [le jambon en morceaux|les champignons|la mozzarella|herbes=les herbes].", "Cuire au four 12 à 15 min, jusqu'à ce que les bords soient dorés."] },
+      { "with": ["plaques"], "time": 28, "steps": ["Dorer les champignons émincés à la poêle 5 min, les réserver et égoutter les tomates et la mozzarella.", "Étaler la pâte à la taille de la poêle, la cuire 3 min à feu moyen, puis la retourner.", "Ajouter [les tomates salées|le jambon en morceaux|les champignons|la mozzarella|herbes=les herbes].", "Couvrir et cuire à feu doux 8 min, jusqu'à ce que la pâte soit cuite et le fromage fondu."] },
+      { "with": ["airfryer"], "time": 25, "steps": ["Émincer finement les champignons et égoutter les tomates et la mozzarella.", "Étaler la pâte en petites pizzas qui tiennent dans l'airfryer et les couvrir de tomates salées.", "Ajouter [le jambon en morceaux|les champignons|la mozzarella|herbes=les herbes].", "Cuire une pizza à la fois à l'airfryer, 8 à 10 min à 190 °C."] }
+    ],
+    "plate": ["pizza", "mozza", "jambon", "champignon", "herbes"]
+  },
+  {
+    "id": "pizza_chevre_miel_noix", "name": "Pizza chèvre, miel et noix",
+    "ingredients": { "pate_pizza": 200, "creme": 20, "chevre": 45, "miel": 8, "noix": 12 },
+    "methods": [
+      { "with": ["four"], "time": 25, "steps": ["Préchauffer le four à 220 °C.", "Étaler la pâte sur une plaque, la couvrir de crème salée et poivrée, puis du chèvre en rondelles.", "Cuire au four 12 à 15 min, jusqu'à ce que les bords soient dorés.", "Ajouter les noix concassées et un filet de miel à la sortie."] },
+      { "with": ["plaques"], "time": 20, "steps": ["Étaler la pâte à la taille de la poêle et la cuire 3 min à feu moyen.", "La retourner, la couvrir de crème salée et poivrée, puis du chèvre en rondelles.", "Couvrir et cuire à feu doux 8 min, jusqu'à ce que la pâte soit cuite.", "Ajouter les noix concassées et un filet de miel."] },
+      { "with": ["airfryer"], "time": 22, "steps": ["Étaler la pâte en petites pizzas qui tiennent dans l'airfryer.", "Les couvrir de crème salée et poivrée, puis du chèvre en rondelles.", "Cuire une pizza à la fois à l'airfryer, 8 à 10 min à 190 °C.", "Ajouter les noix concassées et un filet de miel."] }
+    ],
+    "plate": ["pizza", "sauce:creme", "chevre", "noix", "filet:miel"]
+  },
+  {
+    "id": "pizza_pesto_courgette", "name": "Pizza pesto, courgette et mozzarella",
+    "ingredients": { "pate_pizza": 200, "pesto": 20, "courgette": 0.5, "mozzarella": 62.5 },
+    "methods": [
+      { "with": ["four"], "time": 30, "steps": ["Préchauffer le four à 220 °C, couper la courgette en très fines rondelles et égoutter la mozzarella.", "Étaler la pâte sur une plaque et la couvrir de pesto.", "Disposer la courgette et la mozzarella en morceaux.", "Cuire au four 12 à 15 min, jusqu'à ce que les bords soient dorés."] },
+      { "with": ["plaques"], "time": 28, "steps": ["Couper la courgette en fines rondelles, la faire revenir à la poêle 5 min avec une petite cuillère du pesto, puis la réserver.", "Étaler la pâte à la taille de la poêle, la cuire 3 min à feu moyen, puis la retourner.", "Ajouter le reste du pesto, la courgette et la mozzarella égouttée.", "Couvrir et cuire à feu doux 8 min, jusqu'à ce que la pâte soit cuite et le fromage fondu."] },
+      { "with": ["airfryer"], "time": 25, "steps": ["Couper la courgette en très fines rondelles et égoutter la mozzarella.", "Étaler la pâte en petites pizzas qui tiennent dans l'airfryer et les couvrir de pesto.", "Disposer la courgette et la mozzarella en morceaux.", "Cuire une pizza à la fois à l'airfryer, 8 à 10 min à 190 °C."] }
+    ],
+    "plate": ["pizza", "sauce:pesto", "courgette", "mozza"]
+  },
+  {
+    "id": "burger_maison", "name": "Burger maison",
+    "ingredients": { "pain_burger": 1, "boeuf_hache": 115, "emmental": 20, "tomate": 0.5, "laitue": 0.25, "pomme_de_terre": 230, "yaourt": 20, "moutarde": 5, "huile_tournesol": 10 },
+    "optional": ["moutarde", "yaourt"],
+    "methods": [
+      { "with": ["airfryer", "plaques"], "time": 35, "steps": ["Couper les pommes de terre en bâtonnets, les rincer, les sécher et les enrober d'huile.", "Les cuire à l'airfryer 22 min à 190 °C, en secouant deux fois.", "Façonner le bœuf en steak et le cuire à la poêle 4 à 5 min par face, jusqu'à ce qu'il soit cuit à cœur, en ajoutant l'emmental à la fin.", "Monter le burger avec [le pain toasté|yaourt=le yaourt|moutarde=la moutarde|la laitue|la tomate|le steak].", "Servir avec les frites."] },
+      { "with": ["four", "plaques"], "time": 50, "steps": ["Préchauffer le four à 220 °C et couper les pommes de terre en bâtonnets, puis les rincer et les sécher.", "Les enrober d'huile et les cuire au four 35 min sur une plaque, en les retournant à mi-cuisson.", "Façonner le bœuf en steak et le cuire à la poêle 4 à 5 min par face, jusqu'à ce qu'il soit cuit à cœur, en ajoutant l'emmental à la fin.", "Monter le burger avec [le pain toasté|yaourt=le yaourt|moutarde=la moutarde|la laitue|la tomate|le steak].", "Servir avec les frites."] }
+    ],
+    "plate": ["frites", "burger"]
+  },
+  {
+    "id": "burger_poulet_croustillant", "name": "Burger de poulet croustillant",
+    "ingredients": { "pain_burger": 1, "poulet": 130, "farine": 10, "oeuf": 1, "pain_de_mie": 1, "tomate": 0.5, "laitue": 0.25, "yaourt": 30, "moutarde": 5, "huile_tournesol": 12 },
+    "optional": ["moutarde"],
+    "methods": [
+      { "with": ["plaques"], "time": 30, "steps": ["Aplatir le poulet, puis le passer dans la farine, l'œuf battu et le pain de mie émietté.", "Le cuire à la poêle dans l'huile à feu moyen, 6 à 7 min par face, jusqu'à ce qu'il soit blanc à cœur.", "Mélanger le yaourt{moutarde: et la moutarde}.", "Toaster le pain à burger et le garnir de sauce, laitue, tomate et poulet."] },
+      { "with": ["airfryer"], "time": 28, "steps": ["Aplatir le poulet, puis le passer dans la farine, l'œuf battu et le pain de mie émietté.", "L'arroser d'huile et le cuire à l'airfryer 14 min à 190 °C, en le retournant à mi-cuisson, jusqu'à ce qu'il soit blanc à cœur.", "Mélanger le yaourt{moutarde: et la moutarde}.", "Garnir le pain à burger de sauce, laitue, tomate et poulet."] },
+      { "with": ["four"], "time": 35, "steps": ["Préchauffer le four à 210 °C.", "Aplatir le poulet, puis le passer dans la farine, l'œuf battu et le pain de mie émietté.", "L'arroser d'huile et le cuire au four 20 min, en le retournant à mi-cuisson, jusqu'à ce qu'il soit blanc à cœur.", "Mélanger le yaourt{moutarde: et la moutarde}.", "Garnir le pain à burger de sauce, laitue, tomate et poulet."] }
+    ],
+    "plate": ["salade", "burger"]
+  },
+  {
+    "id": "burger_haricots_rouges", "name": "Burger de haricots rouges",
+    "ingredients": { "pain_burger": 1, "haricots_rouges": 125, "flocons_avoine": 20, "oeuf": 1, "oignon": 0.5, "cumin": 2, "emmental": 20, "tomate": 0.5, "laitue": 0.25, "yaourt": 30, "huile_tournesol": 10 },
+    "optional": ["oignon", "cumin", "emmental"],
+    "methods": [
+      { "with": ["plaques"], "time": 25, "steps": ["Rincer et bien égoutter les haricots rouges, puis les écraser à la fourchette.", "Ajouter [les flocons|l'œuf|oignon=l'oignon haché très fin|cumin=le cumin], saler et façonner une galette.", "La cuire dans l'huile à feu moyen, 5 min par face, jusqu'à ce qu'elle soit ferme{emmental:, en ajoutant l'emmental à la fin}.", "Garnir le pain à burger de yaourt salé, laitue, tomate et galette."] },
+      { "with": ["airfryer"], "time": 28, "steps": ["Rincer et bien égoutter les haricots rouges, puis les écraser à la fourchette.", "Ajouter [les flocons|l'œuf|oignon=l'oignon haché très fin|cumin=le cumin], saler et façonner une galette.", "La badigeonner d'huile et la cuire à l'airfryer 14 min à 180 °C, en la retournant à mi-cuisson{emmental:, puis ajouter l'emmental 1 min}.", "Garnir le pain à burger de yaourt salé, laitue, tomate et galette."] },
+      { "with": ["four"], "time": 38, "steps": ["Préchauffer le four à 200 °C, rincer et égoutter les haricots rouges, puis les écraser.", "Ajouter [les flocons|l'œuf|oignon=l'oignon haché très fin|cumin=le cumin], saler et façonner une galette.", "La badigeonner d'huile et la cuire au four 22 min, en la retournant à mi-cuisson{emmental:, puis ajouter l'emmental 2 min}.", "Garnir le pain à burger de yaourt salé, laitue, tomate et galette."] }
+    ],
+    "plate": ["salade", "burger"]
+  },
+  {
+    "id": "burger_poisson_pane", "name": "Burger de poisson pané",
+    "ingredients": { "pain_burger": 1, "colin": 100, "farine": 10, "oeuf": 1, "pain_de_mie": 1, "tomate": 0.5, "laitue": 0.25, "yaourt": 40, "moutarde": 5, "citron": 0.25, "huile_tournesol": 12 },
+    "optional": ["moutarde", "citron"],
+    "methods": [
+      { "with": ["plaques"], "time": 25, "steps": ["Décongeler le colin au frigo, puis bien le sécher.", "Le passer dans la farine, l'œuf battu et le pain de mie émietté.", "Le cuire à la poêle dans l'huile, 4 à 5 min par face, jusqu'à ce qu'il s'effeuille.", "Mélanger [le yaourt|moutarde=la moutarde|citron=le jus de citron].", "Garnir le pain à burger de sauce, laitue, tomate et poisson."] },
+      { "with": ["airfryer"], "time": 25, "steps": ["Décongeler le colin au frigo, puis bien le sécher.", "Le passer dans la farine, l'œuf battu et le pain de mie émietté.", "L'arroser d'huile et le cuire à l'airfryer 12 min à 190 °C, jusqu'à ce qu'il s'effeuille.", "Mélanger [le yaourt|moutarde=la moutarde|citron=le jus de citron].", "Garnir le pain à burger de sauce, laitue, tomate et poisson."] }
+    ],
+    "plate": ["salade", "burger", "citron"]
+  },
+  {
+    "id": "saucisses_haricots_blancs", "name": "Saucisses et haricots blancs à la tomate",
+    "ingredients": { "chipolatas": 2, "haricots_blancs": 250, "tomates_concassees": 150, "oignon": 0.5, "ail": 1, "herbes": 1, "huile_olive": 5 },
+    "optional": ["oignon", "ail", "herbes"],
+    "methods": [
+      { "with": ["plaques"], "time": 30, "steps": ["Dorer les chipolatas dans l'huile, 8 min, puis les réserver.", "{oignon:Faire revenir l'oignon émincé dans la même poêle, 4 min.}", "Ajouter [les tomates|ail=l'ail haché|herbes=les herbes] et mijoter 5 min.", "Ajouter les haricots rincés et les chipolatas, puis cuire à couvert 10 min, jusqu'à ce que les saucisses soient cuites à cœur."] },
+      { "with": ["airfryer", "plaques"], "time": 25, "steps": ["Cuire les chipolatas à l'airfryer 12 min à 190 °C, en les retournant, jusqu'à ce qu'elles soient cuites à cœur.", "Chauffer l'huile dans une casserole{oignon: et faire revenir l'oignon émincé, 4 min}.", "Ajouter [les tomates|les haricots rincés|ail=l'ail haché|herbes=les herbes] et mijoter 10 min.", "Servir les chipolatas sur les haricots."] }
+    ],
+    "plate": ["sauce:tomate", "haricots_blancs", "chipolatas", "herbes"]
+  },
+  {
+    "id": "moussaka_aubergine", "name": "Façon moussaka",
+    "ingredients": { "aubergine": 1, "boeuf_hache": 115, "tomates_concassees": 150, "oignon": 0.5, "ail": 1, "cumin": 1, "yaourt": 80, "emmental": 25, "huile_olive": 10 },
+    "optional": ["oignon", "ail", "cumin"],
+    "methods": [
+      { "with": ["four", "plaques"], "time": 55, "steps": ["Préchauffer le four à 210 °C, puis cuire l'aubergine en rondelles huilées au four, 20 min.", "Dorer le bœuf à la poêle{oignon: avec l'oignon haché}, 6 min.", "Ajouter [les tomates|ail=l'ail|cumin=le cumin] et mijoter 10 min, jusqu'à ce que la viande soit cuite à cœur.", "Alterner aubergine et viande dans un plat, puis couvrir de yaourt salé et d'emmental.", "Gratiner au four 15 min."] },
+      { "with": ["airfryer", "plaques"], "time": 45, "steps": ["Cuire l'aubergine en rondelles huilées à l'airfryer, 14 min à 190 °C, en les retournant.", "Dorer le bœuf à la poêle{oignon: avec l'oignon haché}, 6 min.", "Ajouter [les tomates|ail=l'ail|cumin=le cumin] et mijoter 10 min, jusqu'à ce que la viande soit cuite à cœur.", "Alterner aubergine et viande dans un petit plat qui tient dans l'airfryer, puis couvrir de yaourt salé et d'emmental.", "Gratiner à l'airfryer 10 min à 180 °C."] }
+    ],
+    "plate": ["gratin", "aubergine", "boeuf_bord", "rape"]
+  },
+  {
+    "id": "poulet_basquaise", "name": "Poulet basquaise",
+    "ingredients": { "poulet": 130, "poivron": 1, "tomates_concassees": 200, "oignon": 0.5, "ail": 1, "paprika": 2, "riz": 75, "huile_olive": 10 },
+    "optional": ["oignon", "ail"],
+    "methods": [
+      { "with": ["plaques"], "time": 40, "steps": ["Dorer le poulet en morceaux dans la moitié de l'huile, 5 min, puis le réserver.", "Faire revenir dans le reste d'huile [le poivron en lanières|oignon=l'oignon émincé], 8 min.", "Ajouter [les tomates|le paprika|ail=l'ail haché], remettre le poulet et mijoter à couvert 18 min, jusqu'à ce qu'il soit blanc à cœur.", "Cuire le riz à l'eau salée pendant ce temps et servir avec le poulet."] }
+    ],
+    "plate": ["riz", "sauce:tomate", "poivron", "poulet"]
+  },
+  {
+    "id": "blanquette_dinde", "name": "Blanquette de dinde",
+    "ingredients": { "dinde": 135, "carotte": 120, "champignons": 125, "oignon": 0.5, "creme": 40, "riz": 70, "farine": 8, "beurre": 8, "bouillon": 0.5, "citron": 0.25 },
+    "optional": ["oignon", "citron"],
+    "methods": [
+      { "with": ["plaques"], "time": 45, "steps": ["Mettre dans une casserole [la dinde en morceaux|la carotte en rondelles|oignon=l'oignon émincé|le bouillon], couvrir d'eau et mijoter 20 min.", "Ajouter les champignons émincés et cuire encore 8 min, jusqu'à ce que la dinde soit cuite à cœur, puis égoutter en gardant le jus.", "Faire fondre le beurre, ajouter la farine, puis un verre du jus en fouettant jusqu'à épaississement.", "Ajouter la crème{citron:, un filet de citron}, puis la dinde et les légumes.", "Servir avec le riz, cuit à part pendant la cuisson."] }
+    ],
+    "plate": ["riz", "sauce:creme", "carotte", "champignon", "poulet"]
+  },
+  {
+    "id": "porc_gingembre_chou", "name": "Porc au gingembre et chou sauté",
+    "ingredients": { "porc": 150, "chou": 250, "carotte": 60, "riz": 70, "sauce_soja": 15, "gingembre": 2, "ail": 1, "miel": 5, "huile_tournesol": 10 },
+    "optional": ["carotte", "ail", "miel"],
+    "methods": [
+      { "with": ["plaques"], "time": 25, "steps": ["Cuire le riz à l'eau salée, émincer le chou et couper le porc en fines tranches.", "Dorer le porc dans la moitié de l'huile, 6 min, jusqu'à ce qu'il soit cuit à cœur, puis le réserver.", "Sauter dans le reste d'huile [le chou|carotte=la carotte en fines lamelles], 8 min, avec un fond d'eau.", "Ajouter [le porc|la sauce soja|le gingembre|ail=l'ail haché|miel=le miel], mélanger 2 min et servir avec le riz."] }
+    ],
+    "plate": ["riz", "chou", "carotte", "porc"]
+  },
+  {
+    "id": "penne_saumon_fume_citron", "name": "Penne au saumon fumé et citron",
+    "ingredients": { "penne": 90, "saumon_fume": 75, "creme": 40, "citron": 0.5 },
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Cuire les penne dans de l'eau salée et garder un peu d'eau de cuisson.", "Chauffer la crème avec le jus de citron et un peu d'eau de cuisson, 2 min à feu doux.", "Mélanger les penne égouttés à la sauce.", "Ajouter le saumon fumé en lanières hors du feu et poivrer."] }
+    ],
+    "plate": ["penne", "saumon_fume", "citron"]
+  },
+  {
+    "id": "bowl_riz_saumon_avocat", "name": "Bowl de riz, saumon fumé et avocat",
+    "ingredients": { "riz": 75, "saumon_fume": 75, "avocat": 0.5, "concombre": 0.25, "sauce_soja": 10, "citron": 0.25 },
+    "optional": ["citron"],
+    "methods": [
+      { "with": ["plaques"], "time": 20, "steps": ["Cuire le riz dans de l'eau bouillante, l'égoutter et le laisser tiédir.", "Couper l'avocat et le concombre en tranches.", "Couper le saumon fumé en lanières.", "Disposer le tout sur le riz et arroser de sauce soja{citron: et de jus de citron}."] }
+    ],
+    "plate": ["riz", "concombre", "avocat", "saumon_fume"]
+  },
+  {
+    "id": "penne_poulet_pesto", "name": "Penne au poulet et pesto",
+    "ingredients": { "penne": 90, "poulet": 130, "pesto": 30, "tomate": 1, "huile_olive": 5 },
+    "optional": ["tomate"],
+    "methods": [
+      { "with": ["plaques"], "time": 20, "steps": ["Cuire les penne dans de l'eau salée et garder un peu d'eau de cuisson.", "Dorer le poulet en dés dans l'huile, 8 min, jusqu'à ce qu'il soit blanc à cœur.", "{tomate:Ajouter la tomate en dés et chauffer 2 min.}", "Hors du feu, mélanger les penne, le poulet, le pesto et un peu d'eau de cuisson."] },
+      { "with": ["plaques", "airfryer"], "time": 20, "steps": ["Cuire les penne dans de l'eau salée et garder un peu d'eau de cuisson.", "Huiler le poulet en dés et le cuire à l'airfryer 10 min à 190 °C, jusqu'à ce qu'il soit blanc à cœur.", "Mélanger les penne, le poulet, le pesto et un peu d'eau de cuisson.", "{tomate:Ajouter la tomate en dés et servir.}"] }
+    ],
+    "plate": ["penne", "poulet", "tomate", "sauce_ligne:pesto"]
+  },
+  {
+    "id": "gnocchis_pesto_tomate", "name": "Gnocchis pesto-tomate",
+    "ingredients": { "gnocchi": 250, "pesto": 25, "tomate": 1, "mozzarella": 62.5, "huile_olive": 5 },
+    "methods": [
+      { "with": ["plaques"], "time": 15, "steps": ["Dorer les gnocchis à la poêle dans l'huile, 8 min.", "Ajouter la tomate en dés et chauffer 2 min.", "Hors du feu, mélanger avec le pesto.", "Parsemer de mozzarella en morceaux, couvrir 2 min et servir."] },
+      { "with": ["airfryer"], "time": 17, "steps": ["Mélanger les gnocchis avec l'huile et les cuire à l'airfryer 10 min à 200 °C, en secouant à mi-cuisson.", "Ajouter la tomate en dés et cuire encore 3 min.", "Mélanger avec le pesto.", "Ajouter la mozzarella en morceaux et servir."] }
+    ],
+    "plate": ["gnocchi", "tomate", "mozza", "sauce_ligne:pesto"]
+  },
+  {
+    "id": "salade_penne_pesto_mozza", "name": "Salade de penne, pesto et mozzarella",
+    "ingredients": { "penne": 90, "pesto": 25, "mozzarella": 62.5, "tomate": 1, "olives": 15 },
+    "optional": ["olives"],
+    "methods": [
+      { "with": ["plaques"], "time": 20, "steps": ["Cuire les penne dans de l'eau salée, puis les rincer à l'eau froide et bien les égoutter.", "Couper la tomate et la mozzarella en dés.", "Mélanger les penne avec le pesto.", "Ajouter [la tomate|la mozzarella|olives=les olives] et servir frais."] }
+    ],
+    "plate": ["penne", "tomate", "mozza", "olives", "sauce_ligne:pesto"]
+  },
+  {
+    "id": "bo_bun_boeuf", "name": "Bo bun au bœuf",
+    "ingredients": { "vermicelles": 75, "steak": 150, "carotte": 60, "concombre": 0.25, "laitue": 0.25, "sauce_soja": 15, "citron": 0.25, "beurre_cacahuete": 15, "huile_tournesol": 8 },
+    "methods": [
+      { "with": ["plaques"], "time": 20, "steps": ["Tremper les vermicelles 4 min dans l'eau bouillante, les rincer à l'eau froide et les égoutter.", "Râper la carotte, couper le concombre en bâtonnets et émincer la laitue.", "Délayer le beurre de cacahuète avec la sauce soja, le jus de citron et un peu d'eau chaude.", "Saisir le bœuf en lanières dans l'huile à feu vif, 2 min.", "Mettre les vermicelles et les légumes dans un bol, ajouter le bœuf et arroser de sauce."] }
+    ],
+    "plate": ["vermicelles", "carotte", "concombre", "boeuf"]
+  },
+  {
+    "id": "vermicelles_sautes_crevettes", "name": "Vermicelles sautés aux crevettes",
+    "ingredients": { "vermicelles": 80, "crevettes": 150, "carotte": 80, "poivron": 0.5, "oignon": 0.5, "ail": 1, "sauce_soja": 15, "huile_tournesol": 10 },
+    "optional": ["oignon", "ail"],
+    "methods": [
+      { "with": ["plaques"], "time": 20, "steps": ["Tremper les vermicelles 3 min dans l'eau bouillante, les rincer et les égoutter.", "Sauter [la carotte|le poivron|oignon=l'oignon] en fines lamelles dans l'huile, 6 min.", "Ajouter les crevettes surgelées{ail: et l'ail haché}, cuire 5 min à feu vif, jusqu'à ce qu'elles soient roses et bien chaudes.", "Ajouter les vermicelles et la sauce soja, puis mélanger 2 min."] }
+    ],
+    "plate": ["vermicelles", "carotte", "poivron", "crevettes"]
+  },
+  {
+    "id": "soupe_vermicelles_poulet", "name": "Soupe de vermicelles au poulet et gingembre",
+    "ingredients": { "vermicelles": 60, "poulet": 130, "carotte": 80, "poireau": 0.5, "bouillon": 1, "gingembre": 2, "sauce_soja": 10, "citron": 0.25, "huile_tournesol": 8 },
+    "optional": ["citron"],
+    "methods": [
+      { "with": ["plaques"], "time": 25, "steps": ["Émincer le poireau et la carotte, puis les faire revenir dans l'huile, 4 min.", "Ajouter de l'eau, le bouillon et le gingembre, puis porter à ébullition.", "Ajouter le poulet en fines lanières et mijoter 10 min, jusqu'à ce qu'il soit blanc à cœur.", "Ajouter les vermicelles et cuire 3 min.", "Assaisonner avec la sauce soja{citron: et le jus de citron}."] }
+    ],
+    "plate": ["soupe:creme", "vermicelles", "carotte", "poireau", "poulet"]
+  },
+  {
+    "id": "poulet_ananas_riz", "name": "Poulet à l'ananas et riz",
+    "ingredients": { "poulet": 130, "riz": 70, "ananas": 110, "poivron": 0.5, "oignon": 0.5, "sauce_soja": 15, "huile_tournesol": 10 },
+    "optional": ["oignon", "poivron"],
+    "methods": [
+      { "with": ["plaques"], "time": 25, "steps": ["Cuire le riz dans de l'eau bouillante salée.", "Dorer le poulet en morceaux dans l'huile, 5 min.", "Ajouter [poivron=le poivron en lamelles|oignon=l'oignon émincé] et cuire 5 min.", "Ajouter l'ananas égoutté et la sauce soja, puis mijoter 5 min, jusqu'à ce que le poulet soit blanc à cœur.", "Servir sur le riz."] }
+    ],
+    "plate": ["riz", "poulet", "poivron", "ananas"]
+  },
+  {
+    "id": "riz_saute_crevettes_ananas", "name": "Riz sauté crevettes-ananas",
+    "ingredients": { "riz": 70, "crevettes": 100, "ananas": 110, "oeuf": 1, "petits_pois": 60, "sauce_soja": 15, "curry": 2, "huile_tournesol": 10 },
+    "optional": ["curry"],
+    "methods": [
+      { "with": ["plaques"], "time": 28, "steps": ["Cuire le riz dans de l'eau bouillante, puis l'égoutter et l'étaler pour qu'il sèche un peu.", "Cuire les crevettes et les petits pois surgelés dans la moitié de l'huile, 6 min, puis réserver.", "Brouiller l'œuf dans la poêle avec le reste d'huile.", "Ajouter le riz{curry: et le curry}, puis le faire sauter 3 min.", "Ajouter les crevettes, les petits pois, l'ananas égoutté et la sauce soja, puis chauffer 2 min."] }
+    ],
+    "plate": ["riz", "pois", "brouilles", "ananas", "crevettes"]
+  },
+  {
+    "id": "tofu_laque_gingembre", "name": "Tofu laqué soja-gingembre et riz",
+    "ingredients": { "tofu": 200, "riz": 70, "brocoli": 165, "sauce_soja": 20, "miel": 10, "gingembre": 2, "huile_tournesol": 8 },
+    "methods": [
+      { "with": ["plaques"], "time": 25, "steps": ["Cuire le riz dans de l'eau bouillante salée, en ajoutant le brocoli en fleurettes les 6 dernières minutes.", "Sécher le tofu, le couper en dés et le dorer dans l'huile, 8 min.", "Mélanger la sauce soja, le miel, le gingembre et un peu d'eau.", "Verser sur le tofu et laisser réduire 2 min.", "Servir avec le riz et le brocoli."] },
+      { "with": ["plaques", "airfryer"], "time": 25, "steps": ["Cuire le riz dans de l'eau bouillante salée, en ajoutant le brocoli en fleurettes les 6 dernières minutes.", "Sécher le tofu, le couper en dés, l'huiler et le cuire à l'airfryer 12 min à 200 °C.", "Chauffer la sauce soja, le miel, le gingembre et un peu d'eau à la casserole, 2 min.", "Mélanger le tofu à la sauce et servir avec le riz et le brocoli."] }
+    ],
+    "plate": ["riz", "brocoli", "tofu", "filet:soja"]
+  },
+  {
+    "id": "haricots_blancs_epinards_feta", "name": "Haricots blancs crémeux, épinards et feta",
+    "ingredients": { "haricots_blancs": 250, "epinards": 150, "feta": 50, "creme": 30, "ail": 1, "pain_de_mie": 2, "huile_olive": 5 },
+    "optional": ["ail"],
+    "methods": [
+      { "with": ["plaques"], "time": 20, "steps": ["Chauffer les épinards surgelés dans l'huile{ail: avec l'ail haché}, 8 min, jusqu'à ce que leur eau soit évaporée.", "Ajouter les haricots rincés, la crème et un fond d'eau.", "Écraser quelques haricots et mijoter 5 min.", "Émietter la feta, poivrer et servir avec le pain grillé."] }
+    ],
+    "plate": ["soupe:creme", "epinards", "haricots_blancs", "feta"]
+  },
+  {
+    "id": "minestrone_haricots_blancs", "name": "Minestrone aux haricots blancs",
+    "ingredients": { "haricots_blancs": 125, "penne": 40, "carotte": 80, "courgette": 0.5, "tomates_concassees": 200, "oignon": 0.5, "bouillon": 1, "parmesan": 20, "huile_olive": 10 },
+    "optional": ["oignon"],
+    "methods": [
+      { "with": ["plaques"], "time": 35, "steps": ["Faire revenir [la carotte|oignon=l'oignon] en dés dans l'huile, 5 min.", "Ajouter les tomates, le bouillon et de l'eau, puis mijoter 8 min.", "Ajouter la courgette en dés et les penne, puis cuire 12 min en remuant.", "Ajouter les haricots rincés et chauffer 3 min.", "Servir avec le parmesan."] }
+    ],
+    "plate": ["soupe:tomate", "penne", "courgette", "haricots_blancs", "rape"]
+  },
+  {
+    "id": "salade_endives_noix_oeuf", "name": "Salade d'endives, noix, pomme et œuf",
+    "ingredients": { "endives": 1, "pomme": 0.5, "noix": 20, "oeuf": 2, "emmental": 20, "pain_de_mie": 2, "moutarde": 5, "vinaigre": 10, "huile_tournesol": 8 },
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Cuire les œufs 10 min dans l'eau bouillante, puis les passer sous l'eau froide.", "Mélanger la moutarde, le vinaigre et l'huile.", "Émincer les endives et la pomme, puis les mélanger à la sauce.", "Griller le pain.", "Ajouter les noix, l'emmental et les œufs en quartiers, et servir avec le pain."] }
+    ],
+    "plate": ["endives", "pomme", "oeuf_dur", "noix", "rape"]
+  },
+  {
+    "id": "riz_cremeux_champignons", "name": "Riz crémeux champignons-parmesan",
+    "ingredients": { "riz": 80, "champignons": 125, "oignon": 0.5, "bouillon": 1, "parmesan": 30, "beurre": 10, "huile_olive": 5 },
+    "optional": ["oignon"],
+    "methods": [
+      { "with": ["plaques"], "time": 30, "steps": ["Dorer [les champignons émincés|oignon=l'oignon haché] dans l'huile, 6 min.", "Ajouter le riz et remuer 1 min.", "Ajouter le bouillon dilué dans de l'eau chaude, petit à petit.", "Cuire à feu doux 18 min en remuant souvent, jusqu'à ce que le riz soit tendre.", "Hors du feu, ajouter le beurre et le parmesan."] }
+    ],
+    "plate": ["soupe:creme", "riz", "champignon", "rape"]
+  },
+  {
+    "id": "dahl_corail_epinards", "name": "Dahl corail aux épinards",
+    "ingredients": { "lentilles_corail": 70, "lait_coco": 100, "riz": 50, "epinards": 150, "oignon": 0.5, "ail": 1, "curry": 4, "huile_tournesol": 5 },
+    "optional": ["oignon", "ail"],
+    "methods": [
+      { "with": ["plaques"], "time": 30, "steps": ["Faire revenir [le curry|oignon=l'oignon|ail=l'ail] dans l'huile, 3 min.", "Ajouter les lentilles rincées, le lait de coco et de l'eau, puis mijoter 8 min en remuant.", "Ajouter les épinards surgelés et cuire encore 10 min, en ajoutant de l'eau si besoin.", "Saler et servir avec le riz, cuit à part pendant ce temps."] }
+    ],
+    "plate": ["riz", "sauce:corail", "epinards_brins"]
+  },
+  {
+    "id": "falafels_semoule_yaourt", "name": "Falafels, semoule et sauce yaourt",
+    "ingredients": { "pois_chiches": 265, "farine": 15, "semoule": 50, "yaourt": 80, "oignon": 0.25, "ail": 1, "cumin": 2, "citron": 0.25, "huile_olive": 12 },
+    "optional": ["oignon", "ail", "citron"],
+    "methods": [
+      { "with": ["four"], "time": 40, "steps": ["Préchauffer le four à 200 °C.", "Écraser les pois chiches rincés avec [la farine|le cumin|oignon=l'oignon haché|ail=l'ail haché], puis former des galettes.", "Les huiler et les cuire 25 min, en les retournant à mi-cuisson.", "Faire gonfler la semoule dans de l'eau bouillante salée, 5 min.", "Servir avec le yaourt salé{citron: et citronné}."] },
+      { "with": ["airfryer"], "time": 28, "steps": ["Écraser les pois chiches rincés avec [la farine|le cumin|oignon=l'oignon haché|ail=l'ail haché], puis former des galettes.", "Les huiler et les cuire à l'airfryer 14 min à 190 °C, en les retournant à mi-cuisson.", "Faire gonfler la semoule dans de l'eau bouillante salée, 5 min.", "Servir avec le yaourt salé{citron: et citronné}."] },
+      { "with": ["plaques"], "time": 25, "steps": ["Écraser les pois chiches rincés avec [la farine|le cumin|oignon=l'oignon haché|ail=l'ail haché], puis former des galettes.", "Les dorer à la poêle dans l'huile à feu moyen, 5 min de chaque côté.", "Faire gonfler la semoule dans de l'eau bouillante salée, 5 min.", "Servir avec le yaourt salé{citron: et citronné}."] }
+    ],
+    "plate": ["semoule", "falafels", "filet:creme"]
+  },
+  {
+    "id": "galettes_courgette_feta", "name": "Galettes de courgette à la feta",
+    "ingredients": { "courgette": 1, "feta": 60, "oeuf": 1, "farine": 40, "laitue": 0.25, "vinaigre": 5, "huile_olive": 12 },
+    "methods": [
+      { "with": ["plaques"], "time": 30, "steps": ["Râper la courgette, la saler, attendre 5 min puis la presser fort pour retirer l'eau.", "La mélanger avec l'œuf, la farine et la feta émiettée.", "Former des galettes dans la poêle avec la moitié de l'huile.", "Cuire à feu moyen 5 min de chaque côté, jusqu'à ce que le centre soit pris.", "Servir avec la laitue assaisonnée de vinaigre et du reste d'huile."] }
+    ],
+    "plate": ["salade", "galettes_legumes", "feta"]
+  },
+  {
+    "id": "parmentier_colin_epinards", "name": "Parmentier de colin aux épinards",
+    "ingredients": { "colin": 130, "pomme_de_terre": 300, "epinards": 150, "lait": 50, "beurre": 10, "emmental": 20 },
+    "methods": [
+      { "with": ["plaques", "four"], "time": 45, "steps": ["Cuire les pommes de terre en morceaux à l'eau 20 min, puis les écraser avec le lait et le beurre.", "Cuire le colin et les épinards surgelés à la poêle, à couvert, 12 min, jusqu'à ce que le poisson s'effeuille.", "Découvrir pour évaporer l'eau, émietter le poisson et mélanger.", "Mettre dans un plat, couvrir de purée et d'emmental.", "Gratiner 12 min au four à 210 °C."] },
+      { "with": ["plaques", "airfryer"], "time": 40, "steps": ["Cuire les pommes de terre en morceaux à l'eau 20 min, puis les écraser avec le lait et le beurre.", "Cuire le colin et les épinards surgelés à la poêle, à couvert, 12 min, jusqu'à ce que le poisson s'effeuille.", "Découvrir pour évaporer l'eau, émietter le poisson et mélanger.", "Mettre dans un petit plat qui tient dans l'airfryer, couvrir de purée et d'emmental.", "Gratiner à l'airfryer 8 min à 190 °C."] }
+    ],
+    "plate": ["gratin", "epinards", "colin", "rape"]
+  },
+  {
+    "id": "colin_papillote_courgette", "name": "Colin en papillote, courgette et boulgour",
+    "ingredients": { "colin": 130, "courgette": 1, "boulgour": 80, "citron": 0.25, "herbes": 1, "huile_olive": 10 },
+    "optional": ["citron", "herbes"],
+    "methods": [
+      { "with": ["four", "plaques"], "time": 35, "steps": ["Préchauffer le four à 200 °C.", "Poser la courgette en fines rondelles et le colin surgelé sur du papier cuisson, ajouter [l'huile|citron=le citron|herbes=les herbes], saler et fermer.", "Cuire 25 min, jusqu'à ce que le poisson s'effeuille.", "Cuire le boulgour dans de l'eau salée pendant ce temps, puis servir."] },
+      { "with": ["airfryer", "plaques"], "time": 28, "steps": ["Poser la courgette en fines rondelles et le colin surgelé sur du papier cuisson, ajouter [l'huile|citron=le citron|herbes=les herbes], saler et bien fermer.", "Cuire à l'airfryer 20 min à 190 °C, jusqu'à ce que le poisson s'effeuille.", "Cuire le boulgour dans de l'eau salée pendant ce temps, puis servir."] },
+      { "with": ["micro_ondes", "plaques"], "time": 20, "steps": ["Poser la courgette en fines rondelles et le colin surgelé sur du papier cuisson, dans une assiette, ajouter [l'huile|citron=le citron|herbes=les herbes], saler et replier.", "Cuire au micro-ondes 8 à 10 min, jusqu'à ce que le poisson s'effeuille.", "Cuire le boulgour dans de l'eau salée pendant ce temps, puis servir."] }
+    ],
+    "plate": ["boulgour", "courgette", "colin", "citron", "herbes"]
+  },
+  {
+    "id": "curry_crevettes_patate_douce", "name": "Curry de crevettes et patate douce",
+    "ingredients": { "crevettes": 150, "patate_douce": 1, "lait_coco": 100, "tomates_concassees": 100, "oignon": 0.5, "curry": 4, "huile_tournesol": 5 },
+    "optional": ["oignon"],
+    "methods": [
+      { "with": ["plaques"], "time": 30, "steps": ["Faire revenir [le curry|oignon=l'oignon émincé] dans l'huile, 3 min.", "Ajouter la patate douce en petits dés, les tomates, le lait de coco et un fond d'eau.", "Couvrir et mijoter 15 min, jusqu'à ce que la patate douce soit tendre.", "Ajouter les crevettes surgelées et cuire 5 min, jusqu'à ce qu'elles soient roses et bien chaudes."] }
+    ],
+    "plate": ["soupe:curry", "patate_douce", "crevettes", "herbes"]
+  },
+  {
+    "id": "salade_lentilles_saumon_fume", "name": "Salade de lentilles au saumon fumé",
+    "ingredients": { "lentilles": 80, "saumon_fume": 75, "concombre": 0.25, "oignon": 0.25, "moutarde": 5, "vinaigre": 10, "citron": 0.25, "huile_olive": 10 },
+    "optional": ["oignon", "citron"],
+    "methods": [
+      { "with": ["plaques"], "time": 35, "steps": ["Cuire les lentilles 25 min dans de l'eau non salée.", "Les égoutter et les rincer à l'eau froide.", "Mélanger la moutarde, le vinaigre et l'huile, puis ajouter les lentilles.", "Ajouter [le concombre en dés|oignon=l'oignon haché].", "Poser le saumon fumé en lanières sur le dessus{citron: et arroser de citron}."] }
+    ],
+    "plate": ["lentilles", "concombre", "saumon_fume", "citron"]
+  },
+  {
+    "id": "muesli_yaourt_pomme", "name": "Muesli, yaourt et pomme", "slot": "petit_dejeuner",
+    "ingredients": { "muesli": 60, "yaourt": 200, "pomme": 1 },
+    "methods": [
+      { "with": [], "time": 5, "steps": ["Laver la pomme et la couper en petits dés.", "Verser le yaourt dans un bol.", "Ajouter le muesli et la pomme au moment de manger."] }
+    ],
+    "plate": ["bol:skyr", "avoine", "pomme"]
+  },
+  {
+    "id": "fromage_blanc_muesli_raisin", "name": "Fromage blanc, muesli et raisin", "slot": "petit_dejeuner",
+    "ingredients": { "fromage_blanc": 200, "muesli": 40, "raisin": 100 },
+    "methods": [
+      { "with": [], "time": 5, "steps": ["Laver le raisin et couper les grains en deux.", "Verser le fromage blanc dans un bol.", "Ajouter le muesli et le raisin au moment de manger."] }
+    ],
+    "plate": ["bol:skyr", "avoine", "raisin"]
+  },
+  {
+    "id": "toasts_saumon_oeufs_brouilles", "name": "Toasts saumon fumé et œufs brouillés", "slot": "petit_dejeuner",
+    "ingredients": { "pain_de_mie": 2, "oeuf": 2, "saumon_fume": 50, "beurre": 5, "citron": 0.25 },
+    "optional": ["citron"],
+    "methods": [
+      { "with": ["plaques"], "time": 10, "steps": ["Battre les œufs, poivrer et saler très peu.", "Griller le pain.", "Faire fondre le beurre à feu doux et cuire les œufs 3 à 4 min en remuant, jusqu'à ce qu'ils soient pris.", "Poser le saumon fumé puis les œufs sur le pain{citron: et ajouter un filet de citron}."] }
+    ],
+    "plate": ["toast", "brouilles", "saumon_fume", "citron"]
+  },
+  {
+    "id": "wrap_matin_oeuf_jambon", "name": "Wrap du matin œuf-jambon", "slot": "petit_dejeuner",
+    "ingredients": { "tortillas": 1, "oeuf": 2, "jambon": 1, "emmental": 15, "tomate": 1, "huile_tournesol": 5 },
+    "optional": ["tomate"],
+    "methods": [
+      { "with": ["plaques"], "time": 10, "steps": ["Battre les œufs, saler et poivrer.", "Les cuire dans la poêle huilée à feu moyen, 3 min, en remuant, jusqu'à ce qu'ils soient pris.", "Réchauffer la tortilla 30 secondes par face dans la poêle essuyée.", "La garnir [des œufs|du jambon|de l'emmental|tomate=de la tomate en dés], puis la rouler."] }
+    ],
+    "plate": ["brouilles", "tomate", "wrap"]
+  },
+  {
+    "id": "porridge_poire_noix", "name": "Porridge poire et noix", "slot": "petit_dejeuner",
+    "ingredients": { "flocons_avoine": 50, "lait": 220, "poire": 1, "noix": 15, "miel": 8 },
+    "optional": ["miel"],
+    "methods": [
+      { "with": ["plaques"], "time": 10, "steps": ["Couper la poire en dés.", "Chauffer les flocons et le lait à feu doux, 5 min, en remuant.", "Verser dans un bol et ajouter [la poire|les noix concassées|miel=le miel]."] },
+      { "with": ["micro_ondes"], "time": 6, "steps": ["Mélanger les flocons et le lait dans un grand bol.", "Cuire 2 min 30 au micro-ondes en remuant à mi-cuisson.", "Ajouter [la poire en dés|les noix concassées|miel=le miel]."] }
+    ],
+    "plate": ["bol:avoine", "avoine", "poire", "noix", "filet:miel"]
+  },
+  {
+    "id": "bol_smoothie_fruits_rouges", "name": "Bol de smoothie aux fruits rouges", "slot": "petit_dejeuner",
+    "ingredients": { "fruits_rouges": 125, "banane": 1, "skyr": 150, "flocons_avoine": 30, "amandes": 10 },
+    "optional": ["amandes"],
+    "methods": [
+      { "with": [], "time": 8, "steps": ["La veille, mettre les fruits rouges à décongeler au frais.", "Mixer les fruits rouges avec la banane et le skyr, ou les écraser finement à la fourchette puis fouetter.", "Verser dans un bol et parsemer [de flocons d'avoine|amandes=d'amandes concassées]."] }
+    ],
+    "plate": ["bol:skyr", "rouges", "banane", "avoine", "amandes"]
+  },
+  {
+    "id": "tortilla_oeufs_haricots", "name": "Tortilla œufs et haricots rouges", "slot": "petit_dejeuner",
+    "ingredients": { "tortillas": 1, "oeuf": 2, "haricots_rouges": 80, "tomate": 1, "paprika": 1, "huile_tournesol": 5 },
+    "optional": ["tomate", "paprika"],
+    "methods": [
+      { "with": ["plaques"], "time": 12, "steps": ["Rincer les haricots rouges et les écraser grossièrement à la fourchette.", "Les réchauffer 3 min dans l'huile{paprika: avec le paprika}.", "Ajouter les œufs battus et remuer 3 min à feu moyen, jusqu'à ce qu'ils soient pris.", "Garnir la tortilla tiède de ce mélange{tomate: et de tomate en dés}, puis la plier."] }
+    ],
+    "plate": ["haricots", "tomate", "wrap"]
+  },
+  {
+    "id": "cottage_ananas_amandes", "name": "Cottage, ananas et amandes", "slot": "petit_dejeuner",
+    "ingredients": { "cottage": 200, "ananas": 110, "amandes": 20 },
+    "methods": [
+      { "with": [], "time": 4, "steps": ["Égoutter l'ananas.", "Verser le cottage cheese dans un bol.", "Ajouter l'ananas et les amandes concassées."] }
+    ],
+    "plate": ["bol:skyr", "fromage_frais", "ananas", "amandes"]
+  },
+  {
+    "id": "semoule_lait_orange", "name": "Semoule au lait et à l'orange", "slot": "petit_dejeuner",
+    "ingredients": { "semoule": 50, "lait": 250, "orange": 1, "miel": 10 },
+    "optional": ["miel"],
+    "methods": [
+      { "with": ["plaques"], "time": 12, "steps": ["Porter le lait à frémissement.", "Verser la semoule en pluie et remuer à feu doux, 5 min, jusqu'à ce qu'elle épaississe.", "Peler l'orange et la couper en morceaux.", "Servir la semoule avec l'orange{miel: et le miel}."] },
+      { "with": ["micro_ondes"], "time": 9, "steps": ["Mélanger la semoule et le lait dans un grand bol.", "Cuire 3 min au micro-ondes en remuant toutes les minutes, puis laisser gonfler 2 min.", "Peler l'orange et la couper en morceaux.", "Servir la semoule avec l'orange{miel: et le miel}."] }
+    ],
+    "plate": ["bol:creme", "orange", "filet:miel"]
+  },
+  {
+    "id": "toasts_ricotta_tomate_oeuf", "name": "Toasts ricotta, tomate et œuf mollet", "slot": "petit_dejeuner",
+    "ingredients": { "pain_de_mie": 2, "ricotta": 80, "tomate": 1, "oeuf": 1, "herbes": 0.5 },
+    "optional": ["herbes"],
+    "methods": [
+      { "with": ["plaques"], "time": 12, "steps": ["Plonger l'œuf dans l'eau bouillante et le cuire 6 min.", "Le passer sous l'eau froide et l'écaler délicatement.", "Griller le pain, le tartiner de ricotta et ajouter la tomate en tranches.", "Poser l'œuf ouvert en deux, saler et poivrer{herbes:, puis parsemer d'herbes}."] }
+    ],
+    "plate": ["toast", "fromage_frais", "tomate", "oeuf_dur", "herbes"]
+  },
+  {
+    "id": "porridge_sale_oeuf", "name": "Porridge salé, œuf et emmental", "slot": "petit_dejeuner",
+    "ingredients": { "flocons_avoine": 50, "lait": 200, "oeuf": 1, "emmental": 20, "herbes": 0.5 },
+    "optional": ["herbes"],
+    "methods": [
+      { "with": ["plaques"], "time": 12, "steps": ["Chauffer les flocons et le lait avec un peu d'eau, 5 min à feu doux, en remuant.", "Ajouter l'emmental, saler peu, poivrer et mélanger.", "Cuire l'œuf au plat dans une poêle antiadhésive, 4 min.", "Poser l'œuf sur le porridge{herbes: et parsemer d'herbes}."] }
+    ],
+    "plate": ["bol:avoine", "rape", "oeuf", "herbes"]
+  },
+  {
+    "id": "muffins_oeuf_epinards", "name": "Muffins œuf-épinards", "slot": "petit_dejeuner",
+    "ingredients": { "oeuf": 3, "epinards": 75, "emmental": 20, "lait": 30, "huile_tournesol": 3 },
+    "methods": [
+      { "with": ["airfryer"], "time": 22, "steps": ["La veille, mettre les épinards à décongeler au frigo, puis bien les presser et les hacher.", "Battre les œufs avec le lait, saler et poivrer, puis ajouter les épinards et l'emmental.", "Répartir dans des moules à muffins huilés.", "Cuire à l'airfryer 14 min à 170 °C, jusqu'à ce que le centre soit bien pris."] },
+      { "with": ["four"], "time": 30, "steps": ["La veille, mettre les épinards à décongeler au frigo, puis bien les presser et les hacher.", "Préchauffer le four à 180 °C.", "Battre les œufs avec le lait, saler et poivrer, puis ajouter les épinards et l'emmental.", "Répartir dans des moules à muffins huilés et cuire 20 min au four, jusqu'à ce que le centre soit bien pris."] }
+    ],
+    "plate": ["muffins"]
+  },
+  {
+    "id": "raisin_noix", "name": "Raisin et noix", "slot": "collation",
+    "ingredients": { "raisin": 125, "noix": 18 },
+    "methods": [
+      { "with": [], "time": 2, "steps": ["Laver le raisin.", "Égrapper les grains dans un bol.", "Les manger avec les noix."] }
+    ],
+    "plate": ["raisin", "noix"]
+  },
+  {
+    "id": "skyr_ananas", "name": "Skyr à l'ananas", "slot": "collation",
+    "ingredients": { "skyr": 150, "ananas": 110 },
+    "methods": [
+      { "with": [], "time": 3, "steps": ["Égoutter l'ananas.", "Verser le skyr dans un bol.", "Ajouter l'ananas par-dessus."] }
+    ],
+    "plate": ["bol:skyr", "ananas"]
+  },
+  {
+    "id": "fromage_blanc_raisin_miel", "name": "Fromage blanc au raisin et miel", "slot": "collation",
+    "ingredients": { "fromage_blanc": 150, "raisin": 100, "miel": 8 },
+    "methods": [
+      { "with": [], "time": 3, "steps": ["Laver le raisin et couper les grains en deux.", "Verser le fromage blanc dans un bol.", "Ajouter le raisin et le miel."] }
+    ],
+    "plate": ["bol:skyr", "raisin", "filet:miel"]
+  },
+  {
+    "id": "smoothie_ananas_yaourt", "name": "Smoothie ananas-yaourt", "slot": "collation",
+    "ingredients": { "ananas": 110, "yaourt": 125, "lait": 50, "miel": 5 },
+    "optional": ["miel"],
+    "methods": [
+      { "with": [], "time": 5, "steps": ["Égoutter l'ananas.", "Le mixer, ou l'écraser finement à la fourchette.", "Fouetter avec [le yaourt|le lait|miel=le miel] et boire bien frais."] }
+    ],
+    "plate": ["bol:pomme", "yaourt", "ananas"]
+  },
+  {
+    "id": "barre_avoine_cacahuete", "name": "Barre d'avoine à la cacahuète", "slot": "collation",
+    "ingredients": { "flocons_avoine": 30, "beurre_cacahuete": 15, "miel": 12 },
+    "methods": [
+      { "with": [], "time": 65, "steps": ["Mélanger longuement les flocons, le beurre de cacahuète et le miel, avec quelques gouttes d'eau si le mélange est trop sec.", "Tasser très fort en forme de barre sur du papier cuisson.", "Laisser raffermir 1 h au frais avant de manger."] },
+      { "with": ["four"], "time": 40, "steps": ["Préchauffer le four à 180 °C.", "Mélanger les flocons, le beurre de cacahuète et le miel, puis tasser très fort en forme de barre sur du papier cuisson.", "Cuire 12 min au four.", "Laisser refroidir complètement avant de décoller."] }
+    ],
+    "plate": ["barre"]
+  },
+  {
+    "id": "roules_jambon_ricotta", "name": "Roulés jambon et ricotta", "slot": "collation",
+    "ingredients": { "jambon": 2, "ricotta": 60, "herbes": 0.5 },
+    "optional": ["herbes"],
+    "methods": [
+      { "with": [], "time": 5, "steps": ["Écraser la ricotta avec du poivre{herbes: et les herbes}.", "L'étaler sur les tranches de jambon.", "Rouler serré et couper en tronçons."] }
+    ],
+    "plate": ["jambon", "fromage_frais", "herbes"]
+  },
+  {
+    "id": "rillettes_thon_concombre", "name": "Rillettes de thon et concombre", "slot": "collation",
+    "ingredients": { "thon": 56, "fromage_blanc": 50, "concombre": 0.5, "moutarde": 5, "citron": 0.25 },
+    "optional": ["moutarde", "citron"],
+    "methods": [
+      { "with": [], "time": 7, "steps": ["Égoutter le thon et l'émietter à la fourchette.", "Le mélanger avec [le fromage blanc|moutarde=la moutarde|citron=le jus de citron], puis poivrer.", "Couper le concombre en rondelles et les garnir de rillettes."] }
+    ],
+    "plate": ["concombre", "thon", "citron"]
+  },
+  {
+    "id": "banane_chocolat_chaude", "name": "Banane au chocolat", "slot": "collation",
+    "ingredients": { "banane": 1, "chocolat": 25 },
+    "methods": [
+      { "with": ["micro_ondes"], "time": 4, "steps": ["Couper la banane en deux dans la longueur, dans une assiette.", "Répartir le chocolat en petits morceaux dessus.", "Cuire 40 secondes au micro-ondes, jusqu'à ce que le chocolat soit fondu."] },
+      { "with": ["airfryer"], "time": 12, "steps": ["Fendre la banane dans sa peau, dans la longueur.", "Glisser le chocolat en morceaux dans la fente.", "Cuire à l'airfryer 8 min à 180 °C et manger à la cuillère."] },
+      { "with": ["four"], "time": 25, "steps": ["Préchauffer le four à 200 °C.", "Fendre la banane dans sa peau et glisser le chocolat en morceaux dans la fente.", "Cuire 12 min au four et manger à la cuillère."] }
+    ],
+    "plate": ["banane", "chocolat"]
+  },
+  {
+    "id": "cookies_banane_avoine", "name": "Cookies banane-avoine-chocolat", "slot": "collation",
+    "ingredients": { "banane": 0.5, "flocons_avoine": 30, "chocolat": 10 },
+    "methods": [
+      { "with": ["airfryer"], "time": 17, "steps": ["Écraser la banane à la fourchette.", "Ajouter les flocons et le chocolat haché, puis mélanger.", "Former des petits cookies plats sur du papier cuisson.", "Cuire à l'airfryer 10 min à 170 °C et laisser tiédir."] },
+      { "with": ["four"], "time": 28, "steps": ["Préchauffer le four à 180 °C.", "Écraser la banane, puis ajouter les flocons et le chocolat haché.", "Former des petits cookies plats sur une plaque avec du papier cuisson.", "Cuire 15 min au four et laisser tiédir."] }
+    ],
+    "plate": ["cookies"]
+  },
+  {
+    "id": "galettes_saumon_fume", "name": "Galettes de riz au saumon fumé", "slot": "collation",
+    "ingredients": { "galettes_riz": 3, "saumon_fume": 35, "fromage_blanc": 40, "citron": 0.25, "herbes": 0.5 },
+    "optional": ["citron", "herbes"],
+    "methods": [
+      { "with": [], "time": 5, "steps": ["Tartiner les galettes de fromage blanc.", "Poser le saumon fumé en lanières dessus.", "Poivrer{citron:, arroser de citron} et servir aussitôt{herbes: avec les herbes}."] }
+    ],
+    "plate": ["galettes", "saumon_fume", "citron", "herbes"]
+  },
+  {
+    "id": "yaourt_muesli", "name": "Yaourt au muesli", "slot": "collation",
+    "ingredients": { "yaourt": 125, "muesli": 30, "miel": 5 },
+    "optional": ["miel"],
+    "methods": [
+      { "with": [], "time": 2, "steps": ["Verser le yaourt dans un bol.", "Ajouter le muesli au moment de manger pour qu'il reste croquant.", "{miel:Terminer par un filet de miel.}"] }
+    ],
+    "plate": ["bol:skyr", "avoine", "filet:miel"]
+  },
+  {
+    "id": "mousse_skyr_chocolat", "name": "Mousse skyr-chocolat", "slot": "collation",
+    "ingredients": { "skyr": 150, "chocolat": 20, "miel": 5 },
+    "optional": ["miel"],
+    "methods": [
+      { "with": ["micro_ondes"], "time": 5, "steps": ["Faire fondre le chocolat au micro-ondes par tranches de 20 secondes, avec une cuillère d'eau.", "Incorporer d'abord un peu de skyr en fouettant pour éviter les grumeaux.", "Ajouter le reste du skyr{miel: et le miel}, puis fouetter vivement."] },
+      { "with": ["plaques"], "time": 10, "steps": ["Faire fondre le chocolat au bain-marie avec une cuillère d'eau.", "Incorporer d'abord un peu de skyr en fouettant pour éviter les grumeaux.", "Ajouter le reste du skyr{miel: et le miel}, puis fouetter vivement."] }
+    ],
+    "plate": ["bol:chocolat", "yaourt", "chocolat"]
+  },
+  {
+    "id": "riz_au_lait", "name": "Riz au lait", "slot": "collation",
+    "ingredients": { "riz": 30, "lait": 200, "miel": 10 },
+    "methods": [
+      { "with": ["plaques"], "time": 35, "steps": ["Cuire le riz 3 min dans l'eau bouillante, puis l'égoutter.", "Le remettre dans la casserole avec le lait.", "Cuire à feu très doux 25 à 30 min, en remuant souvent, jusqu'à ce que le riz soit fondant.", "Ajouter le miel et manger tiède ou froid."] }
+    ],
+    "plate": ["bol:creme", "riz", "filet:miel"]
+  },
+  {
+    "id": "haricots_blancs_carottes", "name": "Haricots blancs à tartiner et carottes", "slot": "collation",
+    "ingredients": { "haricots_blancs": 90, "carotte": 120, "huile_olive": 5, "citron": 0.25, "ail": 0.5 },
+    "optional": ["citron", "ail"],
+    "methods": [
+      { "with": [], "time": 8, "steps": ["Rincer et égoutter les haricots blancs.", "Les écraser finement avec [l'huile|citron=le jus de citron|ail=l'ail râpé|un peu d'eau], puis saler et poivrer.", "Couper la carotte en bâtonnets et les tremper dedans."] }
+    ],
+    "plate": ["houmous", "batonnets", "haricots_blancs"]
   }
 ]

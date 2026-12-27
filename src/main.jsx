@@ -3,10 +3,13 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/bricolage-grotesque'
 import './index.css'
 import App from './App.jsx'
+import { TasteProvider } from './hooks/useTaste.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <TasteProvider>
+      <App />
+    </TasteProvider>
   </StrictMode>,
 )
 

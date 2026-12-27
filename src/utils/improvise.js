@@ -30,6 +30,7 @@ const WORDS = {
   betterave: { le: 'la betterave', au: 'à la betterave', cut: 'en dés', layer: 'betterave' },
   mais: { le: 'le maïs', au: 'au maïs', cut: 'égoutté', min: 3, layer: 'mais' },
   avocat: { le: "l'avocat", au: "à l'avocat", cut: 'en tranches', layer: 'avocat' },
+  endives: { le: "l'endive", au: "à l'endive", cut: 'émincée', layer: 'chou' },
   laitue: { le: 'la laitue', au: 'à la laitue', cut: 'en lanières', layer: 'epinards_brins' },
   olives: { le: 'les olives', au: 'aux olives', cut: '', layer: 'olives' },
 
@@ -38,6 +39,8 @@ const WORDS = {
   dinde: { le: 'la dinde', au: 'à la dinde', cook: "Dorer la dinde en lanières dans %, 8 min, jusqu'à ce qu'elle soit cuite à cœur", min: 8, layer: 'poulet', itself: 'la' },
   porc: { le: 'le porc', au: 'au porc', cook: "Dorer le porc en petits dés dans %, 9 min, jusqu'à ce qu'il soit cuit à cœur", min: 9, layer: 'porc' },
   boeuf_hache: { le: 'le bœuf', au: 'au bœuf', cook: "Émietter le bœuf haché dans la poêle avec % et le cuire 7 min, jusqu'à ce qu'il ne soit plus rose", min: 7, layer: 'boeuf' },
+  steak: { le: 'le steak', au: 'au bœuf', cook: 'Saisir le steak en fines lanières dans %, 3 min à feu vif', min: 3, layer: 'boeuf' },
+  merguez: { le: 'les merguez', au: 'aux merguez', cook: "Cuire les merguez en rondelles dans %, 10 min, jusqu'à ce qu'elles soient cuites à cœur", min: 10, layer: 'boulettes', itself: 'les' },
   chipolatas: { le: 'les chipolatas', au: 'aux chipolatas', cook: "Cuire les chipolatas en rondelles dans %, 10 min, jusqu'à ce qu'elles ne soient plus roses", min: 10, layer: 'boulettes', itself: 'les' },
   lardons: { le: 'les lardons', au: 'aux lardons', cook: 'Faire dorer les lardons avec %, 6 min', min: 6, layer: 'lardons', itself: 'les' },
   jambon: { le: 'le jambon', au: 'au jambon', cook: 'Dorer le jambon en lanières dans %, 2 min', min: 2, layer: 'jambon' },
@@ -47,6 +50,8 @@ const WORDS = {
   oeuf: { le: 'les œufs', au: 'aux œufs', cook: "Battre les œufs, les brouiller dans %, 3 min, jusqu'à ce qu'ils soient pris", min: 4, layer: 'brouilles', itself: 'les' },
   pois_chiches: { le: 'les pois chiches', au: 'aux pois chiches', cook: 'Faire dorer les pois chiches rincés dans %, 6 min', min: 6, layer: 'pois_chiches', itself: 'les' },
   haricots_rouges: { le: 'les haricots rouges', au: 'aux haricots rouges', cook: 'Chauffer les haricots rouges rincés dans %, 4 min', min: 4, layer: 'haricots', itself: 'les' },
+  haricots_blancs: { le: 'les haricots blancs', au: 'aux haricots blancs', cook: 'Chauffer les haricots blancs rincés dans %, 4 min', min: 4, layer: 'haricots_blancs', itself: 'les' },
+  saumon_fume: { le: 'le saumon fumé', au: 'au saumon fumé', cut: 'en lanières', layer: 'saumon_fume' },
   thon: { le: 'le thon', au: 'au thon', cut: 'égoutté', layer: 'thon' },
   sardines: { le: 'les sardines', au: 'aux sardines', cut: 'égouttées', layer: 'sardines' },
   maquereaux: { le: 'le maquereau', au: 'au maquereau', cut: 'égoutté', layer: 'sardines' },
@@ -65,6 +70,7 @@ const WORDS = {
   boulgour: { name: 'Boulgour', de: 'de boulgour', le: 'le boulgour', cook: "Cuire le boulgour 10 min à l'eau bouillante salée, puis l'égoutter.", min: 12, layer: 'boulgour' },
   quinoa: { name: 'Quinoa', de: 'de quinoa', le: 'le quinoa', cook: "Rincer le quinoa, le cuire 12 min à l'eau bouillante salée, puis l'égoutter.", min: 14, layer: 'quinoa' },
   nouilles: { name: 'Nouilles', de: 'de nouilles', le: 'les nouilles', cook: 'Cuire les nouilles selon le paquet, puis les égoutter.', min: 6, layer: 'nouilles' },
+  vermicelles: { name: 'Vermicelles', de: 'de vermicelles', le: 'les vermicelles', cook: "Couvrir les vermicelles d'eau bouillante, attendre 4 min, puis les égoutter.", min: 6, layer: 'vermicelles' },
   pomme_de_terre: { name: 'Pommes de terre', de: 'de pommes de terre', le: 'les pommes de terre', cook: "Cuire les pommes de terre en petits dés 12 min à l'eau bouillante salée, puis les égoutter.", min: 15, layer: 'pdt' },
   gnocchi: { name: 'Gnocchis', de: 'de gnocchis', le: 'les gnocchis', cook: "Cuire les gnocchis à l'eau bouillante salée jusqu'à ce qu'ils remontent, puis les égoutter.", min: 6, layer: 'gnocchi' },
 
@@ -91,6 +97,8 @@ const WORDS = {
   poire: { le: 'la poire', au: 'à la poire', cut: 'en dés', layer: 'poire' },
   kiwi: { le: 'le kiwi', au: 'au kiwi', cut: 'épluché, en rondelles', layer: 'kiwi' },
   orange: { le: "l'orange", au: "à l'orange", cut: 'épluchée, en morceaux', layer: 'orange' },
+  raisin: { le: 'le raisin', au: 'au raisin', cut: 'coupé en deux', layer: 'raisin' },
+  ananas: { le: "l'ananas", au: "à l'ananas", cut: 'égoutté', layer: 'ananas' },
   fruits_rouges: { le: 'les fruits rouges', au: 'aux fruits rouges', cut: 'décongelés', layer: 'rouges' },
   flocons_avoine: { le: 'les flocons', layer: 'avoine' },
   amandes: { le: 'les amandes', layer: 'amandes' },
@@ -113,14 +121,14 @@ const slowest = (ids) => Math.max(...ids.map((id) => WORDS[id].min))
 const MODELS = {
   poelee: {
     slots: {
-      base: { from: { riz: 75, penne: 85, semoule: 75, boulgour: 75, quinoa: 70, nouilles: 75, spaghetti: 85, gnocchi: 200, pomme_de_terre: 280 }, min: 1, max: 1 },
-      main: { from: { poulet: 140, dinde: 140, porc: 140, boeuf_hache: 120, chipolatas: 2, lardons: 70, crevettes: 150, saumon: 125, tofu: 150, oeuf: 3, jambon: 3, pois_chiches: 180, haricots_rouges: 170 }, min: 1, max: 1 },
+      base: { from: { riz: 75, penne: 85, semoule: 75, boulgour: 75, quinoa: 70, nouilles: 75, spaghetti: 85, vermicelles: 75, gnocchi: 200, pomme_de_terre: 280 }, min: 1, max: 1 },
+      main: { from: { poulet: 140, dinde: 140, porc: 140, boeuf_hache: 120, steak: 150, merguez: 2, chipolatas: 2, lardons: 70, crevettes: 150, saumon: 125, tofu: 150, oeuf: 3, jambon: 3, pois_chiches: 180, haricots_rouges: 170, haricots_blancs: 170 }, min: 1, max: 1 },
       veg: { from: { courgette: 0.5, poivron: 0.5, champignons: 125, tomate: 1, brocoli: 150, poireau: 0.5, carotte: 100, aubergine: 0.5, chou: 150, epinards: 150, petits_pois: 120, haricots_verts: 150, legumes_wok: 200, potiron: 180 }, min: 1, max: 2 },
       fat: { from: { huile_olive: 10, huile_tournesol: 10, beurre: 12 }, min: 1, max: 1, steady: true },
       taste: { from: { sauce_soja: 15, curry: 3, paprika: 2, cumin: 2, herbes: 1 }, min: 0, max: 1 },
     },
     // Ce qui va le mieux avec chaque féculent.
-    tastes: { riz: ['sauce_soja', 'curry'], nouilles: ['sauce_soja'], semoule: ['cumin', 'paprika'], boulgour: ['cumin', 'paprika'], quinoa: ['curry', 'paprika'], pomme_de_terre: ['paprika', 'herbes'], penne: ['herbes'], spaghetti: ['herbes'], gnocchi: ['herbes'] },
+    tastes: { riz: ['sauce_soja', 'curry'], nouilles: ['sauce_soja'], vermicelles: ['sauce_soja'], semoule: ['cumin', 'paprika'], boulgour: ['cumin', 'paprika'], quinoa: ['curry', 'paprika'], pomme_de_terre: ['paprika', 'herbes'], penne: ['herbes'], spaghetti: ['herbes'], gnocchi: ['herbes'] },
     write: ({ base: [base], main: [main], veg, fat: [fat], taste }) => ({
       name: `${WORDS[base].name} ${list([au(main), ...veg.map(au)])}`,
       methods: [
@@ -170,8 +178,8 @@ const MODELS = {
   salade: {
     slots: {
       base: { from: { riz: 65, penne: 75, semoule: 65, boulgour: 65, quinoa: 60, pomme_de_terre: 250 }, min: 1, max: 1 },
-      main: { from: { thon: 112, sardines: 95, maquereaux: 115, feta: 70, mozzarella: 125, chevre: 70, cottage: 150 }, min: 1, max: 1 },
-      veg: { from: { tomate: 1, concombre: 0.25, betterave: 120, mais: 80, avocat: 0.5, laitue: 0.25, olives: 25 }, min: 1, max: 2 },
+      main: { from: { thon: 112, sardines: 95, maquereaux: 115, saumon_fume: 75, feta: 70, mozzarella: 125, chevre: 70, cottage: 150 }, min: 1, max: 1 },
+      veg: { from: { tomate: 1, concombre: 0.25, betterave: 120, mais: 80, avocat: 0.5, laitue: 0.25, endives: 1, olives: 25 }, min: 1, max: 2 },
       fat: { from: { huile_olive: 10, huile_tournesol: 10 }, min: 1, max: 1, steady: true },
       sour: { from: { vinaigre: 8, citron: 0.5 }, min: 1, max: 1 },
     },
@@ -197,7 +205,7 @@ const MODELS = {
   wrap: {
     slots: {
       base: { from: { tortillas: 2 }, min: 1, max: 1 },
-      main: { from: { thon: 112, jambon: 3, feta: 60, chevre: 60, haricots_rouges: 125, sardines: 95, mozzarella: 90 }, min: 1, max: 1 },
+      main: { from: { thon: 112, jambon: 3, feta: 60, chevre: 60, haricots_rouges: 125, sardines: 95, saumon_fume: 75, mozzarella: 90 }, min: 1, max: 1 },
       veg: { from: { tomate: 1, concombre: 0.25, avocat: 0.5, laitue: 0.25, mais: 60 }, min: 1, max: 2 },
       sauce: { from: { yaourt: 60, skyr: 60, ricotta: 50, fromage_blanc: 60 }, min: 1, max: 1 },
     },
@@ -284,7 +292,7 @@ const MODELS = {
     kind: 'petit_dejeuner',
     slots: {
       base: { from: { skyr: 250, fromage_blanc: 250, yaourt: 250 }, min: 1, max: 1 },
-      fruit: { from: { banane: 1, pomme: 1, poire: 1, kiwi: 2, orange: 1, fruits_rouges: 120 }, min: 1, max: 1 },
+      fruit: { from: { banane: 1, pomme: 1, poire: 1, kiwi: 2, orange: 1, raisin: 120, ananas: 110, fruits_rouges: 120 }, min: 1, max: 1 },
       crunch: { from: { flocons_avoine: 40, amandes: 20, noix: 20 }, min: 1, max: 1 },
       sweet: { from: { miel: 10 }, min: 0, max: 1 },
     },

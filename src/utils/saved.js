@@ -18,11 +18,13 @@ import {
   SEXES,
   SIZE,
   SLOTS,
+  STARTS,
   STORES,
   WEIGHT,
 } from '../data/options.js'
 import { ingredientById, recipeOf } from './catalog.js'
 import { dailyNeeds, withMacros } from './coach.js'
+import { isIsoDate } from './dates.js'
 
 // Relecture des données sauvegardées. Chaque fonction renvoie une valeur saine,
 // ou undefined pour repartir de la valeur par défaut. Une entrée devenue
@@ -41,6 +43,7 @@ export const DEFAULT_PREFS = {
   budget: 40,
   storeId: 'lidl',
   days: 7,
+  startOn: 'aujourdhui',
   slots: ['dejeuner', 'diner'],
   people: 1,
   filters: [],
@@ -68,7 +71,7 @@ export function revivePrefs(p) {
   if (!isObject(p)) return undefined
   // Avant les jours, on choisissait un nombre de repas : deux par jour.
   const days = p.days ?? (isCount(p.meals, { min: 1, max: 28 }) ? Math.ceil(p.meals / 2) : undefined)
-  return reviveSettings({ ...p, days })
+  return { ...reviveSettings({ ...p, days }), startOn: isIn(STARTS)(p.startOn) ? p.startOn : DEFAULT_PREFS.startOn }
 }
 
 /** Les premières versions enregistraient une simple suite de repas, sans jour ni moment. */
@@ -98,13 +101,17 @@ export function revivePlan(p) {
   const needs = isObject(p.needs) && isCount(p.needs.kcal, GOAL_KCAL) && isBetween(p.needs.protein, GOAL_PROTEIN) ? p.needs : null
   return {
     ...plan,
+    // Les menus d'avant les dates n'en ont pas : leurs jours sont numérotés.
+    start: isIsoDate(p.start) ? p.start : null,
     mode: needs ? plan.mode : 'budget',
     needs,
     meals,
     minCost: Number.isFinite(p.minCost) ? p.minCost : null,
-    rejected: known(p.rejected, (id) => recipeOf(id) !== undefined) ?? [],
+    rejected: reviveRecipes(p.rejected) ?? [],
   }
 }
+
+export const reviveRecipes = (list) => known(list, (id) => typeof id === 'string' && recipeOf(id) !== undefined)
 
 export const reviveChecked = (c) => (isObject(c) ? c : undefined)
 

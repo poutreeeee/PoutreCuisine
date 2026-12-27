@@ -169,6 +169,25 @@ const slab =
       </g>
     ))
 
+const sausages = (color, light, marks, width) => () =>
+  [-13, 13].map((y) => (
+    <g key={y} transform={`translate(4 ${y}) rotate(-18)`}>
+      {line('M-36 5Q0-12 36 5', color, width)}
+      {line('M-34 1Q0-15 34 1', light, width * 0.32)}
+      {line('M-16-7l7 12M2-9l7 12M20-6l6 11', marks, 2.6)}
+    </g>
+  ))
+
+const beans =
+  (color, light) =>
+  ({ scatter }) =>
+    scatter(17, 48, () => (
+      <>
+        <path d="M-9 0C-9-8 9-8 9 0C9 5 4 4 0 2C-4 4-9 5-9 0Z" fill={color} />
+        {line('M-4-3q4-2 7 0', light, 2.2)}
+      </>
+    ))
+
 const SOUP = {
   tomate: ['#c8371f', '#e2573a'],
   curry: ['#d9962a', '#efb548'],
@@ -183,6 +202,8 @@ const SOUP = {
   potiron: ['#e08a1f', '#f4a83c'],
   chocolat: ['#4a2a1a', '#6b4028'],
   pomme: ['#d9b765', '#ecd08a'],
+  pesto: ['#6d8f35', '#8fae4c'],
+  soja: ['#2e1a10', '#5a3420'],
 }
 
 const pool = (tools, variant) => (
@@ -200,6 +221,7 @@ const FOOD = {
   // Bases
   spaghetti: noodles('#f6d374', '#dba93f', 4.5),
   nouilles: noodles('#efd097', '#c89c53', 4),
+  vermicelles: noodles('#fbf8ee', '#d9d2bd', 2.6),
   riz: grains({ base: '#ece4d0', light: '#fffdf6', dark: '#d6c9a8', length: 5, width: 3.4 }),
   semoule: grains({ base: '#e8c263', light: '#f8dd92', dark: '#cc9f3d', count: 190 }),
   boulgour: grains({ base: '#bd8b48', light: '#dcb273', dark: '#94692f', count: 170, length: 1.6, width: 3.4 }),
@@ -319,6 +341,77 @@ const FOOD = {
         {line('M-31-45L-3-3', '#f6c33c', 4)}
       </g>
     )),
+  burger: ({ blob, scatter }) => (
+    <g transform="translate(4 -4)">
+      <path d={blob(49, 0.09, 15)} fill="#5f9f3a" />
+      <path d={blob(45, 0.08, 13)} fill="#8cc152" />
+      <circle cx={3} cy={4} r={42} fill="#d9432c" />
+      <circle cx={2} cy={2} r={41} fill="#5d2f1a" />
+      <circle r={39} fill="#b8702c" />
+      <circle cx={-2} cy={-2} r={36} fill="#d9944a" />
+      <ellipse cx={-10} cy={-13} rx={17} ry={12} fill="#eab673" />
+      {scatter(15, 29, () => (
+        <ellipse rx={2.9} ry={1.7} fill="#fdf0cf" />
+      ))}
+    </g>
+  ),
+  galettes_legumes: ({ scatter, blob, dust }) =>
+    [
+      [-22, -18],
+      [23, -10],
+      [-4, 24],
+    ].map(([x, y]) => (
+      <g key={x} transform={`translate(${x} ${y})`}>
+        <path d={blob(25, 0.08)} fill="#b9822f" />
+        <path d={blob(21, 0.1)} fill="#dcae55" />
+        {line(dust(9, 16, 8), '#4f8a35', 2.6)}
+        {scatter(2, 12, () => (
+          <circle r={2.4} fill="#fff6d8" />
+        ))}
+      </g>
+    )),
+  cookies: ({ blob, scatter }) =>
+    [
+      [-27, -20],
+      [25, -24],
+      [-18, 28],
+      [30, 22],
+    ].map(([x, y]) => (
+      <g key={x} transform={`translate(${x} ${y})`}>
+        <path d={blob(23, 0.07)} fill="#a8703a" />
+        <path d={blob(19.5, 0.08)} fill="#cf9a58" />
+        {scatter(5, 14, (i) => (
+          <path d="M-4-3L4-3L5 3L-3 4Z" fill={i % 2 ? '#4a2a1a' : '#6b4028'} />
+        ))}
+      </g>
+    )),
+  muffins: ({ blob, dust }) =>
+    [
+      [-25, -20],
+      [26, -14],
+      [-2, 27],
+    ].map(([x, y]) => (
+      <g key={x} transform={`translate(${x} ${y})`}>
+        <circle r={25} fill="#cfa04c" />
+        <circle r={24} fill="none" stroke="#b9853a" strokeWidth={3} strokeDasharray="3 3.4" />
+        <path d={blob(20.5, 0.06)} fill="#f6d15f" />
+        {line(dust(8, 15, 7), '#3b7a34', 3.4)}
+        {line(dust(5, 13, 5), '#fff0b8', 2.4)}
+      </g>
+    )),
+  barre: () =>
+    [-17, 17].map((y) => (
+      <g key={y} transform={`translate(0 ${y}) rotate(-12)`}>
+        <rect x={-46} y={-13} width={92} height={26} rx={6} fill="#a8703a" />
+        <rect x={-43} y={-11} width={86} height={20} rx={5} fill="#d3a262" />
+        {[-34, -21, -8, 5, 18, 31].map((x) => (
+          <g key={x} transform={`translate(${x} ${x % 2 ? 3 : -4}) rotate(${x * 7})`}>
+            <ellipse rx={6} ry={4} fill="#c08a4a" />
+            <ellipse rx={4.6} ry={2.8} fill="#f0dab0" />
+          </g>
+        ))}
+      </g>
+    )),
   pancakes: () =>
     [
       [-16, -14, 38],
@@ -384,14 +477,9 @@ const FOOD = {
       {line('M-24-12L10 20M-12-20L24 14M4-23L31 4', '#4a2413', 4)}
     </g>
   ),
-  chipolatas: () =>
-    [-13, 13].map((y) => (
-      <g key={y} transform={`translate(4 ${y}) rotate(-18)`}>
-        {line('M-36 5Q0-12 36 5', '#8e4423', 19)}
-        {line('M-34 1Q0-15 34 1', '#c06a3c', 6)}
-        {line('M-16-7l7 12M2-9l7 12M20-6l6 11', '#6d3017', 2.6)}
-      </g>
-    )),
+  falafels: balls(8, 12, '#8f5f2a', '#c8964f', 36),
+  chipolatas: sausages('#8e4423', '#c06a3c', '#6d3017', 19),
+  merguez: sausages('#8a2416', '#c4502f', '#5f150c', 14),
   poulet: ({ scatter }) =>
     scatter(9, 42, () => (
       <>
@@ -438,6 +526,14 @@ const FOOD = {
       </>
     )),
   saumon: fillet('#ee7f55', '#f8a684', '#fbd0bb'),
+  saumon_fume: ({ scatter }) =>
+    scatter(6, 36, () => (
+      <>
+        <path d="M-22-6C-12-18 8-14 22-9C18 0 20 8 10 12C-4 16-10 6-22 9C-18 3-24 0-22-6Z" fill="#e8703f" />
+        <path d="M-18-5C-10-13 6-11 17-7C8-3 4 3-4 2C-10 1-14 2-18-5Z" fill="#f79a6c" />
+        {line('M-10-9q4 9 0 17M2-11q5 10 2 20', '#fcd0b4', 1.8)}
+      </>
+    )),
   colin: fillet('#e4ddcb', '#ffffff', '#cfc5ad'),
   sardines: () =>
     [-14, 14].map((y) => (
@@ -527,13 +623,8 @@ const FOOD = {
     )),
   pois: balls(24, 4.6, '#58963a', '#a8d874'),
   mais: balls(22, 3.8, '#e9a918', '#fde07a'),
-  haricots: ({ scatter }) =>
-    scatter(17, 48, () => (
-      <>
-        <path d="M-9 0C-9-8 9-8 9 0C9 5 4 4 0 2C-4 4-9 5-9 0Z" fill="#7a1f22" />
-        {line('M-4-3q4-2 7 0', '#c25a56', 2.2)}
-      </>
-    )),
+  haricots: beans('#7a1f22', '#c25a56'),
+  haricots_blancs: beans('#dccfae', '#fffaf0'),
   pois_chiches: balls(18, 6, '#cc9a4a', '#f3d696', 50),
   pois_chiches_peu: balls(5, 6, '#cc9a4a', '#f3d696', 24),
   pois_chiches_tas: balls(40, 7, '#c2822f', '#eebd6d', 52),
@@ -544,6 +635,15 @@ const FOOD = {
         {line('M-22 2Q0-6 22 2', i % 2 ? '#3f7d34' : '#569a42', 6)}
         {line('M-17 0Q0-6 15 0', '#9ed07a', 1.6)}
       </>
+    )),
+  endives: () =>
+    [-24, 0, 24].map((y) => (
+      <g key={y} transform={`translate(0 ${y}) rotate(-14)`}>
+        <path d="M-46 0C-38-13-4-15 26-8C38-6 46-3 50 0C46 3 38 6 26 8C-4 15-38 13-46 0Z" fill="#e6e2b4" />
+        <path d="M-42-1C-34-10-4-11 24-5C10-2-20 0-42-1Z" fill="#fbf9e6" />
+        <path d="M28-8C40-6 47-3 50 0C47 3 40 6 28 8Q36 0 28-8Z" fill="#c9cf58" />
+        {line('M-36 3Q-6 7 26 2', '#cfc98d', 1.8)}
+      </g>
     )),
   brocoli: florets(8, '#3b7d38', '#74b45a', '#9cc777'),
   chou_fleur: florets(8, '#e9dfb9', '#fffdf0', '#cfe0a0'),
@@ -562,6 +662,13 @@ const FOOD = {
     )),
   patate_douce: dice(15, 16, '#d96f22', '#f7a457', 50),
   pdt: dice(13, 18, '#d9a43a', '#f8dc85', 50),
+  frites: ({ scatter }) =>
+    scatter(20, 48, () => (
+      <>
+        {line('M-15 0L15 0', '#d39a35', 7.5)}
+        {line('M-13-1L12-1', '#f9d877', 4)}
+      </>
+    )),
   potiron: dice(14, 16, '#d97a12', '#f9b04a', 50),
   betterave: dice(14, 14, '#6d1238', '#a93264', 50),
   chou: ({ scatter }) =>
@@ -583,6 +690,15 @@ const FOOD = {
   ),
   banane: slices(9, 11, '#e9c659', '#fdf1c0', (r) => line(`M${-r * 0.2} 0h.1M${r * 0.2} 1h.1M0 ${-r * 0.25}h.1`, '#c9a13b', 2), 46),
   orange: slices(7, 14, '#ee8a1d', '#fbb03f', (r) => line(`M0 ${-r * 0.65}V${r * 0.65}M${-r * 0.56} ${-r * 0.32}L${r * 0.56} ${r * 0.32}M${-r * 0.56} ${r * 0.32}L${r * 0.56} ${-r * 0.32}`, '#fde0a6', 1.6), 46),
+  ananas: ({ scatter }) =>
+    scatter(11, 47, () => (
+      <>
+        <path d="M-11-7Q0-13 11-7L6 8Q0 5-6 8Z" fill="#e2a91c" />
+        <path d="M-8-6Q0-10 8-6L5 4Q0 2-5 4Z" fill="#fde06a" />
+        {line('M-3-6l1 8M3-6l-1 8', '#eab92c', 1.6)}
+      </>
+    )),
+  raisin: balls(15, 8, '#5b2456', '#a06bb0', 44),
   kiwi: slices(8, 13, '#7d5a2f', '#8fc04a', (r) => (
     <>
       <circle r={r * 0.3} fill="#eef3c8" />

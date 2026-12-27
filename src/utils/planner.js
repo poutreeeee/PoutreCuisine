@@ -62,6 +62,9 @@ export const dayMacros = (meals, day, kitchen) =>
 
 /** Fois où une recette peut servir : deux pour un plat (on cuisine en double), trois au petit-déjeuner et en collation. */
 const repeatLimit = (kind, poolSize, count) => Math.max(kind === 'repas' ? 2 : 3, Math.ceil(count / poolSize))
+// Un favori passe devant sans revenir à chaque fois ; un plat du menu d'avant laisse sa place.
+const FAVORITE_POINTS = -2.5
+const RECENT_POINTS = 2.5
 // Coût d'un plat qui revient : assez pour l'éviter, sauf si le budget est serré. Le matin, ça gêne moins.
 const REPEAT_POINTS = { repas: 6, petit_dejeuner: 2, collation: 2 }
 
@@ -219,6 +222,7 @@ function toBundle(recipeId, plate, people, kitchen) {
 /**
  * Compose un menu sur `days` jours pour les repas `slots`, sans dépasser `budget` (centimes).
  * Avec `needs` (calories et protéines par jour), chaque assiette est réglée sur la part de son repas.
+ * `banned` : recettes à ne jamais proposer ; `favorites` à préférer ; `recent` (le menu d'avant) à éviter.
  *
  * On part d'un tirage au hasard, puis on essaie des milliers d'échanges en acceptant de moins
  * en moins ceux qui dégradent le menu (recuit simulé), avant de finir par les seuls échanges utiles.
@@ -226,13 +230,13 @@ function toBundle(recipeId, plate, people, kitchen) {
  * status : 'ok' | 'over' (le moins cher trouvé dépasse encore : minCost centimes)
  *          | 'empty' (aucune recette pour le repas `missing`)
  */
-export function composeMenu({ days, slots, people = 1, budget, kitchen, filters = [], needs = null, random = Math.random }) {
+export function composeMenu({ days, slots, people = 1, budget, kitchen, filters = [], banned = [], favorites = [], recent = [], needs = null, random = Math.random }) {
   const chosen = SLOTS.filter((s) => slots.includes(s.id))
   const positions = Array.from({ length: days }, (_, day) => chosen.map((s) => ({ day, slot: s.id, kind: s.kind }))).flat()
   const pools = {}
   const limits = {}
   for (const { kind, id } of chosen) {
-    pools[kind] = kitchen.pool(kind, filters)
+    pools[kind] = kitchen.pool(kind, filters, banned)
     if (pools[kind].length === 0) return { status: 'empty', meals: [], missing: id }
     limits[kind] = repeatLimit(kind, pools[kind].length, positions.filter((p) => p.kind === kind).length)
   }
@@ -257,10 +261,13 @@ export function composeMenu({ days, slots, people = 1, budget, kitchen, filters 
     const { macros, cents } = kitchen.plateOf({ recipeId: id })
     const proteinPerEuro = macros.protein / Math.max(0.2, cents / 100)
     taste[recipeIndex.get(id)] =
-      random() * 4 - (filters.includes('proteine') ? Math.min(3, proteinPerEuro / 10) : 0) - 1.2 * Math.min(3, kitchen.freshOf(id))
+      random() * 4 -
+      (filters.includes('proteine') ? Math.min(3, proteinPerEuro / 10) : 0) -
+      1.2 * Math.min(3, kitchen.freshOf(id)) +
+      (favorites.includes(id) ? FAVORITE_POINTS : recent.includes(id) ? RECENT_POINTS : 0)
   }
 
-  const search = (energyOf, tasty) => {
+  const search = (energyOf, { tasty, steps, hot, cold }) => {
     const draft = createDraft({ positions, people, kitchen, targets, taste: tasty ? taste : new Float64Array(taste.length) })
     const candidates = (i) => {
       const { kind } = positions[i]
@@ -270,9 +277,8 @@ export function composeMenu({ days, slots, people = 1, budget, kitchen, filters 
 
     let energy = energyOf(draft)
     let best = { energy, picks: [...draft.picks] }
-    const steps = Math.min(60_000, 6000 + positions.length * 2000)
     for (let step = 0; step < steps; step++) {
-      const heat = 12 * (0.05 / 12) ** (step / steps)
+      const heat = hot * (cold / hot) ** (step / steps)
       const i = Math.floor(random() * positions.length)
       const before = draft.picks[i]
       const { kind, slot } = positions[i]
@@ -336,13 +342,14 @@ export function composeMenu({ days, slots, people = 1, budget, kitchen, filters 
     const over = draft.total - budget
     // Un léger poids sur les restes de paquets favorise les recettes qui partagent leurs ingrédients.
     return draft.nutrition + draft.variety + (draft.total - draft.eaten) * 0.006 + (over > 0 ? 6 + over * 0.1 : 0)
-  }, true)
+  }, { tasty: true, steps: Math.min(60_000, 6000 + positions.length * 2000), hot: 12, cold: 0.05 })
   if (menu.total <= budget && menu.isCovered()) return { status: 'ok', meals: menu.toMeals() }
 
   // Trop juste : on cherche le menu le moins cher qui tienne quand même les besoins.
   // Plusieurs départs : les paquets entiers créent des paliers où une seule recherche peut rester coincée.
   const byPrice = (draft) => draft.total * 0.05 + draft.nutrition + draft.variety * 0.1
-  const cheapest = Array.from({ length: 4 }, () => search(byPrice, false)).reduce((a, b) => (byPrice(b) < byPrice(a) ? b : a))
+  const quick = { tasty: false, steps: Math.min(45_000, 12_000 + positions.length * 1500), hot: 25, cold: 0.5 }
+  const cheapest = Array.from({ length: 8 }, () => search(byPrice, quick)).reduce((a, b) => (byPrice(b) < byPrice(a) ? b : a))
   if (cheapest.total <= budget) return { status: 'ok', meals: (cheapest.isCovered() ? cheapest : menu.total <= budget ? menu : cheapest).toMeals() }
   // Les besoins restent hors d'atteinte avec ces recettes, budget ou pas : autant rester dans le budget.
   if (menu.total <= budget && !cheapest.isCovered()) return { status: 'ok', meals: menu.toMeals() }
@@ -364,14 +371,29 @@ export function plateFor({ recipeId, day, slot, others, needs, slots, kitchen })
 }
 
 /**
+ * Échange les plats de deux repas ; les convives restent au jour prévu. D'un déjeuner à un dîner,
+ * les besoins changent : les deux assiettes sont réglées à nouveau.
+ */
+export function swapMeals({ meals, from, to, needs, slots, kitchen }) {
+  const put = (place, { recipeId, method, size, protein }) => ({ ...place, recipeId, method, size, protein })
+  const next = meals.with(from, put(meals[from], meals[to])).with(to, put(meals[to], meals[from]))
+  if (!needs || meals[from].slot === meals[to].slot) return next
+  for (const index of [from, to]) {
+    const others = next.filter((_, i) => i !== index)
+    next[index] = { ...next[index], ...plateFor({ ...next[index], others, needs, slots, kitchen }) }
+  }
+  return next
+}
+
+/**
  * Remplace un seul repas, en gardant le jour, le moment et le nombre de convives.
  * status : 'ok' | 'over' (le plan dépassait déjà le budget : alternative la moins chère)
  *          | 'none' (rien ne tient dans le budget) | 'exhausted' (aucune autre recette possible)
  */
-export function replaceMeal({ meals, index, budget, kitchen, filters = [], rejected = [], needs = null, slots, random = Math.random }) {
+export function replaceMeal({ meals, index, budget, kitchen, filters = [], banned = [], rejected = [], needs = null, slots, random = Math.random }) {
   const current = meals[index]
   const { kind } = slotOf(current.slot)
-  const pool = kitchen.pool(kind, filters)
+  const pool = kitchen.pool(kind, filters, banned)
   const sameKind = meals.filter((m) => slotOf(m.slot).kind === kind)
   const limit = repeatLimit(kind, pool.length, sameKind.length)
   const timesUsed = (id) => sameKind.filter((m) => m !== current && m.recipeId === id).length

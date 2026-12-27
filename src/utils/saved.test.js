@@ -11,14 +11,17 @@ import {
   revivePlan,
   revivePrefs,
   revivePrices,
+  reviveRecipes,
   reviveProfile,
 } from './saved.js'
 
 const old = { budget: 35, storeId: 'leclerc', people: 2, filters: ['rapide'] }
+const { startOn: _, ...settings } = DEFAULT_PREFS
 const plan = {
-  ...DEFAULT_PREFS,
+  ...settings,
   mode: 'coach',
   days: 2,
+  start: '2026-02-27',
   needs: { kcal: 2000, protein: 100, carbs: 250, fat: 67 },
   meals: [{ day: 1, slot: 'diner', recipeId: 'shakshuka', portions: 2, size: 1.25 }],
   minCost: 1200,
@@ -76,10 +79,18 @@ describe('plans sauvegardés', () => {
       expect(revivePlan(bad)).toBeUndefined()
     }
     expect(revivePlan({ ...plan, needs: 'x' })).toMatchObject({ mode: 'budget', needs: null })
+    // Une date perdue ou impossible ne coûte pas le menu : ses jours sont numérotés.
+    for (const start of [undefined, null, '2026-02-30', 'demain', 3]) expect(revivePlan({ ...plan, start })).toEqual({ ...plan, start: null })
   })
 })
 
 describe('réglages sauvegardés', () => {
+  it('garde les favoris connus, plats inventés compris', () => {
+    const invented = 'maison:poelee:riz+poulet+courgette+huile_olive'
+    expect(reviveRecipes(['shakshuka', invented, 'inconnue', 'shakshuka', null, 4])).toEqual(['shakshuka', invented])
+    expect(reviveRecipes('shakshuka')).toBeUndefined()
+  })
+
   it('convertit le nombre de repas en jours et répare champ par champ', () => {
     expect(revivePrefs({ ...old, meals: 7 })).toEqual({ ...DEFAULT_PREFS, ...old, days: 4 })
     expect(revivePrefs({ ...old, meals: 1 }).days).toBe(1)

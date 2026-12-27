@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, ChevronDown, Minus, Plus, X } from 'lucide-react'
+import { Check, ChevronDown, Minus, Plus, Search, X } from 'lucide-react'
 
 export const FOCUS_RING =
   'peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-basilic'
@@ -23,6 +23,30 @@ export function Chip({ checked, onChange, barred = false, children }) {
         {checked && <Icon size={17} strokeWidth={3} aria-hidden="true" className="-ml-1 shrink-0" />}
         {children}
       </span>
+    </label>
+  )
+}
+
+/** Champ de recherche. La touche Entrée range le clavier au lieu d'envoyer le formulaire. */
+export function SearchField({ label, placeholder, value, onChange }) {
+  return (
+    <label className="flex items-center gap-2.5 rounded-2xl bg-creux px-4 focus-within:outline-3 focus-within:outline-basilic">
+      <Search size={19} className="shrink-0 text-doux" aria-hidden="true" />
+      <span className="sr-only">{label}</span>
+      <input
+        type="search"
+        autoComplete="off"
+        enterKeyHint="search"
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter') return
+          e.preventDefault()
+          e.currentTarget.blur()
+        }}
+        className="min-h-12 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-doux"
+      />
     </label>
   )
 }
@@ -221,6 +245,9 @@ const LEAVE_MS = 180
 
 function SheetBody({ leaving, onClose, openerId, label, children }) {
   const ref = useRef(null)
+  // Il peut changer en route : un plat déplacé rend le focus à sa nouvelle place.
+  const opener = useRef(openerId)
+  opener.current = openerId
   const panelRef = useRef(null)
   // Geste en cours sur la poignée : { y, time, moved }.
   const drag = useRef(null)
@@ -230,7 +257,7 @@ function SheetBody({ leaving, onClose, openerId, label, children }) {
     dialog.showModal()
     return () => {
       dialog.close()
-      document.getElementById(openerId)?.focus({ preventScroll: true })
+      document.getElementById(opener.current)?.focus({ preventScroll: true })
     }
   }, [])
 

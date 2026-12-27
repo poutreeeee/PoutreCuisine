@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { Search } from 'lucide-react'
 import { AISLES } from '../data/options.js'
 import { ingredientById } from '../utils/catalog.js'
-import { Chip, Sheet } from './Controls.jsx'
+import { plain } from '../utils/format.js'
+import { Chip, SearchField, Sheet } from './Controls.jsx'
 
 const everything = [...ingredientById.values()]
-const plain = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('œ', 'oe')
 
 /** Tous les ingrédients rangés par rayon, avec une recherche. `families` : groupes à cocher d'un coup. */
 export default function IngredientPicker({ open, onClose, openerId, title, intro, placeholder, chosen, onToggle, barred = false, families = [], note, done }) {
@@ -30,20 +29,7 @@ export default function IngredientPicker({ open, onClose, openerId, title, intro
       <h2 className="pr-12 font-display text-2xl font-extrabold">{title}</h2>
       <p className="mt-1 text-pretty text-doux">{intro}</p>
       <div className="sticky -top-9 z-10 -mx-5 bg-fond px-5 py-3">
-        <label className="flex items-center gap-2.5 rounded-2xl bg-creux px-4 focus-within:outline-3 focus-within:outline-basilic">
-          <Search size={19} className="shrink-0 text-doux" aria-hidden="true" />
-          <span className="sr-only">Chercher un aliment</span>
-          <input
-            type="search"
-            autoComplete="off"
-            enterKeyHint="search"
-            placeholder={placeholder}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
-            className="min-h-12 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-doux"
-          />
-        </label>
+        <SearchField label="Chercher un aliment" placeholder={placeholder} value={search} onChange={setSearch} />
       </div>
       <div className="flex flex-col gap-6 pt-1">
         {groups.map(({ name, list }) => (

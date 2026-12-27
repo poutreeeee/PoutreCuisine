@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
-import { Minus, Plus } from 'lucide-react'
+import { Heart, Minus, Plus } from 'lucide-react'
 import { PORTIONS } from '../data/options.js'
+import { useTaste } from '../hooks/useTaste.jsx'
 import { useAwake, useTimer } from '../hooks/useTimer.jsx'
 import { ingredientById, methodName, recipeOf } from '../utils/catalog.js'
 import { formatInteger, formatPlatePrice, formatQty, listNames, plural } from '../utils/format.js'
@@ -55,9 +56,12 @@ function Step({ text, label }) {
 
 /**
  * Un plat en grand : son assiette réglable, les quantités et les étapes.
- * `meal` suffit (recette et réglages) ; `context` dit quand il est prévu, `children` ce qu'on peut en faire.
+ * `meal` suffit (recette et réglages) ; `context` dit quand il est prévu, `children` ce qu'on peut en faire,
+ * `onBan` ce qui se passe quand on l'écarte pour de bon.
  */
-export default function RecipeSheet({ meal, context, note, kitchen, onChange, children }) {
+export default function RecipeSheet({ meal, context, note, kitchen, onChange, onBan, children }) {
+  const { favorites, banned, toggleFavorite, toggleBanned } = useTaste()
+  const isFavorite = favorites.includes(meal.recipeId)
   const methodGroup = useId()
   const top = useRef(null)
   const shownId = useRef(meal.recipeId)
@@ -89,11 +93,22 @@ export default function RecipeSheet({ meal, context, note, kitchen, onChange, ch
         <Plate key={meal.recipeId} recipeId={meal.recipeId} layers={kitchen.layersOf(meal.recipeId)} className="w-full animate-roule" />
       </div>
       <h2 className="relative font-display text-[2rem] leading-[1.04] font-extrabold text-balance">{recipe.name}</h2>
-      <p className="mt-2.5 flex flex-wrap gap-x-4 text-doux">
-        {context && <span>{context}</span>}
-        <span>{method.time} min</span>
-        <span>{formatPlatePrice(cents)}</span>
-      </p>
+      <div className="mt-1.5 flex items-center justify-between gap-3">
+        <p className="flex flex-wrap gap-x-4 text-doux">
+          {context && <span>{context}</span>}
+          <span>{method.time} min</span>
+          <span>{formatPlatePrice(cents)}</span>
+        </p>
+        <button
+          type="button"
+          aria-label="Favori"
+          aria-pressed={isFavorite}
+          onClick={() => toggleFavorite(meal.recipeId)}
+          className="touche -mr-2.5 flex size-12 shrink-0 items-center justify-center rounded-full text-basilic"
+        >
+          <Heart key={isFavorite} size={25} strokeWidth={2.2} aria-hidden="true" className={isFavorite ? 'animate-bat fill-basilic' : ''} />
+        </button>
+      </div>
       {conflicts.length > 0 && <p className="mt-2 font-semibold text-alerte">Ce plat contient ce que tu évites : {namesOf(conflicts)}.</p>}
       {without.length > 0 && <p className="mt-2 text-basilic">Adapté à tes goûts : sans {namesOf(without)}.</p>}
       {note && <p className="mt-2 text-pretty text-doux">{note}</p>}
@@ -181,7 +196,30 @@ export default function RecipeSheet({ meal, context, note, kitchen, onChange, ch
         ))}
       </ol>
 
-      {children}
+      {children && <div className="mt-9 flex flex-col gap-2">{children}</div>}
+      {!recipe.isImprovised && (
+        <div className="mt-3 text-center">
+          {banned.includes(meal.recipeId) ? (
+            <p className="text-doux">
+              Écarté de tes menus.{' '}
+              <button type="button" onClick={() => toggleBanned(meal.recipeId)} className="min-h-12 px-1 font-semibold text-basilic">
+                Le remettre
+              </button>
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                toggleBanned(meal.recipeId)
+                onBan?.()
+              }}
+              className="min-h-12 rounded-lg px-4 font-semibold text-doux"
+            >
+              Ne plus me proposer ce plat
+            </button>
+          )}
+        </div>
+      )}
       <TimerPill className="sticky bottom-0 mt-4" />
     </div>
   )

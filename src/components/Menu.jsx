@@ -3,6 +3,7 @@ import { RefreshCw } from 'lucide-react'
 import { slotOf } from '../data/options.js'
 import { ingredientById, recipeOf } from '../utils/catalog.js'
 import { menuTarget } from '../utils/coach.js'
+import { dayOf } from '../utils/dates.js'
 import { formatInteger, formatPlatePrice, listNames } from '../utils/format.js'
 import { dayMacros } from '../utils/planner.js'
 import { isCalm, Switch } from './Controls.jsx'
@@ -63,7 +64,7 @@ function Meal({ id, meal, kitchen, showMacros, notice, onOpen, onReplace }) {
 /** Le menu, un jour par page : on glisse d'un jour à l'autre ou on touche son numéro. */
 export default function Menu({ plan, kitchen, day, setDay, showMacros, onShowMacros, notice, onOpen, onReplace }) {
   const target = plan.needs && menuTarget(plan.needs, plan.slots)
-  const days = Array.from({ length: plan.days }, (_, i) => i)
+  const days = Array.from({ length: plan.days }, (_, i) => dayOf(plan.start, i))
   const stripRef = useRef(null)
   const pagesRef = useRef(null)
   // Jour vers lequel la page défile toute seule : on ne lit pas les jours traversés en chemin.
@@ -117,16 +118,17 @@ export default function Menu({ plan, kitchen, day, setDay, showMacros, onShowMac
         aria-label="Jours"
         className={`sans-barre relative -mx-5 flex gap-1 overflow-x-auto px-4 pt-3 pb-1 ${plan.days === 1 ? 'hidden' : ''}`}
       >
-        {days.map((d) => (
+        {days.map(({ title, short, number }, d) => (
           <button
             key={d}
             type="button"
             aria-pressed={d === day}
-            aria-label={`Jour ${d + 1}`}
+            aria-label={title}
             onClick={() => go(d)}
-            className={`touche size-12 shrink-0 rounded-full font-display text-lg font-bold tabular-nums transition-colors ${d === day ? 'bg-encre text-white' : 'text-doux'}`}
+            className={`touche flex w-12 shrink-0 flex-col items-center justify-center transition-colors ${short ? 'h-15 rounded-2xl' : 'h-12 rounded-full'} ${d === day ? 'bg-encre text-white' : 'text-doux'}`}
           >
-            {d + 1}
+            {short && <span className="text-xs">{short}</span>}
+            <span className="font-display text-lg leading-tight font-bold tabular-nums">{number}</span>
           </button>
         ))}
       </div>
@@ -139,10 +141,10 @@ export default function Menu({ plan, kitchen, day, setDay, showMacros, onShowMac
         onWheel={() => (heading.current = null)}
         className="sans-barre -mx-5 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
       >
-        {days.map((d) => (
+        {days.map(({ title }, d) => (
           <section
             key={d}
-            aria-label={`Jour ${d + 1}`}
+            aria-label={title}
             inert={d !== day}
             style={{ viewTimeline: '--jour inline' }}
             className="w-full shrink-0 snap-center snap-always overflow-x-clip px-5 pb-8"
@@ -151,7 +153,7 @@ export default function Menu({ plan, kitchen, day, setDay, showMacros, onShowMac
             {Math.abs(d - day) <= 1 && (
               <>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 pt-2 lg:pb-3">
-                  <h2 className="font-display text-3xl font-extrabold">Jour {d + 1}</h2>
+                  <h2 className="font-display text-3xl font-extrabold">{title}</h2>
                   {target && <DayTotal macros={dayMacros(plan.meals, d, kitchen)} target={target} />}
                 </div>
                 <ul className="lg:grid lg:grid-cols-2 lg:gap-x-12">

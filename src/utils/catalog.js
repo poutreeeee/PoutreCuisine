@@ -25,7 +25,9 @@ const macrosOfLines = (lines) =>
     }),
   )
 
-export const isVegetarian = (id) => id !== 'parmesan' && !['porc', 'viande', 'poisson'].includes(ingredientById.get(id).family)
+// Le parmesan est fait avec de la présure animale, et le pesto avec du parmesan.
+const ANIMAL_RENNET = new Set(['parmesan', 'pesto'])
+export const isVegetarian = (id) => !ANIMAL_RENNET.has(id) && !['porc', 'viande', 'poisson'].includes(ingredientById.get(id).family)
 
 // « Riche en protéines » : grammes par assiette, selon le moment de la journée.
 const PROTEIN_RICH = { repas: 30, petit_dejeuner: 18, collation: 10 }
@@ -75,15 +77,16 @@ export function recipeOf(id) {
 export const estimatedPrice = (ingredientId, storeId) => Math.round(ingredientById.get(ingredientId).prices[storeId] * 100)
 
 /** Ce qui ne se coupe pas : une assiette plus grande prend un œuf entier de plus. */
-const WHOLE = new Set(['oeuf', 'jambon', 'chipolatas', 'pain_de_mie', 'tortillas', 'galettes_riz', 'ail'])
+const WHOLE = new Set(['oeuf', 'jambon', 'chipolatas', 'pain_de_mie', 'tortillas', 'galettes_riz', 'ail', 'merguez', 'pain_burger', 'endives'])
 
 // Au-delà, l'assiette ne ressemble plus à un plat : l'app préfère en choisir un autre.
 const MOST = {
-  oeuf: 5, jambon: 5, chipolatas: 4, tofu: 300, thon: 224, sardines: 190, maquereaux: 230,
+  oeuf: 5, jambon: 5, chipolatas: 4, merguez: 4, saumon_fume: 120, haricots_blancs: 300, reblochon: 130, tofu: 300, thon: 224, sardines: 190, maquereaux: 230,
   lentilles: 130, lentilles_corail: 130, pois_chiches: 300, haricots_rouges: 300,
   mozzarella: 190, feta: 120, chevre: 110, emmental: 90, parmesan: 50, ricotta: 250, cottage: 350, lardons: 140,
   skyr: 450, yaourt: 450, fromage_blanc: 500,
   spaghetti: 180, penne: 180, riz: 170, semoule: 170, boulgour: 170, quinoa: 170, nouilles: 170, polenta: 150,
+  vermicelles: 150, pate_pizza: 300, pain_burger: 2, muesli: 130, pesto: 50,
   gnocchi: 450, pomme_de_terre: 600, flocons_avoine: 130, pain_de_mie: 6, tortillas: 4, galettes_riz: 6,
   huile_olive: 25, huile_tournesol: 25, beurre: 25, lait_coco: 220, creme: 90,
 }
@@ -143,7 +146,7 @@ const LAYER_INGREDIENT = { champignon: 'champignons', 'filet:miel': 'miel' }
 /** Ingrédients et familles à éviter → identifiants d'ingrédients. */
 export function expandAvoid(avoid) {
   const families = new Set(FAMILIES.filter((f) => avoid.includes(f.id)).flatMap((f) => f.families))
-  return new Set(ingredients.filter((i) => avoid.includes(i.id) || families.has(i.family)).map((i) => i.id))
+  return new Set(ingredients.filter((i) => avoid.includes(i.id) || [i.family].flat().some((f) => families.has(f))).map((i) => i.id))
 }
 
 const roundStep = (n) => Math.round(n / SIZE.step) * SIZE.step
@@ -327,7 +330,8 @@ export function createKitchen({
     missingOf: (recipeId) => plateOf({ recipeId }).lines.map(({ id }) => id).filter((id) => !stock.has(id)),
     /** Nombre d'ingrédients frais du plat qui attendent déjà à la maison. */
     freshOf: (recipeId) => (stock.size === 0 ? 0 : plateOf({ recipeId }).lines.filter(({ id }) => stock.has(id) && FRESH.has(ingredientById.get(id).aisle)).length),
-    pool: (kind, filters = []) =>
-      recipes.filter((r) => r.kind === kind && isPossible(r) && filters.every((f) => TESTS[f](r))).map((r) => r.id),
+    passes: (recipeId, filters) => filters.every((f) => TESTS[f](recipeOf(recipeId))),
+    pool: (kind, filters = [], banned = []) =>
+      recipes.filter((r) => r.kind === kind && isPossible(r) && !banned.includes(r.id) && filters.every((f) => TESTS[f](r))).map((r) => r.id),
   }
 }

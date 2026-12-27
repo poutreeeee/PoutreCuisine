@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
 import { ArrowRight, X } from 'lucide-react'
-import { BUDGET, DAYS, EQUIPMENT, FAMILIES, FILTERS, PEOPLE, SLOTS, STORES, slotOf, storeName } from '../data/options.js'
-import { createKitchen, ingredientById } from '../utils/catalog.js'
+import { BUDGET, DAYS, EQUIPMENT, FAMILIES, FILTERS, PEOPLE, SLOTS, STARTS, STORES, slotOf, storeName } from '../data/options.js'
+import { useTaste } from '../hooks/useTaste.jsx'
+import { createKitchen, ingredientById, recipeOf, recipes } from '../utils/catalog.js'
 import { menuTarget } from '../utils/coach.js'
+import { isOver, nextMeal } from '../utils/dates.js'
 import { formatEuros, formatInteger, plural } from '../utils/format.js'
 import { describePlan } from '../utils/shopping.js'
 import { Chip, FOCUS_RING, Rolling, Row, Segmented, Stepper, Switch } from './Controls.jsx'
@@ -90,8 +92,8 @@ function BudgetField({ budget, extrasCents, onChange }) {
   )
 }
 
-/** Combien de jours, et quels repas chaque jour. */
-function MealsField({ days, slots, onChange }) {
+/** Combien de jours, à partir de quand, et quels repas chaque jour. */
+function MealsField({ days, startOn, slots, onChange }) {
   const toggle = (id) => {
     const next = slots.includes(id) ? slots.filter((s) => s !== id) : [...slots, id]
     // Il faut au moins un repas par jour.
@@ -114,6 +116,10 @@ function MealsField({ days, slots, onChange }) {
           ))}
         </div>
       </fieldset>
+      <p aria-hidden="true" className="mt-5 mb-2 text-doux">
+        À partir de quand ?
+      </p>
+      <Segmented label="À partir de quand ?" options={STARTS} value={startOn} onChange={(id) => onChange({ startOn: id })} />
       <fieldset className="mt-5">
         <legend className="mb-2 text-doux">Quels repas chaque jour ?</legend>
         <div className="flex flex-wrap gap-2">
@@ -162,7 +168,7 @@ function CoachLine({ needs, slots, onOpen, onWholeDay }) {
 
 function Shortcut({ title, detail, onClick }) {
   return (
-    <button type="button" onClick={onClick} className="touche flex min-h-17 w-full items-center gap-3 rounded-2xl bg-basilic-clair px-4 py-2.5 text-left">
+    <button type="button" onClick={onClick} className="flex min-h-17 w-full items-center gap-3 border-t-2 border-fond px-4 py-2.5 text-left first:border-0 active:bg-basilic/8">
       <span className="min-w-0 flex-1">
         <span className="block font-semibold text-basilic">{title}</span>
         <span className="block text-sm text-doux">{detail}</span>
@@ -170,6 +176,14 @@ function Shortcut({ title, detail, onClick }) {
       <ArrowRight size={20} strokeWidth={2.4} className="shrink-0 text-basilic" aria-hidden="true" />
     </button>
   )
+}
+
+/** Reprendre le menu en cours : le prochain repas s'il est aujourd'hui, ou le bilan quand la semaine est passée. */
+function CurrentMenu({ plan, onResume, onEndWeek }) {
+  if (isOver(plan)) return <Shortcut title="Finir ma semaine" detail="Dis ce qu'il te reste : le prochain menu coûtera moins cher" onClick={onEndWeek} />
+  const meal = nextMeal(plan)
+  const detail = meal ? `${slotOf(meal.slot).now} : ${lower(recipeOf(meal.recipeId).name)}` : `${describePlan(plan)}, ${storeName(plan.storeId)}`
+  return <Shortcut title="Reprendre mon menu" detail={detail} onClick={onResume} />
 }
 
 /** Accueil : reprendre, cuisiner le frigo, ou composer un nouveau menu. */
@@ -186,6 +200,8 @@ export default function Home({
   deviceIsCalm,
   onBilan,
   onFridge,
+  onBook,
+  onEndWeek,
   onGenerate,
   onResume,
 }) {
@@ -202,11 +218,12 @@ export default function Home({
   // Le coach règle lui-même les protéines.
   const filters = isCoach ? prefs.filters.filter((f) => f !== 'proteine') : prefs.filters
   const { storeId, avoid, equipment, slots } = prefs
+  const { favorites, banned } = useTaste()
   const pools = useMemo(() => {
     const kitchen = createKitchen({ storeId, avoid, equipment })
     const kinds = [...new Set(slots.map((id) => slotOf(id).kind))]
-    return Object.fromEntries(kinds.map((kind) => [kind, kitchen.pool(kind, filters).length]))
-  }, [storeId, avoid, equipment, slots, filters.join()])
+    return Object.fromEntries(kinds.map((kind) => [kind, kitchen.pool(kind, filters, banned).length]))
+  }, [storeId, avoid, equipment, slots, filters.join(), banned])
   const recipeCount = Object.values(pools).reduce((sum, n) => sum + n, 0)
   const emptySlot = SLOTS.find((s) => slots.includes(s.id) && pools[s.kind] === 0)
   const mealCount = prefs.days * slots.length
@@ -229,13 +246,14 @@ export default function Home({
       </header>
 
       <div className="flex-1 px-5 pt-9 pb-8">
-        <div className="flex flex-col gap-2">
-          {plan && <Shortcut title="Reprendre mon menu" detail={`${describePlan(plan)}, ${storeName(plan.storeId)}`} onClick={onResume} />}
+        <div className="overflow-clip rounded-2xl bg-basilic-clair">
+          {plan && <CurrentMenu plan={plan} onResume={onResume} onEndWeek={onEndWeek} />}
           <Shortcut
             title="Cuisiner avec ce que j'ai"
             detail={pantry.length > 0 ? `${plural(pantry.length, 'ingrédient')} chez toi` : 'Dis-moi ce que tu as dans le frigo et les placards'}
             onClick={onFridge}
           />
+          <Shortcut title="Toutes les recettes" detail={`${recipes.length} plats${favorites.length > 0 ? `, dont ${plural(favorites.length, 'favori')}` : ' à parcourir'}`} onClick={onBook} />
         </div>
 
         <h2 className="mt-10 mb-4 font-display text-2xl font-extrabold">Nouveau menu</h2>
@@ -244,8 +262,8 @@ export default function Home({
 
         <div className="mt-6">
           <BudgetField budget={prefs.budget} extrasCents={extrasCents} onChange={(budget) => update({ budget })} />
-          <Row title="Repas" value={`${plural(prefs.days, 'jour')}, ${listOf(SLOTS.filter((s) => slots.includes(s.id)).map((s) => lower(s.short)))}`} {...row('repas')}>
-            <MealsField days={prefs.days} slots={slots} onChange={update} />
+          <Row title="Repas" value={`${plural(prefs.days, 'jour')}${prefs.startOn === 'aujourdhui' ? '' : ` dès ${prefs.startOn}`}, ${listOf(SLOTS.filter((s) => slots.includes(s.id)).map((s) => lower(s.short)))}`} {...row('repas')}>
+            <MealsField days={prefs.days} startOn={prefs.startOn} slots={slots} onChange={update} />
           </Row>
           <div className="flex min-h-15 items-center justify-between gap-3 border-t border-trait">
             <span className="font-medium">À table</span>
@@ -307,7 +325,7 @@ export default function Home({
       <div className="sticky bottom-0 z-10 bg-fond px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {emptySlot && (
           <p role="alert" className="animate-apparait pb-2 text-sm font-medium text-pretty text-alerte">
-            Plus aucune recette pour le repas « {emptySlot.short} ». Retire un filtre, un aliment à éviter, ou ajoute un appareil.
+            Plus aucune recette pour le repas « {emptySlot.short} ». Retire un filtre ou un aliment à éviter, ajoute un appareil{banned.length > 0 && ', ou remets un plat écarté'}.
           </p>
         )}
         <button

@@ -5,12 +5,19 @@ export const STORES = [
   { id: 'auchan', name: 'Auchan' },
 ]
 
-// Les repas d'une journée. `share` : part des calories du jour ; `kind` : famille de recettes où piocher.
+// Les repas d'une journée. `share` : part des calories du jour ; `kind` : famille de recettes où piocher ;
+// `now` et `until` : comment l'appeler le jour même, et jusqu'à quelle heure il est à venir.
 export const SLOTS = [
-  { id: 'petit_dejeuner', name: 'Petit-déjeuner', short: 'Petit-déj', share: 0.25, kind: 'petit_dejeuner' },
-  { id: 'dejeuner', name: 'Déjeuner', short: 'Déjeuner', share: 0.35, kind: 'repas' },
-  { id: 'collation', name: 'Collation', short: 'Collation', share: 0.1, kind: 'collation' },
-  { id: 'diner', name: 'Dîner', short: 'Dîner', share: 0.3, kind: 'repas' },
+  { id: 'petit_dejeuner', name: 'Petit-déjeuner', short: 'Petit-déj', share: 0.25, kind: 'petit_dejeuner', now: 'Ce matin', until: 10.5 },
+  { id: 'dejeuner', name: 'Déjeuner', short: 'Déjeuner', share: 0.35, kind: 'repas', now: 'Ce midi', until: 14.5 },
+  { id: 'collation', name: 'Collation', short: 'Collation', share: 0.1, kind: 'collation', now: 'Cet après-midi', until: 18 },
+  { id: 'diner', name: 'Dîner', short: 'Dîner', share: 0.3, kind: 'repas', now: 'Ce soir', until: 24 },
+]
+
+export const STARTS = [
+  { id: 'aujourdhui', name: "Aujourd'hui" },
+  { id: 'demain', name: 'Demain' },
+  { id: 'lundi', name: 'Lundi' },
 ]
 
 export const EQUIPMENT = [

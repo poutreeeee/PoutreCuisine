@@ -1,17 +1,21 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import Bilan from './components/Bilan.jsx'
+import Book from './components/Book.jsx'
 import Fridge from './components/Fridge.jsx'
 import Home from './components/Home.jsx'
 import Results, { TABS } from './components/Results.jsx'
 import TimerPill from './components/TimerPill.jsx'
 import { usePersistentState } from './hooks/usePersistentState.js'
 import { useReducedMotion } from './hooks/useReducedMotion.js'
+import { useTaste } from './hooks/useTaste.jsx'
 import { TimerProvider } from './hooks/useTimer.jsx'
+import { useToday } from './hooks/useToday.js'
 import { useView } from './hooks/useView.js'
 import { createKitchen, estimatedPrice } from './utils/catalog.js'
 import { compose, prepareCompose } from './utils/compose.js'
-import { plateFor, replaceMeal } from './utils/planner.js'
+import { startDate, todayIndex } from './utils/dates.js'
+import { plateFor, replaceMeal, swapMeals } from './utils/planner.js'
 import {
   DEFAULT_NUTRITION,
   DEFAULT_PREFS,
@@ -24,6 +28,7 @@ import {
   revivePrefs,
   revivePrices,
   reviveProfile,
+  reviveRecipes,
 } from './utils/saved.js'
 
 export default function App() {
@@ -33,6 +38,10 @@ export default function App() {
   const [checked, setChecked] = usePersistentState('checked', {}, reviveChecked)
   // Articles hors repas : [{ id, name, aisle, cents }]
   const [extras, setExtras] = usePersistentState('extras', [], reviveExtras)
+
+  // Les plats de la semaine d'avant, pour ne pas les resservir tout de suite.
+  const [recent, setRecent] = usePersistentState('recent', [], reviveRecipes)
+  const { favorites, banned } = useTaste()
 
   // Les réglages, conservés d'une semaine à l'autre.
   const [prefs, setPrefs] = usePersistentState('prefs', DEFAULT_PREFS, revivePrefs)
@@ -50,6 +59,8 @@ export default function App() {
   const { view: asked, step, open, back, leaveBilan } = useView(lastView === 'plan' && plan !== null)
   const view = asked === 'plan' && !plan ? 'home' : asked
   const [composing, setComposing] = useState(false)
+  // La fenêtre « Finir ma semaine ».
+  const [ending, setEnding] = useState(false)
   const busy = useRef(false)
 
   // Animations : le réglage de l'appareil, sauf si on en a choisi un autre ici (true ou false).
@@ -59,6 +70,13 @@ export default function App() {
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute('data-calme', calm)
   }, [calm])
+
+  // En ouvrant l'app, et si la nuit passe entre-temps, le menu est à la page d'aujourd'hui.
+  const today = useToday()
+  useEffect(() => {
+    const index = plan && todayIndex(plan, today)
+    if (index !== null) setDay(index)
+  }, [today])
 
   // Rouvrir l'app au magasin doit retomber directement sur la liste.
   useEffect(() => setLastView(view), [view, setLastView])
@@ -97,6 +115,7 @@ export default function App() {
     slots,
     // Le coach vise déjà les protéines qu'il faut.
     filters: needs ? filters.filter((f) => f !== 'proteine') : filters,
+    banned,
     needs,
   })
 
@@ -104,13 +123,16 @@ export default function App() {
     if (busy.current) return
     busy.current = true
     setComposing(true)
-    const request = { ...prefs, needs: prefs.mode === 'coach' ? needs : null }
+    const { startOn, ...settings } = prefs
+    const request = { ...settings, start: startDate(startOn), needs: prefs.mode === 'coach' ? needs : null }
     let result
     try {
       result = await compose({
         ...searchOptions(request),
         days: request.days,
         people: request.people,
+        favorites,
+        recent: plan ? plan.meals.map((m) => m.recipeId) : recent,
         kitchen: { storeId, avoid, equipment, customPrices, pantry },
       })
     } finally {
@@ -155,6 +177,14 @@ export default function App() {
     setDay(day)
   }
 
+  /** Échange les plats de deux repas, puis montre le jour où le premier est parti. */
+  const handleSwap = (from, to) => {
+    const meals = swapMeals({ ...plan, from, to, kitchen })
+    changePlan({ meals })
+    setDay(meals[to].day)
+    return meals
+  }
+
   const toggleStock = (id) => {
     setPantry((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]))
     changePlan()
@@ -170,12 +200,33 @@ export default function App() {
     changePlan()
   }
 
-  const handleReset = () => {
+  /** Clôt la semaine : `kept`, parmi les restes proposés (`seen`), va dans le frigo. */
+  const handleEnd = (kept, seen) => {
+    setPantry((current) => [...current.filter((id) => !seen.includes(id)), ...kept])
+    setRecent(plan.meals.map((m) => m.recipeId))
+    setEnding(false)
     setPlan(null)
     setChecked({})
     setExtras([])
     back()
   }
+
+  // Le frigo et le livre de recettes, ouverts depuis l'accueil.
+  const shelf = {
+    kitchen,
+    needs: prefs.mode === 'coach' ? needs : null,
+    slots: prefs.slots,
+    people: prefs.people,
+  }
+  const page = (content) => (
+    <div className="mx-auto max-w-xl px-5 pt-[max(0.25rem,env(safe-area-inset-top))] pb-24 lg:max-w-5xl">
+      <button type="button" onClick={back} className="mb-3 -ml-2 flex min-h-12 items-center gap-1.5 rounded-lg px-2 font-semibold text-basilic">
+        <ArrowLeft size={20} aria-hidden="true" />
+        Accueil
+      </button>
+      {content}
+    </div>
+  )
 
   const handleBilan = (goals, answers) => {
     setNutrition((current) => ({ ...current, ...goals }))
@@ -201,7 +252,10 @@ export default function App() {
         onMeal={handleMeal}
         onPlace={handlePlace}
         onReplace={handleReplace}
-        onReset={handleReset}
+        onSwap={handleSwap}
+        ending={ending}
+        setEnding={setEnding}
+        onEnd={handleEnd}
         onBack={back}
         onBudget={(budget) => {
           setPlan({ ...plan, budget })
@@ -216,23 +270,8 @@ export default function App() {
         onRemoveExtra={(id) => setExtras((current) => current.filter((e) => e.id !== id))}
       />
     ),
-    frigo: () => (
-      <div className="mx-auto max-w-xl px-5 pt-[max(0.25rem,env(safe-area-inset-top))] pb-24 lg:max-w-5xl">
-        <button type="button" onClick={back} className="mb-3 -ml-2 flex min-h-12 items-center gap-1.5 rounded-lg px-2 font-semibold text-basilic">
-          <ArrowLeft size={20} aria-hidden="true" />
-          Accueil
-        </button>
-        <Fridge
-          pantry={pantry}
-          onStock={toggleStock}
-          kitchen={kitchen}
-          needs={prefs.mode === 'coach' ? needs : null}
-          slots={prefs.slots}
-          people={prefs.people}
-          vegetarian={prefs.filters.includes('vegetarien')}
-        />
-      </div>
-    ),
+    frigo: () => page(<Fridge {...shelf} pantry={pantry} onStock={toggleStock} vegetarian={prefs.filters.includes('vegetarien')} />),
+    recettes: () => page(<Book {...shelf} />),
     bilan: () => (
       <Bilan step={step} profile={profile} nutrition={nutrition} onStep={(n) => open('bilan', n)} onBack={back} onDone={handleBilan} />
     ),
@@ -250,6 +289,12 @@ export default function App() {
         deviceIsCalm={deviceIsCalm}
         onBilan={() => open('bilan', 0)}
         onFridge={() => open('frigo')}
+        onBook={() => open('recettes')}
+        onEndWeek={() => {
+          setTab('meals')
+          setEnding(true)
+          open('plan')
+        }}
         onGenerate={handleGenerate}
         onResume={() => open('plan')}
       />
