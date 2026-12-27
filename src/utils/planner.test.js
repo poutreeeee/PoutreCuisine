@@ -8,7 +8,7 @@ import { improvise, usable } from './improvise.js'
 import { leftoversOf } from './leftovers.js'
 import { buildCart, cartCost, composeMenu, dayMacros, replaceMeal, replaceMeals, slotTargets, summarize, swapMeals } from './planner.js'
 import { seeded } from './random.js'
-import { cost, EVERYTHING, idsOf, kitchenOf, lidl, line, MAINS, meal, plate, toMeals } from './testing.js'
+import { cost, EVERYTHING, idsOf, kitchenOf, lidl, line, MAINS, meal, mostRepeated, plate, toMeals } from './testing.js'
 
 describe('données', () => {
   it('a des identifiants uniques et des ingrédients complets', () => {
@@ -490,8 +490,31 @@ describe('replaceMeal', () => {
     expect(idsOf(next)).not.toContain(pool[0])
     expect(next.meals[1]).toBe(meals[1])
     expect(next.meals.map((m) => [m.day, m.portions])).toEqual([[0, 1], [1, 2], [2, 3]])
-    expect(replaceMeals({ ...request, budget: cartCost(meals, lidl), filters: ['vegetarien'], indexes: [] })).toEqual({ status: 'ok', meals })
+    expect(replaceMeals({ ...request, budget: 50000, indexes: [] })).toEqual({ status: 'ok', meals })
   })
+
+  it('retire un plat prévu deux fois dès qu’un autre tient dans le budget, même serré', () => {
+    let count = 0
+    for (let seed = 1; seed <= 12; seed++) {
+      const budget = [3000, 3400][seed % 2]
+      const { status, meals } = composeMenu({ days: 7, slots: MAINS, budget, kitchen: lidl, random: seeded(seed) })
+      const twice = idsOf({ meals }).find((id, i, ids) => ids.indexOf(id) !== i)
+      if (status !== 'ok' || !twice) continue
+      count++
+      const indexes = meals.flatMap((m, i) => (m.recipeId === twice ? [i] : []))
+      const next = replaceMeals({ meals, indexes, budget, kitchen: lidl, slots: MAINS, random: seeded(seed) })
+      const swapped = (id) => meals.map((m) => (m.recipeId === twice ? { ...m, recipeId: id } : m))
+      const others = lidl.pool('repas').filter((id) => id !== twice)
+      if (others.some((id) => cartCost(swapped(id), lidl) <= budget)) expect(next.status, `${seed}`).toBe('ok')
+      if (next.status !== 'ok') continue
+      expect(idsOf(next)).not.toContain(twice)
+      expect(cartCost(next.meals, lidl)).toBeLessThanOrEqual(budget)
+      // Une fois de trop, plutôt que le plat dont on ne veut plus.
+      expect(mostRepeated(idsOf(next))).toBeLessThanOrEqual(4)
+      expect(next.meals.filter((_, i) => !indexes.includes(i))).toEqual(meals.filter((_, i) => !indexes.includes(i)))
+    }
+    expect(count).toBeGreaterThan(5)
+  }, 20_000)
 
   it('ne touche à rien si aucune alternative ne tient dans le budget', () => {
     const pool = lidl.pool('repas')

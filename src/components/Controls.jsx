@@ -242,25 +242,26 @@ export function ProgressBar({ label, percent, valueText, color = 'bg-basilic', t
 }
 
 const LEAVE_MS = 180
+const BLOCK = '[tabindex="-1"]'
 
 function SheetBody({ leaving, onClose, openerId, label, children }) {
   const ref = useRef(null)
   // Il peut changer en route : un plat déplacé rend le focus à sa nouvelle place.
   const opener = useRef(openerId)
   opener.current = openerId
-  // À défaut de l'élément lui-même : le bloc où il se trouvait.
-  const around = useRef(null)
+  // Si cet élément n'existe plus : les blocs où l'on était, du plus proche au plus large.
+  const around = useRef([])
   const panelRef = useRef(null)
   // Geste en cours sur la poignée : { y, time, moved }.
   const drag = useRef(null)
 
   useEffect(() => {
     const dialog = ref.current
-    around.current = document.activeElement?.closest('[tabindex="-1"]')
+    for (let block = document.activeElement?.closest(BLOCK); block; block = block.parentElement.closest(BLOCK)) around.current.push(block)
     dialog.showModal()
     return () => {
       dialog.close()
-      const target = document.getElementById(opener.current) ?? around.current
+      const target = document.getElementById(opener.current) ?? around.current.find((block) => block.isConnected)
       target?.focus({ preventScroll: true })
     }
   }, [])

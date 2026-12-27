@@ -432,13 +432,49 @@ export function replaceMeal({ meals, index, budget, kitchen, filters = [], banne
   return { status: 'none', meals }
 }
 
-/** Remplace plusieurs repas l'un après l'autre. `status` : 'ok', ou ce qui a empêché l'un d'eux. */
+/**
+ * Le menu le moins cher où `indexes`, des repas qui ont le même plat, en changent tous ; null si aucun ne tient
+ * dans le budget. Leur plat est retiré d'abord : ses paquets ne pèsent plus sur le choix du suivant.
+ */
+function refill({ meals, indexes, budget, kitchen, filters = [], banned = [], needs = null, slots }) {
+  const { slot, recipeId: old } = meals[indexes[0]]
+  const { kind } = slotOf(slot)
+  const pool = kitchen.pool(kind, filters, banned).filter((id) => id !== old)
+  const limit = repeatLimit(kind, pool.length, meals.filter((m) => slotOf(m.slot).kind === kind).length)
+  const bare = meals.map((meal, i) => (indexes.includes(i) ? null : meal))
+  /** `state` avec ce plat à cette place. */
+  const put = (state, index, id) => {
+    const { day, slot } = meals[index]
+    const plate = plateFor({ recipeId: id, day, slot, others: state.filter(Boolean), needs, slots, kitchen })
+    return state.with(index, { ...meals[index], recipeId: id, ...plate, method: undefined })
+  }
+  /** Le moins cher de ces menus où `id` vient d'entrer. Un plat qui revient trop passe après, mais avant celui dont on ne veut plus. */
+  const cheapest = (options) => {
+    const priced = options.map(({ id, state }) => {
+      const filled = state.filter(Boolean)
+      return { id, state, total: cartCost(filled, kitchen), isTooMuch: filled.filter((m) => m.recipeId === id).length > limit }
+    })
+    const affordable = priced.filter((o) => o.total <= budget)
+    return affordable.toSorted((a, b) => a.isTooMuch - b.isTooMuch || a.total - b.total)[0]
+  }
+  const options = pool.map((id) => ({ id, state: indexes.reduce((state, index) => put(state, index, id), bare) }))
+  let last = { state: bare }
+  for (const index of indexes) last = last && cheapest(pool.map((id) => ({ id, state: put(last.state, index, id) })))
+  return cheapest(last ? [...options, last] : options)?.state ?? null
+}
+
+/** Change le plat de plusieurs repas qui ont le même. `status` : 'ok', ou ce qui a empêché l'un d'eux. */
 export function replaceMeals({ meals, indexes, ...options }) {
   let status = 'ok'
+  let next = meals
   for (const index of indexes) {
-    const result = replaceMeal({ ...options, meals, index })
-    meals = result.meals
+    const result = replaceMeal({ ...options, meals: next, index })
+    next = result.meals
     if (result.status !== 'ok') status = result.status
   }
-  return { status, meals }
+  if (status !== 'ok' && indexes.length > 1) {
+    const filled = refill({ ...options, meals, indexes })
+    if (filled) return { status: 'ok', meals: filled }
+  }
+  return { status, meals: next }
 }

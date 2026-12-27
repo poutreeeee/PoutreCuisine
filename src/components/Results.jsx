@@ -132,13 +132,15 @@ export default function Results({
   const replace = (...indexes) => {
     const { status, meals } = onReplace(indexes)
     const [index] = indexes
-    const names = [...new Set(indexes.map((i) => recipeOf(meals[i].recipeId).name))]
+    const changed = indexes.filter((i) => meals[i] !== plan.meals[i])
+    const names = [...new Set(changed.map((i) => recipeOf(meals[i].recipeId).name))]
     const done = `Remplacé par ${names.join(' et ')}`
+    const refusal = REFUSALS[status] && (changed.length > 0 ? `${done}, mais pas à chaque repas. ${REFUSALS[status]}` : REFUSALS[status])
     announce({
       index,
       meals,
       warning: status !== 'ok',
-      text: REFUSALS[status] ?? (status === 'over' ? `${done}. C'est l'autre plat le moins cher, mais le total reste au-dessus du budget.` : done),
+      text: refusal ?? (status === 'over' ? `${done}. C'est l'autre plat le moins cher, mais le total reste au-dessus du budget.` : done),
     })
   }
 
