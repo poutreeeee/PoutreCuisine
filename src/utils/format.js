@@ -20,6 +20,14 @@ function formatCount(qty) {
   return whole > 0 ? `${whole}${NBSP}${fraction}` : fraction
 }
 
+/** Taille d'une assiette : « 1 portion ½ », « 2 portions ». */
+export function formatSize(size) {
+  const whole = Math.floor(size)
+  const fraction = FRACTIONS[size - whole] ?? ''
+  if (whole === 0) return fraction === '½' ? `½${NBSP}portion` : `${fraction}${NBSP}de portion`
+  return [plural(whole, 'portion'), fraction].join(NBSP).trim()
+}
+
 export function formatQty(qty, unit) {
   if (unit === 'g') return qty >= 1000 ? `${numberFormat.format(qty / 1000)}${NBSP}kg` : `${numberFormat.format(qty)}${NBSP}g`
   if (unit === 'ml') {

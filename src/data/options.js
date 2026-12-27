@@ -5,10 +5,35 @@ export const STORES = [
   { id: 'auchan', name: 'Auchan' },
 ]
 
+// Les repas d'une journée. `share` : part des calories du jour ; `kind` : famille de recettes où piocher.
+export const SLOTS = [
+  { id: 'petit_dejeuner', name: 'Petit-déjeuner', short: 'Petit-déj', share: 0.25, kind: 'petit_dejeuner' },
+  { id: 'dejeuner', name: 'Déjeuner', short: 'Déjeuner', share: 0.35, kind: 'repas' },
+  { id: 'collation', name: 'Collation', short: 'Collation', share: 0.1, kind: 'collation' },
+  { id: 'diner', name: 'Dîner', short: 'Dîner', share: 0.3, kind: 'repas' },
+]
+
+export const EQUIPMENT = [
+  { id: 'plaques', name: 'Plaques', method: 'À la poêle' },
+  { id: 'four', name: 'Four', method: 'Au four' },
+  { id: 'airfryer', name: 'Airfryer', method: "À l'airfryer" },
+  { id: 'micro_ondes', name: 'Micro-ondes', method: 'Au micro-ondes' },
+]
+
 export const FILTERS = [
   { id: 'proteine', name: 'Riche en protéines' },
   { id: 'vegetarien', name: 'Végétarien' },
   { id: 'rapide', name: 'Rapide (< 20 min)' },
+]
+
+// Familles d'aliments à écarter d'un coup. `families` renvoie au champ `family` des ingrédients.
+export const FAMILIES = [
+  { id: 'famille:porc', name: 'Porc', families: ['porc'] },
+  { id: 'famille:viande', name: 'Toutes les viandes', families: ['viande', 'porc'] },
+  { id: 'famille:poisson', name: 'Poisson et crevettes', families: ['poisson'] },
+  { id: 'famille:oeuf', name: 'Œufs', families: ['oeuf'] },
+  { id: 'famille:lait', name: 'Produits laitiers', families: ['lait'] },
+  { id: 'famille:noix', name: 'Cacahuètes et amandes', families: ['noix'] },
 ]
 
 // Ordre du parcours en magasin : les surgelés en dernier.
@@ -26,19 +51,44 @@ export const AISLES = [
 
 // Ingrédients qu'on a le plus souvent d'avance, proposés en premier dans « Déjà chez moi ».
 export const STAPLES = [
-  'riz', 'spaghetti', 'penne', 'semoule', 'lentilles', 'oeuf', 'lait', 'beurre',
-  'huile_tournesol', 'huile_olive', 'vinaigre', 'moutarde', 'sauce_soja',
+  'riz', 'spaghetti', 'penne', 'semoule', 'lentilles', 'flocons_avoine', 'oeuf', 'lait', 'beurre',
+  'huile_tournesol', 'huile_olive', 'vinaigre', 'moutarde', 'sauce_soja', 'miel',
   'tomates_concassees', 'concentre_tomate', 'oignon', 'ail', 'pomme_de_terre',
   'bouillon', 'curry', 'cumin', 'paprika', 'herbes',
 ]
 
+export const GOALS = [
+  { id: 'perdre', name: 'Perdre du poids', verb: 'perdre du poids' },
+  { id: 'stable', name: 'Garder mon poids', verb: 'garder ton poids' },
+  { id: 'muscle', name: 'Prendre du muscle', verb: 'prendre du muscle' },
+]
+
+export const SEXES = [
+  { id: 'femme', name: 'Femme' },
+  { id: 'homme', name: 'Homme' },
+  { id: 'neutre', name: 'Sans préciser' },
+]
+
+export const ACTIVITIES = [
+  { id: 'assis', name: 'Plutôt assis', detail: 'Bureau, peu de marche', factor: 1.2 },
+  { id: 'leger', name: 'Un peu actif', detail: 'Marche ou sport 1 à 3 fois par semaine', factor: 1.375 },
+  { id: 'actif', name: 'Actif', detail: 'Sport 3 à 5 fois par semaine', factor: 1.55 },
+  { id: 'intense', name: 'Très actif', detail: 'Sport presque chaque jour ou métier physique', factor: 1.725 },
+]
+
 export const BUDGET = { min: 5, sliderMax: 200, max: 999 }
-export const MEALS = { min: 1, max: 14 }
+export const DAYS = { min: 1, max: 14 }
 export const PEOPLE = { min: 1, max: 10 }
 export const PORTIONS = { min: 1, max: 40 }
-export const MEALS_PER_DAY = { min: 1, max: 5 }
-export const GOAL_KCAL = { min: 500, max: 6000 }
-export const GOAL_PROTEIN = { min: 10, max: 400 }
+export const SIZE = { min: 0.5, max: 2, step: 0.25 }
+export const AGE = { min: 18, max: 90 }
+export const HEIGHT = { min: 140, max: 210 }
+export const WEIGHT = { min: 40, max: 180 }
+export const GOAL_KCAL = { min: 1200, max: 5000 }
+export const GOAL_PROTEIN = { min: 40, max: 300 }
 export const MAX_PRICE_CENTS = 99999
 
-export const storeName = (id) => STORES.find((s) => s.id === id)?.name ?? id
+const find = (list) => (id) => list.find((item) => item.id === id)
+export const slotOf = find(SLOTS)
+export const goalOf = find(GOALS)
+export const storeName = (id) => find(STORES)(id)?.name ?? id

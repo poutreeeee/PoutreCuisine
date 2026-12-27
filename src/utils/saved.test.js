@@ -1,49 +1,89 @@
 import { describe, expect, it } from 'vitest'
+import { recipeById } from './catalog.js'
 import {
   DEFAULT_NUTRITION,
+  DEFAULT_PREFS,
+  DEFAULT_PROFILE,
+  needsFrom,
   reviveExtras,
   reviveNutrition,
   revivePantry,
   revivePlan,
   revivePrefs,
   revivePrices,
+  reviveProfile,
 } from './saved.js'
 
-const request = { budget: 35, storeId: 'lidl', people: 2, filters: ['rapide'] }
+const old = { budget: 35, storeId: 'leclerc', people: 2, filters: ['rapide'] }
+const plan = {
+  ...DEFAULT_PREFS,
+  mode: 'coach',
+  days: 2,
+  needs: { kcal: 2000, protein: 100, carbs: 250, fat: 67 },
+  meals: [{ day: 1, slot: 'diner', recipeId: 'shakshuka', portions: 2, size: 1.25 }],
+  minCost: 1200,
+  rejected: ['croque_monsieur'],
+}
 
-describe('données sauvegardées', () => {
-  it('convertit un plan enregistré avant les portions par recette', () => {
-    const old = { ...request, recipeIds: ['shakshuka', 'poulet_curry_coco'], minCost: null, rejected: ['shakshuka'] }
-    expect(revivePlan(old)).toEqual({
-      ...request,
-      meals: [
-        { recipeId: 'shakshuka', portions: 2 },
-        { recipeId: 'poulet_curry_coco', portions: 2 },
-      ],
-      minCost: null,
-      rejected: ['shakshuka'],
-    })
+describe('plans sauvegardés', () => {
+  it('garde toutes les recettes des premières versions', () => {
+    const first = [
+      'spaghetti_bolognaise', 'spaghetti_carbonara', 'penne_thon_tomate', 'penne_epinards_feta', 'gnocchi_courgette_mozza',
+      'riz_saute_oeufs', 'curry_pois_chiches', 'poulet_curry_coco', 'poulet_moutarde', 'wraps_poulet', 'quesadillas_haricots',
+      'chili_sin_carne', 'couscous_legumes', 'shakshuka', 'omelette_champignons', 'toast_avocat_oeuf', 'croque_monsieur',
+      'nouilles_tofu', 'salade_lentilles_feta', 'salade_pois_chiches', 'salade_nicoise', 'saumon_brocoli', 'colin_epinards',
+      'saucisses_lentilles', 'hachis_parmentier', 'soupe_poireaux',
+    ]
+    expect(first.filter((id) => !recipeById.has(id))).toEqual([])
+  })
+
+  it('répartit sur des jours un plan enregistré comme une simple suite de repas', () => {
+    const meals = [
+      { recipeId: 'shakshuka', portions: 2 },
+      { recipeId: 'poulet_curry_coco', portions: 4 },
+      { recipeId: 'croque_monsieur', portions: 2 },
+    ]
+    const revived = revivePlan({ ...old, meals, minCost: null, rejected: ['shakshuka'] })
+    expect(revived).toMatchObject({ ...old, mode: 'budget', days: 2, slots: ['dejeuner', 'diner'], needs: null, rejected: ['shakshuka'] })
+    expect(revived.meals).toEqual([
+      { recipeId: 'shakshuka', portions: 2, day: 0, slot: 'dejeuner', size: 1 },
+      { recipeId: 'poulet_curry_coco', portions: 4, day: 0, slot: 'diner', size: 1 },
+      { recipeId: 'croque_monsieur', portions: 2, day: 1, slot: 'dejeuner', size: 1 },
+    ])
+    // Encore avant : pas même de portions.
+    expect(revivePlan({ ...old, recipeIds: ['shakshuka'], rejected: [] }).meals[0].portions).toBe(2)
   })
 
   it('relit un plan actuel tel quel et refuse un plan abîmé', () => {
-    const plan = { ...request, meals: [{ recipeId: 'shakshuka', portions: 5 }], minCost: 1200, rejected: [] }
     expect(revivePlan(plan)).toEqual(plan)
+    const [meal] = plan.meals
     for (const bad of [
       null,
       'texte',
       { ...plan, meals: [] },
-      { ...plan, meals: [{ recipeId: 'inconnue', portions: 1 }] },
-      { ...plan, meals: [{ recipeId: 'shakshuka', portions: 0 }] },
-      { ...plan, storeId: 'inconnu' },
-      { ...request, rejected: [] },
+      { ...plan, meals: 'x' },
+      { ...plan, meals: [{ ...meal, recipeId: 'inconnue' }] },
+      { ...plan, meals: [{ ...meal, portions: 0 }] },
+      { ...plan, meals: [{ ...meal, day: 2 }] },
+      { ...plan, meals: [{ ...meal, slot: 'collation' }] },
+      { ...plan, meals: [{ ...meal, size: 9 }] },
+      { ...old, rejected: [] },
     ]) {
       expect(revivePlan(bad)).toBeUndefined()
     }
+    expect(revivePlan({ ...plan, needs: 'x' })).toMatchObject({ mode: 'budget', needs: null })
   })
+})
 
-  it('contrôle les préférences', () => {
-    expect(revivePrefs({ ...request, meals: 7 })).toEqual({ ...request, meals: 7 })
-    expect(revivePrefs({ ...request, meals: 99 })).toBeUndefined()
+describe('réglages sauvegardés', () => {
+  it('convertit le nombre de repas en jours et répare champ par champ', () => {
+    expect(revivePrefs({ ...old, meals: 7 })).toEqual({ ...DEFAULT_PREFS, ...old, days: 4 })
+    expect(revivePrefs({ ...old, meals: 1 }).days).toBe(1)
+    expect(revivePrefs({ days: 99, slots: [], people: 'x', avoid: ['oignon', 'inconnu', 'famille:porc'], equipment: [] })).toEqual({
+      ...DEFAULT_PREFS,
+      avoid: ['oignon', 'famille:porc'],
+      equipment: [],
+    })
     expect(revivePrefs(null)).toBeUndefined()
   })
 
@@ -57,13 +97,26 @@ describe('données sauvegardées', () => {
     expect([revivePantry({}), revivePrices([]), reviveExtras('x')]).toEqual([undefined, undefined, undefined])
   })
 
-  it('répare les réglages nutrition champ par champ', () => {
-    expect(reviveNutrition({ show: true, mealsPerDay: 99, goalKcal: 2200, goalProtein: 'x' })).toEqual({
+  it('reprend les objectifs saisis avant le coach', () => {
+    expect(reviveNutrition({ show: true, mealsPerDay: 2, goalKcal: 2200, goalProtein: 120 })).toEqual({
       show: true,
-      mealsPerDay: DEFAULT_NUTRITION.mealsPerDay,
+      source: 'chiffres',
       goalKcal: 2200,
-      goalProtein: null,
+      goalProtein: 120,
     })
+    expect(reviveNutrition({ show: true, goalKcal: 2200, goalProtein: null }).source).toBeNull()
+    expect(reviveNutrition({ ...DEFAULT_NUTRITION, source: 'bilan' }).source).toBe('bilan')
     expect(reviveNutrition(3)).toBeUndefined()
+  })
+
+  it('refuse un bilan incomplet et calcule les besoins selon leur origine', () => {
+    expect(reviveProfile(DEFAULT_PROFILE)).toEqual(DEFAULT_PROFILE)
+    for (const bad of [null, { ...DEFAULT_PROFILE, age: 12 }, { ...DEFAULT_PROFILE, weight: null }, { ...DEFAULT_PROFILE, goal: 'x' }]) {
+      expect(reviveProfile(bad)).toBeUndefined()
+    }
+    expect(needsFrom(DEFAULT_NUTRITION, DEFAULT_PROFILE)).toBeNull()
+    expect(needsFrom({ ...DEFAULT_NUTRITION, source: 'bilan' }, null)).toBeNull()
+    expect(needsFrom({ ...DEFAULT_NUTRITION, source: 'bilan' }, DEFAULT_PROFILE).kcal).toBeGreaterThan(1500)
+    expect(needsFrom({ source: 'chiffres', goalKcal: 2000, goalProtein: 100 }, DEFAULT_PROFILE)).toMatchObject({ kcal: 2000, protein: 100 })
   })
 })

@@ -38,7 +38,7 @@ export default function AddArticle({ onAdd }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex min-h-12 w-full items-center gap-2 rounded-xl bg-white px-4 font-semibold text-basilic"
+        className="flex min-h-12 w-full items-center gap-2 rounded-2xl bg-white px-4 font-semibold text-basilic"
       >
         <Plus size={20} aria-hidden="true" />
         Ajouter un article
@@ -47,7 +47,7 @@ export default function AddArticle({ onAdd }) {
   }
 
   return (
-    <form onSubmit={submit} aria-label="Ajouter un article" className="rounded-xl bg-white p-4">
+    <form onSubmit={submit} aria-label="Ajouter un article" className="rounded-2xl bg-white p-4">
       <label className="block">
         <span className="mb-1 block text-sm font-medium">Article</span>
         <input
@@ -90,7 +90,7 @@ export default function AddArticle({ onAdd }) {
         {message?.text}
       </p>
       <div className="mt-3 flex gap-2">
-        <button type="submit" className="min-h-12 flex-1 rounded-lg bg-basilic font-semibold text-white active:bg-encre">
+        <button type="submit" className="min-h-12 flex-1 rounded-xl bg-basilic font-semibold text-white active:bg-encre">
           Ajouter
         </button>
         <button

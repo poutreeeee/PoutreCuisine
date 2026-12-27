@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import ingredients from '../data/ingredients.json'
-import recipes from '../data/recipes.json'
-import { buildCart, createMarket, toMeals } from './planner.js'
+import { createKitchen, recipes } from './catalog.js'
+import { buildCart } from './planner.js'
 import { describePlan, groupByAisle, parsePrice, shoppingListText, toLines, totalCost } from './shopping.js'
 
 // Intl utilise des espaces insécables : on les normalise pour comparer.
 const plain = (text) => text.replace(/[\u00a0\u202f]/g, ' ')
 
-const lidl = createMarket({ storeId: 'lidl', pantry: ['citron'] })
+const lidl = createKitchen({ storeId: 'lidl', pantry: ['citron'] })
+const toMeals = (ids) => ids.map((recipeId) => ({ day: 0, slot: 'diner', recipeId, portions: 1, size: 1 }))
 const extras = [
   { id: 'article-1', name: 'Lessive', aisle: 'Hygiène & Entretien', cents: 750 },
   { id: 'article-2', name: 'Bananes', aisle: 'Fruits & Légumes', cents: null },
@@ -15,17 +16,17 @@ const extras = [
 
 describe('liste de courses', () => {
   it('garde tous les articles une fois groupés par rayon', () => {
-    const { items } = buildCart(toMeals(recipes.map((r) => r.id), 1), createMarket({ storeId: 'auchan' }))
+    const { items } = buildCart(toMeals(recipes.map((r) => r.id)), createKitchen({ storeId: 'auchan' }))
     const lines = toLines(items, extras)
     expect(groupByAisle(lines).flatMap((g) => g.lines)).toHaveLength(ingredients.length + 2)
   })
 
   it('produit un texte propre, avec les articles manuels et sans le stock', () => {
-    const plan = { storeId: 'lidl', people: 1, meals: toMeals(['toast_avocat_oeuf'], 1) }
+    const plan = { storeId: 'lidl', days: 1, people: 1, meals: toMeals(['toast_avocat_oeuf']) }
     const lines = toLines(buildCart(plan.meals, lidl).items, extras)
     expect(plain(shoppingListText(lines, plan))).toBe(
       [
-        'Liste de courses Lidl (1 repas pour 1 personne)',
+        'Liste de courses Lidl (1 repas sur 1 jour pour 1 personne)',
         '',
         'FRUITS & LÉGUMES',
         '- Avocat : 1 × pièce, 0,95 €',
@@ -49,14 +50,9 @@ describe('liste de courses', () => {
   it('ignore les articles sans prix dans le total', () => {
     expect(totalCost(toLines([], extras))).toBe(750)
   })
-})
 
-describe('describePlan', () => {
-  const plan = (people, ...portions) => ({ people, meals: portions.map((p) => ({ recipeId: 'shakshuka', portions: p })) })
-  it('compte les repas cuisinés en plusieurs portions', () => {
-    expect(describePlan(plan(1, 1, 1, 3))).toBe('5 repas pour 1 personne')
-    expect(describePlan(plan(2, 2, 6))).toBe('4 repas pour 2 personnes')
-    expect(describePlan(plan(2, 2, 3))).toBe('5 portions')
+  it('décrit le plan par repas, jours et convives', () => {
+    expect(describePlan({ days: 7, people: 2, meals: Array(14) })).toBe('14 repas sur 7 jours pour 2 personnes')
   })
 })
 

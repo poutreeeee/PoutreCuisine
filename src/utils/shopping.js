@@ -25,12 +25,9 @@ export function groupByAisle(lines) {
 
 export const totalCost = (lines) => lines.reduce((sum, l) => sum + (l.cost ?? 0), 0)
 
-/** « 9 repas pour 2 personnes », ou « 15 portions » quand ça ne tombe pas juste. */
-export function describePlan({ meals, people }) {
-  const portions = meals.reduce((sum, m) => sum + m.portions, 0)
-  if (portions % people !== 0) return plural(portions, 'portion')
-  return `${portions / people} repas pour ${plural(people, 'personne')}`
-}
+/** « 14 repas sur 7 jours pour 2 personnes » */
+export const describePlan = ({ meals, days, people }) =>
+  `${meals.length} repas sur ${plural(days, 'jour')} pour ${plural(people, 'personne')}`
 
 export function shoppingListText(lines, plan) {
   const sections = groupByAisle(lines).map((group) =>

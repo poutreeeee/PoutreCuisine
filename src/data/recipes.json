@@ -1,344 +1,687 @@
 [
   {
-    "id": "spaghetti_bolognaise", "name": "Spaghetti bolognaise", "time": 30, "tags": ["proteine"],
-    "ingredients": [
-      { "id": "spaghetti", "qty": 100 }, { "id": "boeuf_hache", "qty": 115 }, { "id": "tomates_concassees", "qty": 200 },
-      { "id": "oignon", "qty": 0.5 }, { "id": "ail", "qty": 1 }, { "id": "huile_tournesol", "qty": 10 }, { "id": "herbes", "qty": 1 }
+    "id": "spaghetti_bolognaise", "name": "Spaghetti bolognaise",
+    "ingredients": { "spaghetti": 100, "boeuf_hache": 115, "tomates_concassees": 200, "oignon": 0.5, "ail": 1, "huile_tournesol": 10, "herbes": 1 },
+    "optional": ["oignon", "ail", "herbes"],
+    "methods": [
+      { "with": ["plaques"], "time": 30, "steps": ["Faire revenir l'oignon et l'ail hachés dans l'huile, 3 min.", "Ajouter le bœuf et le faire dorer en l'émiettant.", "Verser les tomates et les herbes, laisser mijoter 15 min.", "Cuire les spaghetti et les napper de sauce."] }
     ],
-    "steps": [
-      "Faire revenir l'oignon et l'ail hachés dans l'huile, 3 min.",
-      "Ajouter le bœuf et le faire dorer en l'émiettant.",
-      "Verser les tomates et les herbes, laisser mijoter 15 min.",
-      "Cuire les spaghetti et les napper de sauce."
-    ]
+    "plate": ["spaghetti", "sauce:tomate", "boeuf", "herbes"]
   },
   {
-    "id": "spaghetti_carbonara", "name": "Spaghetti façon carbonara", "time": 15, "tags": ["proteine", "rapide"],
-    "ingredients": [
-      { "id": "spaghetti", "qty": 100 }, { "id": "lardons", "qty": 70 }, { "id": "creme", "qty": 50 },
-      { "id": "oeuf", "qty": 1 }, { "id": "parmesan", "qty": 20 }
+    "id": "spaghetti_carbonara", "name": "Spaghetti façon carbonara",
+    "ingredients": { "spaghetti": 100, "lardons": 70, "creme": 50, "oeuf": 1, "parmesan": 20 },
+    "methods": [
+      { "with": ["plaques"], "time": 15, "steps": ["Cuire les spaghetti dans de l'eau salée.", "Dorer les lardons à sec dans une poêle.", "Battre les œufs avec la crème et le parmesan, poivrer.", "Hors du feu, mélanger les pâtes égouttées, les lardons et la sauce."] }
     ],
-    "steps": [
-      "Cuire les spaghetti dans de l'eau salée.",
-      "Dorer les lardons à sec dans une poêle.",
-      "Battre un œuf par portion avec la crème et le parmesan, poivrer.",
-      "Hors du feu, mélanger les pâtes égouttées, les lardons et la sauce."
-    ]
+    "plate": ["spaghetti", "lardons", "rape", "herbes"]
   },
   {
-    "id": "penne_thon_tomate", "name": "Penne au thon et à la tomate", "time": 15, "tags": ["proteine", "rapide"],
-    "ingredients": [
-      { "id": "penne", "qty": 100 }, { "id": "thon", "qty": 112 }, { "id": "tomates_concassees", "qty": 200 },
-      { "id": "oignon", "qty": 0.5 }, { "id": "huile_tournesol", "qty": 10 }, { "id": "herbes", "qty": 1 }
+    "id": "penne_thon_tomate", "name": "Penne au thon et à la tomate",
+    "ingredients": { "penne": 100, "thon": 112, "tomates_concassees": 200, "oignon": 0.5, "huile_tournesol": 10, "herbes": 1 },
+    "optional": ["oignon", "herbes"],
+    "methods": [
+      { "with": ["plaques"], "time": 15, "steps": ["Cuire les penne dans de l'eau salée.", "Faire revenir l'oignon émincé dans l'huile, 3 min.", "Ajouter les tomates et les herbes, laisser réduire 8 min.", "Incorporer le thon égoutté puis les pâtes."] }
     ],
-    "steps": [
-      "Cuire les penne dans de l'eau salée.",
-      "Faire revenir l'oignon émincé dans l'huile, 3 min.",
-      "Ajouter les tomates et les herbes, laisser réduire 8 min.",
-      "Incorporer le thon égoutté puis les pâtes."
-    ]
+    "plate": ["sauce:tomate", "penne", "thon", "herbes"]
   },
   {
-    "id": "penne_epinards_feta", "name": "Penne épinards-feta", "time": 15, "tags": ["vegetarien", "rapide"],
-    "ingredients": [
-      { "id": "penne", "qty": 100 }, { "id": "epinards", "qty": 150 }, { "id": "feta", "qty": 50 },
-      { "id": "ail", "qty": 1 }, { "id": "creme", "qty": 30 }
+    "id": "penne_epinards_feta", "name": "Penne épinards-feta",
+    "ingredients": { "penne": 100, "epinards": 150, "feta": 50, "ail": 1, "creme": 30 },
+    "optional": ["ail"],
+    "methods": [
+      { "with": ["plaques"], "time": 15, "steps": ["Cuire les penne dans de l'eau salée.", "Chauffer les épinards surgelés avec l'ail haché, 8 min.", "Ajouter la crème et la feta émiettée, poivrer.", "Mélanger avec les pâtes égouttées."] }
     ],
-    "steps": [
-      "Cuire les penne dans de l'eau salée.",
-      "Chauffer les épinards surgelés avec l'ail haché, 8 min.",
-      "Ajouter la crème et la feta émiettée, poivrer.",
-      "Mélanger avec les pâtes égouttées."
-    ]
+    "plate": ["penne", "epinards", "feta"]
   },
   {
-    "id": "gnocchi_courgette_mozza", "name": "Gnocchis poêlés courgette-mozzarella", "time": 15, "tags": ["proteine", "vegetarien", "rapide"],
-    "ingredients": [
-      { "id": "gnocchi", "qty": 250 }, { "id": "courgette", "qty": 1 }, { "id": "mozzarella", "qty": 125 },
-      { "id": "huile_tournesol", "qty": 10 }, { "id": "herbes", "qty": 1 }
+    "id": "penne_lentilles", "name": "Penne, bolognaise de lentilles",
+    "ingredients": { "penne": 80, "lentilles": 60, "tomates_concassees": 200, "carotte": 80, "oignon": 0.5, "huile_olive": 8, "emmental": 20, "herbes": 1 },
+    "optional": ["oignon", "herbes"],
+    "methods": [
+      { "with": ["plaques"], "time": 35, "steps": ["Faire revenir l'oignon et la carotte en petits dés dans l'huile, 5 min.", "Ajouter les lentilles, les tomates, les herbes et 25 cl d'eau par portion, mijoter 25 min.", "Cuire les penne dans de l'eau salée.", "Mélanger et parsemer d'emmental."] }
     ],
-    "steps": [
-      "Dorer 6 min dans l'huile une courgette par portion, coupée en petits dés.",
-      "Ajouter les gnocchis et les poêler 5 min.",
-      "Parsemer d'herbes et de mozzarella en morceaux.",
-      "Couvrir 1 min pour faire fondre et servir."
-    ]
+    "plate": ["penne", "sauce:tomate", "lentilles_grains", "carotte", "rape"]
   },
   {
-    "id": "riz_saute_oeufs", "name": "Riz sauté aux œufs et petits pois", "time": 18, "tags": ["vegetarien", "rapide"],
-    "ingredients": [
-      { "id": "riz", "qty": 80 }, { "id": "oeuf", "qty": 2 }, { "id": "petits_pois", "qty": 80 },
-      { "id": "oignon", "qty": 0.5 }, { "id": "sauce_soja", "qty": 15 }, { "id": "huile_tournesol", "qty": 10 }
+    "id": "salade_penne_jambon", "name": "Salade de penne, jambon et tomate",
+    "ingredients": { "penne": 80, "jambon": 2, "tomate": 1, "mais": 50, "mozzarella": 60, "huile_olive": 10, "vinaigre": 5 },
+    "methods": [
+      { "with": ["plaques"], "time": 15, "steps": ["Cuire les penne, puis les rincer à l'eau froide.", "Couper le jambon, la tomate et la mozzarella en morceaux.", "Ajouter le maïs, l'huile d'olive et le vinaigre.", "Mélanger, poivrer et servir frais."] }
     ],
-    "steps": [
-      "Cuire le riz avec les petits pois ajoutés à mi-cuisson, puis égoutter.",
-      "Faire revenir l'oignon émincé dans l'huile.",
-      "Ajouter les œufs battus et remuer pour les brouiller.",
-      "Ajouter le riz et la sauce soja, sauter 2 min à feu vif."
-    ]
+    "plate": ["penne", "tomate", "jambon", "mozza", "mais"]
   },
   {
-    "id": "curry_pois_chiches", "name": "Curry de pois chiches et patate douce", "time": 30, "tags": ["vegetarien"],
-    "ingredients": [
-      { "id": "pois_chiches", "qty": 130 }, { "id": "patate_douce", "qty": 0.5 }, { "id": "lait_coco", "qty": 130 },
-      { "id": "tomates_concassees", "qty": 100 }, { "id": "riz", "qty": 60 }, { "id": "oignon", "qty": 0.5 },
-      { "id": "curry", "qty": 3 }, { "id": "huile_tournesol", "qty": 10 }
+    "id": "gnocchi_courgette_mozza", "name": "Gnocchis courgette-mozzarella",
+    "ingredients": { "gnocchi": 250, "courgette": 1, "mozzarella": 125, "huile_tournesol": 10, "herbes": 1 },
+    "optional": ["herbes"],
+    "methods": [
+      { "with": ["plaques"], "time": 15, "steps": ["Dorer la courgette en petits dés dans l'huile, 6 min.", "Ajouter les gnocchis et les poêler 5 min.", "Parsemer d'herbes et de mozzarella en morceaux.", "Couvrir 1 min pour faire fondre et servir."] },
+      { "with": ["airfryer"], "time": 18, "steps": ["Mélanger les gnocchis et la courgette en dés avec l'huile et les herbes.", "Cuire à l'airfryer 13 min à 190 °C, en secouant à mi-cuisson.", "Ajouter la mozzarella en morceaux et remettre 2 min."] },
+      { "with": ["four"], "time": 30, "steps": ["Préchauffer le four à 210 °C.", "Étaler dans un plat les gnocchis, la courgette en dés, l'huile et les herbes.", "Cuire 20 min en remuant une fois.", "Couvrir de mozzarella et gratiner 5 min."] }
     ],
-    "steps": [
-      "Faire revenir l'oignon et le curry dans l'huile, 3 min.",
-      "Ajouter la patate douce en petits dés, les tomates et le lait de coco.",
-      "Laisser mijoter 15 min, ajouter les pois chiches, puis cuire encore 5 min.",
-      "Servir avec le riz, cuit à part pendant ce temps."
-    ]
+    "plate": ["gnocchi", "courgette", "mozza", "herbes"]
   },
   {
-    "id": "poulet_curry_coco", "name": "Poulet curry-coco et riz", "time": 25, "tags": ["proteine"],
-    "ingredients": [
-      { "id": "poulet", "qty": 130 }, { "id": "lait_coco", "qty": 130 }, { "id": "riz", "qty": 70 },
-      { "id": "oignon", "qty": 0.5 }, { "id": "curry", "qty": 3 }, { "id": "huile_tournesol", "qty": 10 }
+    "id": "riz_saute_oeufs", "name": "Riz sauté aux œufs et petits pois",
+    "ingredients": { "riz": 80, "oeuf": 2, "petits_pois": 80, "oignon": 0.5, "sauce_soja": 15, "huile_tournesol": 10 },
+    "optional": ["oignon"],
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Cuire le riz avec les petits pois ajoutés à mi-cuisson, puis égoutter.", "Faire revenir l'oignon émincé dans l'huile.", "Ajouter les œufs battus et remuer pour les brouiller.", "Ajouter le riz et la sauce soja, sauter 2 min à feu vif."] }
     ],
-    "steps": [
-      "Couper le poulet en dés et le dorer dans l'huile avec l'oignon.",
-      "Ajouter le curry, mélanger 1 min.",
-      "Verser le lait de coco et laisser mijoter 12 min.",
-      "Servir avec le riz, cuit à part pendant ce temps."
-    ]
+    "plate": ["riz", "brouilles", "pois", "oignon"]
   },
   {
-    "id": "poulet_moutarde", "name": "Poulet moutarde et haricots verts", "time": 18, "tags": ["proteine", "rapide"],
-    "ingredients": [
-      { "id": "poulet", "qty": 130 }, { "id": "haricots_verts", "qty": 200 }, { "id": "creme", "qty": 50 },
-      { "id": "moutarde", "qty": 10 }, { "id": "semoule", "qty": 50 }, { "id": "huile_tournesol", "qty": 10 }
+    "id": "riz_cantonais", "name": "Riz façon cantonais",
+    "ingredients": { "riz": 80, "jambon": 2, "oeuf": 2, "petits_pois": 80, "sauce_soja": 10, "huile_tournesol": 8 },
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Cuire le riz avec les petits pois ajoutés à mi-cuisson, puis égoutter.", "Cuire les œufs battus en omelette fine dans l'huile, puis la couper en lanières.", "Dorer le jambon en dés 2 min.", "Ajouter le riz, l'omelette et la sauce soja, sauter 2 min."] }
     ],
-    "steps": [
-      "Cuire les haricots verts 10 min à l'eau bouillante.",
-      "Dorer le poulet en lanières dans l'huile, 7 min.",
-      "Ajouter la crème et la moutarde, chauffer 2 min.",
-      "Servir avec les haricots et la semoule gonflée à l'eau chaude."
-    ]
+    "plate": ["riz", "jambon", "brouilles", "pois"]
   },
   {
-    "id": "wraps_poulet", "name": "Wraps poulet-crudités", "time": 15, "tags": ["proteine", "rapide"],
-    "ingredients": [
-      { "id": "tortillas", "qty": 2 }, { "id": "poulet", "qty": 130 }, { "id": "tomate", "qty": 1 },
-      { "id": "laitue", "qty": 0.25 }, { "id": "yaourt", "qty": 60 }, { "id": "paprika", "qty": 2 }, { "id": "huile_tournesol", "qty": 5 }
+    "id": "curry_pois_chiches", "name": "Curry de pois chiches et patate douce",
+    "ingredients": { "pois_chiches": 130, "patate_douce": 0.5, "lait_coco": 130, "tomates_concassees": 100, "riz": 60, "oignon": 0.5, "curry": 3, "huile_tournesol": 10 },
+    "optional": ["oignon"],
+    "methods": [
+      { "with": ["plaques"], "time": 30, "steps": ["Faire revenir l'oignon et le curry dans l'huile, 3 min.", "Ajouter la patate douce en petits dés, les tomates et le lait de coco.", "Laisser mijoter 15 min, ajouter les pois chiches, puis cuire encore 5 min.", "Servir avec le riz, cuit à part pendant ce temps."] }
     ],
-    "steps": [
-      "Couper le poulet en lanières, l'enrober de paprika et le dorer 7 min dans l'huile.",
-      "Saler et poivrer le yaourt pour faire la sauce.",
-      "Garnir les tortillas de sauce, laitue, tomate et poulet.",
-      "Rouler bien serré."
-    ]
+    "plate": ["riz", "sauce:curry", "patate_douce", "pois_chiches", "herbes"]
   },
   {
-    "id": "quesadillas_haricots", "name": "Quesadillas haricots rouges-maïs", "time": 15, "tags": ["proteine", "vegetarien", "rapide"],
-    "ingredients": [
-      { "id": "tortillas", "qty": 2 }, { "id": "haricots_rouges", "qty": 125 }, { "id": "mais", "qty": 50 },
-      { "id": "emmental", "qty": 50 }, { "id": "cumin", "qty": 2 }, { "id": "yaourt", "qty": 60 }
+    "id": "curry_chou_fleur", "name": "Curry de chou-fleur et pois chiches",
+    "ingredients": { "chou_fleur": 250, "pois_chiches": 130, "lait_coco": 100, "riz": 60, "oignon": 0.5, "curry": 3, "huile_tournesol": 8 },
+    "optional": ["oignon"],
+    "methods": [
+      { "with": ["plaques"], "time": 25, "steps": ["Faire revenir l'oignon et le curry dans l'huile, 3 min.", "Ajouter le chou-fleur surgelé et le lait de coco, couvrir et mijoter 12 min.", "Ajouter les pois chiches et cuire encore 5 min.", "Servir avec le riz, cuit à part pendant ce temps."] },
+      { "with": ["airfryer", "plaques"], "time": 25, "steps": ["Enrober le chou-fleur et les pois chiches d'huile et de curry.", "Cuire à l'airfryer 16 min à 190 °C, en secouant deux fois.", "Pendant ce temps, cuire le riz et chauffer le lait de coco avec l'oignon haché.", "Servir le tout nappé de lait de coco."] }
     ],
-    "steps": [
-      "Écraser grossièrement les haricots avec le cumin.",
-      "En garnir une tortilla sur deux, ajouter le maïs et l'emmental, puis recouvrir d'une autre tortilla.",
-      "Dorer 3 min de chaque côté dans une poêle sans matière grasse.",
-      "Couper en parts et servir avec le yaourt salé."
-    ]
+    "plate": ["riz", "sauce:curry", "chou_fleur", "pois_chiches", "herbes"]
   },
   {
-    "id": "chili_sin_carne", "name": "Chili sin carne", "time": 30, "tags": ["vegetarien"],
-    "ingredients": [
-      { "id": "haricots_rouges", "qty": 125 }, { "id": "mais", "qty": 70 }, { "id": "tomates_concassees", "qty": 200 },
-      { "id": "poivron", "qty": 0.5 }, { "id": "oignon", "qty": 0.5 }, { "id": "riz", "qty": 60 },
-      { "id": "cumin", "qty": 2 }, { "id": "huile_tournesol", "qty": 10 }
+    "id": "dahl_lentilles", "name": "Dahl de lentilles au lait de coco",
+    "ingredients": { "lentilles": 90, "lait_coco": 80, "tomates_concassees": 100, "riz": 40, "oignon": 0.5, "ail": 1, "curry": 3, "huile_tournesol": 5 },
+    "optional": ["oignon", "ail"],
+    "methods": [
+      { "with": ["plaques"], "time": 35, "steps": ["Faire revenir l'oignon, l'ail et le curry dans l'huile, 3 min.", "Ajouter les lentilles, les tomates et 30 cl d'eau par portion, couvrir 25 min.", "Verser le lait de coco, saler et cuire encore 5 min.", "Servir avec le riz, cuit à part pendant ce temps."] }
     ],
-    "steps": [
-      "Faire revenir l'oignon et le poivron en dés dans l'huile, 5 min.",
-      "Ajouter le cumin et les tomates, laisser mijoter 10 min.",
-      "Ajouter les haricots et le maïs, cuire encore 8 min.",
-      "Servir avec le riz, cuit à part pendant ce temps."
-    ]
+    "plate": ["soupe:curry", "lentilles_grains", "filet:creme", "herbes"]
   },
   {
-    "id": "couscous_legumes", "name": "Couscous de légumes aux pois chiches", "time": 30, "tags": ["vegetarien"],
-    "ingredients": [
-      { "id": "semoule", "qty": 80 }, { "id": "pois_chiches", "qty": 130 }, { "id": "courgette", "qty": 0.5 },
-      { "id": "carotte", "qty": 100 }, { "id": "tomates_concassees", "qty": 100 }, { "id": "bouillon", "qty": 0.5 }, { "id": "cumin", "qty": 2 }
+    "id": "poulet_curry_coco", "name": "Poulet curry-coco et riz",
+    "ingredients": { "poulet": 130, "lait_coco": 130, "riz": 70, "oignon": 0.5, "curry": 3, "huile_tournesol": 10 },
+    "optional": ["oignon"],
+    "methods": [
+      { "with": ["plaques"], "time": 25, "steps": ["Couper le poulet en dés et le dorer dans l'huile avec l'oignon.", "Ajouter le curry, mélanger 1 min.", "Verser le lait de coco et laisser mijoter 12 min.", "Servir avec le riz, cuit à part pendant ce temps."] }
     ],
-    "steps": [
-      "Couper la carotte et la courgette en rondelles.",
-      "Cuire la carotte 10 min dans 30 cl d'eau par portion avec le bouillon, le cumin et les tomates.",
-      "Ajouter la courgette et les pois chiches, cuire encore 12 min.",
-      "Verser sur la semoule gonflée à l'eau chaude."
-    ]
+    "plate": ["riz", "sauce:curry", "poulet", "herbes"]
   },
   {
-    "id": "shakshuka", "name": "Shakshuka", "time": 25, "tags": ["vegetarien"],
-    "ingredients": [
-      { "id": "oeuf", "qty": 2 }, { "id": "tomates_concassees", "qty": 200 }, { "id": "poivron", "qty": 0.5 },
-      { "id": "oignon", "qty": 0.5 }, { "id": "ail", "qty": 1 }, { "id": "paprika", "qty": 2 },
-      { "id": "pain_de_mie", "qty": 2 }, { "id": "huile_tournesol", "qty": 10 }
+    "id": "poulet_moutarde", "name": "Poulet moutarde et haricots verts",
+    "ingredients": { "poulet": 130, "haricots_verts": 200, "creme": 50, "moutarde": 10, "semoule": 50, "huile_tournesol": 10 },
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Cuire les haricots verts 10 min à l'eau bouillante.", "Dorer le poulet en lanières dans l'huile, 7 min.", "Ajouter la crème et la moutarde, chauffer 2 min.", "Servir avec les haricots et la semoule gonflée à l'eau chaude."] }
     ],
-    "steps": [
-      "Faire revenir l'oignon, l'ail et le poivron émincés dans l'huile, 6 min.",
-      "Ajouter les tomates et le paprika, laisser épaissir 10 min.",
-      "Creuser un puits par œuf, y casser les œufs, couvrir 5 min.",
-      "Servir avec le pain grillé."
-    ]
+    "plate": ["semoule", "haricots_verts", "sauce:creme", "poulet"]
   },
   {
-    "id": "omelette_champignons", "name": "Omelette champignons-fromage", "time": 12, "tags": ["proteine", "vegetarien", "rapide"],
-    "ingredients": [
-      { "id": "oeuf", "qty": 3 }, { "id": "champignons", "qty": 125 }, { "id": "emmental", "qty": 30 },
-      { "id": "pain_de_mie", "qty": 2 }, { "id": "huile_tournesol", "qty": 10 }
+    "id": "poulet_paprika_riz", "name": "Poulet au paprika, riz et haricots verts",
+    "ingredients": { "poulet": 150, "riz": 70, "haricots_verts": 200, "huile_olive": 8, "paprika": 2, "citron": 0.25 },
+    "optional": ["citron"],
+    "methods": [
+      { "with": ["plaques"], "time": 25, "steps": ["Lancer la cuisson du riz et celle des haricots verts à l'eau bouillante.", "Enrober le poulet d'huile et de paprika.", "Le cuire à la poêle 6 min de chaque côté, jusqu'à ce qu'il soit blanc à cœur.", "Arroser de citron et servir."] },
+      { "with": ["airfryer", "plaques"], "time": 22, "steps": ["Enrober le poulet d'huile et de paprika.", "Le cuire à l'airfryer 15 min à 180 °C, en le retournant à mi-cuisson.", "Pendant ce temps, cuire le riz et les haricots verts à l'eau.", "Vérifier que le poulet est blanc à cœur, arroser de citron."] },
+      { "with": ["four", "plaques"], "time": 35, "steps": ["Préchauffer le four à 200 °C.", "Enrober le poulet d'huile et de paprika, le cuire 22 min dans un plat.", "Pendant ce temps, cuire le riz et les haricots verts à l'eau.", "Vérifier que le poulet est blanc à cœur, arroser de citron."] }
     ],
-    "steps": [
-      "Émincer les champignons et les dorer 5 min dans l'huile.",
-      "Verser les œufs battus, saler et poivrer.",
-      "Parsemer d'emmental, cuire 3 min et plier.",
-      "Servir avec le pain grillé."
-    ]
+    "plate": ["riz", "haricots_verts", "poulet", "citron"]
   },
   {
-    "id": "toast_avocat_oeuf", "name": "Toasts avocat-œufs", "time": 10, "tags": ["vegetarien", "rapide"],
-    "ingredients": [
-      { "id": "pain_de_mie", "qty": 3 }, { "id": "avocat", "qty": 1 }, { "id": "oeuf", "qty": 2 },
-      { "id": "tomate", "qty": 1 }, { "id": "citron", "qty": 0.25 }
+    "id": "poulet_croustillant", "name": "Poulet croustillant et potatoes",
+    "ingredients": { "poulet": 150, "flocons_avoine": 30, "oeuf": 1, "pomme_de_terre": 250, "paprika": 3, "huile_olive": 12, "yaourt": 60 },
+    "methods": [
+      { "with": ["airfryer"], "time": 35, "steps": ["Couper les pommes de terre en quartiers, les mélanger à la moitié de l'huile et du paprika.", "Les cuire à l'airfryer 15 min à 200 °C.", "Passer le poulet en lanières dans l'œuf battu, puis dans les flocons écrasés avec le reste du paprika.", "Ajouter le poulet avec un filet d'huile, cuire 12 min à 190 °C en retournant à mi-cuisson.", "Servir avec le yaourt salé."] },
+      { "with": ["four"], "time": 45, "steps": ["Préchauffer le four à 210 °C.", "Étaler les pommes de terre en quartiers avec la moitié de l'huile et du paprika, cuire 20 min.", "Passer le poulet en lanières dans l'œuf battu, puis dans les flocons écrasés avec le reste du paprika.", "L'ajouter sur la plaque avec un filet d'huile, cuire 18 min en retournant à mi-cuisson.", "Servir avec le yaourt salé."] }
     ],
-    "steps": [
-      "Cuire les œufs mollets, 6 min dans l'eau bouillante.",
-      "Écraser un avocat par portion avec le jus de citron, saler et poivrer.",
-      "Griller le pain et le tartiner d'avocat.",
-      "Ajouter une tomate par portion, en tranches, et les œufs coupés en deux."
-    ]
+    "plate": ["pdt", "nuggets", "yaourt", "herbes"]
   },
   {
-    "id": "croque_monsieur", "name": "Croque-monsieur et salade", "time": 15, "tags": ["proteine", "rapide"],
-    "ingredients": [
-      { "id": "pain_de_mie", "qty": 4 }, { "id": "jambon", "qty": 2 }, { "id": "emmental", "qty": 50 },
-      { "id": "beurre", "qty": 15 }, { "id": "laitue", "qty": 0.25 }, { "id": "huile_tournesol", "qty": 10 }, { "id": "vinaigre", "qty": 5 }
+    "id": "poulet_patate_douce", "name": "Poulet et patate douce rôtis",
+    "ingredients": { "poulet": 150, "patate_douce": 1, "brocoli": 150, "huile_olive": 10, "paprika": 2, "ail": 1 },
+    "optional": ["ail"],
+    "methods": [
+      { "with": ["airfryer"], "time": 28, "steps": ["Couper la patate douce en dés de 2 cm, la mélanger à la moitié de l'huile.", "La cuire à l'airfryer 10 min à 190 °C.", "Ajouter le poulet en gros morceaux et le brocoli, enrobés du reste d'huile, de paprika et d'ail.", "Cuire encore 13 min en secouant à mi-cuisson."] },
+      { "with": ["four"], "time": 40, "steps": ["Préchauffer le four à 200 °C.", "Étaler la patate douce en dés avec la moitié de l'huile, cuire 12 min.", "Ajouter le poulet en gros morceaux et le brocoli, enrobés du reste d'huile, de paprika et d'ail.", "Cuire encore 20 min."] },
+      { "with": ["plaques"], "time": 30, "steps": ["Cuire la patate douce en dés à couvert dans la moitié de l'huile, 12 min.", "Ajouter le brocoli et un fond d'eau, couvrir 8 min, puis réserver.", "Dorer le poulet en morceaux avec le reste d'huile, le paprika et l'ail, 9 min.", "Réunir le tout et servir."] }
     ],
-    "steps": [
-      "Beurrer une face de chaque tranche de pain.",
-      "Garnir de jambon et d'emmental, refermer face beurrée à l'extérieur.",
-      "Dorer 4 min de chaque côté à la poêle.",
-      "Servir avec la laitue assaisonnée d'huile et de vinaigre."
-    ]
+    "plate": ["patate_douce", "brocoli", "poulet"]
   },
   {
-    "id": "nouilles_tofu", "name": "Nouilles sautées tofu et légumes", "time": 15, "tags": ["proteine", "vegetarien", "rapide"],
-    "ingredients": [
-      { "id": "nouilles", "qty": 85 }, { "id": "tofu", "qty": 200 }, { "id": "legumes_wok", "qty": 200 },
-      { "id": "sauce_soja", "qty": 20 }, { "id": "ail", "qty": 1 }, { "id": "huile_tournesol", "qty": 10 }
+    "id": "wok_poulet", "name": "Wok de poulet aux légumes",
+    "ingredients": { "poulet": 150, "legumes_wok": 250, "nouilles": 60, "sauce_soja": 15, "ail": 1, "huile_tournesol": 8 },
+    "optional": ["ail"],
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Dorer le poulet en lanières dans l'huile, 6 min, puis réserver.", "Sauter les légumes surgelés et l'ail à feu vif, 7 min.", "Cuire les nouilles selon le paquet et les égoutter.", "Tout mélanger avec la sauce soja, 1 min à feu vif."] }
     ],
-    "steps": [
-      "Dorer le tofu en dés dans l'huile, 5 min, puis réserver.",
-      "Sauter les légumes surgelés et l'ail à feu vif, 6 min.",
-      "Cuire les nouilles selon le paquet et les égoutter.",
-      "Tout mélanger avec la sauce soja, 1 min à feu vif."
-    ]
+    "plate": ["nouilles", "legumes", "poulet"]
   },
   {
-    "id": "salade_lentilles_feta", "name": "Salade de lentilles, œuf et feta", "time": 30, "tags": ["proteine", "vegetarien"],
-    "ingredients": [
-      { "id": "lentilles", "qty": 80 }, { "id": "oeuf", "qty": 1 }, { "id": "feta", "qty": 50 },
-      { "id": "carotte", "qty": 80 }, { "id": "moutarde", "qty": 5 }, { "id": "vinaigre", "qty": 5 }, { "id": "huile_olive", "qty": 10 }
+    "id": "bowl_boulgour_poulet", "name": "Bowl boulgour, poulet et avocat",
+    "ingredients": { "boulgour": 70, "poulet": 130, "avocat": 0.5, "tomate": 1, "concombre": 0.25, "citron": 0.5, "huile_olive": 5 },
+    "optional": ["concombre", "citron"],
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Cuire le boulgour 10 min à l'eau bouillante, puis l'égoutter.", "Dorer le poulet en lanières dans l'huile, 7 min.", "Couper la tomate, le concombre et l'avocat.", "Tout réunir dans un bol et arroser de citron."] },
+      { "with": ["airfryer", "micro_ondes"], "time": 18, "steps": ["Couvrir le boulgour de deux fois son volume d'eau, cuire 10 min au micro-ondes, puis égoutter.", "Enrober le poulet en lanières d'huile, le cuire à l'airfryer 10 min à 190 °C.", "Couper la tomate, le concombre et l'avocat.", "Tout réunir dans un bol et arroser de citron."] }
     ],
-    "steps": [
-      "Cuire les lentilles 25 min à l'eau non salée, puis rincer à l'eau froide.",
-      "Cuire un œuf dur par portion, 10 min.",
-      "Mélanger la moutarde, le vinaigre et l'huile d'olive.",
-      "Assembler avec les carottes râpées, la feta et les œufs coupés en deux."
-    ]
+    "plate": ["boulgour", "concombre", "tomate", "avocat", "poulet"]
   },
   {
-    "id": "salade_pois_chiches", "name": "Salade grecque aux pois chiches", "time": 10, "tags": ["vegetarien", "rapide"],
-    "ingredients": [
-      { "id": "pois_chiches", "qty": 130 }, { "id": "concombre", "qty": 0.5 }, { "id": "tomate", "qty": 1 },
-      { "id": "feta", "qty": 50 }, { "id": "olives", "qty": 25 }, { "id": "citron", "qty": 0.5 }, { "id": "huile_olive", "qty": 10 }
+    "id": "wraps_poulet", "name": "Wraps poulet-crudités",
+    "ingredients": { "tortillas": 2, "poulet": 130, "tomate": 1, "laitue": 0.25, "yaourt": 60, "paprika": 2, "huile_tournesol": 5 },
+    "methods": [
+      { "with": ["plaques"], "time": 15, "steps": ["Couper le poulet en lanières, l'enrober de paprika et le dorer 7 min dans l'huile.", "Saler et poivrer le yaourt pour faire la sauce.", "Garnir les tortillas de sauce, laitue, tomate et poulet.", "Rouler bien serré."] },
+      { "with": ["airfryer"], "time": 18, "steps": ["Enrober le poulet en lanières d'huile et de paprika, le cuire à l'airfryer 10 min à 190 °C.", "Saler et poivrer le yaourt pour faire la sauce.", "Garnir les tortillas de sauce, laitue, tomate et poulet.", "Rouler bien serré."] }
     ],
-    "steps": [
-      "Rincer et égoutter les pois chiches.",
-      "Couper en dés un demi-concombre et une tomate par portion, ainsi que la feta.",
-      "Ajouter les olives, l'huile d'olive et le jus de citron.",
-      "Mélanger, poivrer et servir frais."
-    ]
+    "plate": ["salade", "wrap", "tomate"]
   },
   {
-    "id": "salade_nicoise", "name": "Salade niçoise", "time": 25, "tags": ["proteine"],
-    "ingredients": [
-      { "id": "thon", "qty": 112 }, { "id": "pomme_de_terre", "qty": 200 }, { "id": "haricots_verts", "qty": 100 },
-      { "id": "oeuf", "qty": 1 }, { "id": "tomate", "qty": 1 }, { "id": "olives", "qty": 25 },
-      { "id": "huile_olive", "qty": 10 }, { "id": "vinaigre", "qty": 5 }
+    "id": "wraps_thon", "name": "Wraps thon-crudités",
+    "ingredients": { "tortillas": 2, "thon": 112, "carotte": 60, "laitue": 0.25, "yaourt": 60, "moutarde": 5, "citron": 0.25 },
+    "optional": ["citron", "moutarde"],
+    "methods": [
+      { "with": [], "time": 10, "steps": ["Écraser le thon égoutté avec le yaourt, la moutarde et le citron.", "Râper la carotte.", "Garnir les tortillas de thon, carotte et laitue.", "Rouler bien serré."] }
     ],
-    "steps": [
-      "Cuire les pommes de terre en dés 15 min à l'eau, avec les haricots verts les 8 dernières minutes.",
-      "Cuire un œuf dur par portion, 10 min.",
-      "Couper une tomate par portion, égoutter le thon.",
-      "Assembler le tout avec les olives, l'huile d'olive et le vinaigre."
-    ]
+    "plate": ["salade", "wrap", "carotte"]
   },
   {
-    "id": "saumon_brocoli", "name": "Saumon, brocoli et semoule au citron", "time": 18, "tags": ["proteine", "rapide"],
-    "ingredients": [
-      { "id": "saumon", "qty": 125 }, { "id": "brocoli", "qty": 250 }, { "id": "semoule", "qty": 60 },
-      { "id": "citron", "qty": 0.5 }, { "id": "huile_olive", "qty": 10 }
+    "id": "pizza_tortilla", "name": "Pizza minute sur tortilla",
+    "ingredients": { "tortillas": 2, "concentre_tomate": 30, "mozzarella": 125, "jambon": 1, "champignons": 60, "herbes": 1 },
+    "optional": ["champignons", "herbes"],
+    "methods": [
+      { "with": ["four"], "time": 18, "steps": ["Préchauffer le four à 220 °C.", "Étaler le concentré de tomate détendu avec un peu d'eau sur les tortillas.", "Garnir de champignons émincés, jambon, mozzarella et herbes.", "Cuire 8 min, jusqu'à ce que les bords soient dorés."] },
+      { "with": ["airfryer"], "time": 15, "steps": ["Étaler le concentré de tomate détendu avec un peu d'eau sur les tortillas.", "Garnir de champignons émincés, jambon, mozzarella et herbes.", "Cuire une tortilla à la fois à l'airfryer, 6 min à 180 °C."] },
+      { "with": ["plaques"], "time": 15, "steps": ["Étaler le concentré de tomate détendu avec un peu d'eau sur les tortillas.", "Garnir de champignons émincés, jambon, mozzarella et herbes.", "Cuire à la poêle à feu doux et à couvert, 6 min, jusqu'à ce que le fromage fonde."] }
     ],
-    "steps": [
-      "Cuire le saumon encore surgelé 14 min à couvert, dans une poêle avec un fond d'eau.",
-      "Pendant ce temps, cuire le brocoli en bouquets 8 min à l'eau bouillante.",
-      "Faire gonfler la semoule dans son volume d'eau bouillante, 5 min.",
-      "Arroser d'huile d'olive et de jus de citron."
-    ]
+    "plate": ["pizza", "mozza", "jambon", "champignon", "herbes"]
   },
   {
-    "id": "colin_epinards", "name": "Colin aux épinards à la crème", "time": 25, "tags": ["proteine"],
-    "ingredients": [
-      { "id": "colin", "qty": 200 }, { "id": "epinards", "qty": 200 }, { "id": "creme", "qty": 50 },
-      { "id": "riz", "qty": 60 }, { "id": "citron", "qty": 0.25 }
+    "id": "quesadillas_haricots", "name": "Quesadillas haricots rouges-maïs",
+    "ingredients": { "tortillas": 2, "haricots_rouges": 125, "mais": 50, "emmental": 50, "cumin": 2, "yaourt": 60 },
+    "methods": [
+      { "with": ["plaques"], "time": 15, "steps": ["Écraser grossièrement les haricots avec le cumin.", "En garnir une tortilla sur deux, ajouter le maïs et l'emmental, puis recouvrir d'une autre tortilla.", "Dorer 3 min de chaque côté dans une poêle sans matière grasse.", "Couper en parts et servir avec le yaourt salé."] },
+      { "with": ["airfryer"], "time": 15, "steps": ["Écraser grossièrement les haricots avec le cumin.", "En garnir une moitié de chaque tortilla avec le maïs et l'emmental, puis la plier en deux.", "Cuire à l'airfryer 7 min à 180 °C, en retournant à mi-cuisson.", "Servir avec le yaourt salé."] }
     ],
-    "steps": [
-      "Lancer la cuisson du riz.",
-      "Chauffer les épinards surgelés à la casserole, 10 min.",
-      "Ajouter la crème, poser le poisson encore surgelé dessus et couvrir 12 min.",
-      "Arroser d'un filet de citron et servir avec le riz."
-    ]
+    "plate": ["quesadilla", "haricots", "mais", "yaourt"]
   },
   {
-    "id": "saucisses_lentilles", "name": "Saucisses aux lentilles", "time": 40, "tags": ["proteine"],
-    "ingredients": [
-      { "id": "chipolatas", "qty": 2 }, { "id": "lentilles", "qty": 80 }, { "id": "carotte", "qty": 80 },
-      { "id": "oignon", "qty": 0.5 }, { "id": "bouillon", "qty": 0.5 }, { "id": "concentre_tomate", "qty": 15 }, { "id": "moutarde", "qty": 5 }
+    "id": "chili_sin_carne", "name": "Chili sin carne",
+    "ingredients": { "haricots_rouges": 125, "mais": 70, "tomates_concassees": 200, "poivron": 0.5, "oignon": 0.5, "riz": 60, "cumin": 2, "huile_tournesol": 10 },
+    "optional": ["oignon", "poivron"],
+    "methods": [
+      { "with": ["plaques"], "time": 30, "steps": ["Faire revenir l'oignon et le poivron en dés dans l'huile, 5 min.", "Ajouter le cumin et les tomates, laisser mijoter 10 min.", "Ajouter les haricots et le maïs, cuire encore 8 min.", "Servir avec le riz, cuit à part pendant ce temps."] }
     ],
-    "steps": [
-      "Dorer les chipolatas à la poêle avec l'oignon émincé, 6 min.",
-      "Ajouter les lentilles, la carotte en rondelles, le bouillon et le concentré de tomate.",
-      "Couvrir de 35 cl d'eau par portion et laisser mijoter 30 min.",
-      "Servir avec la moutarde."
-    ]
+    "plate": ["riz", "sauce:tomate", "haricots", "mais", "poivron"]
   },
   {
-    "id": "hachis_parmentier", "name": "Hachis parmentier", "time": 45, "tags": ["proteine"],
-    "ingredients": [
-      { "id": "pomme_de_terre", "qty": 300 }, { "id": "boeuf_hache", "qty": 115 }, { "id": "oignon", "qty": 0.5 },
-      { "id": "concentre_tomate", "qty": 15 }, { "id": "lait", "qty": 50 }, { "id": "beurre", "qty": 10 }, { "id": "emmental", "qty": 20 }
+    "id": "patate_douce_farcie", "name": "Patate douce farcie aux haricots rouges",
+    "ingredients": { "patate_douce": 1, "haricots_rouges": 125, "mais": 50, "feta": 50, "yaourt": 60, "cumin": 2 },
+    "methods": [
+      { "with": ["micro_ondes"], "time": 15, "steps": ["Piquer la patate douce avec une fourchette et la cuire 8 à 10 min au micro-ondes, en la retournant à mi-cuisson.", "Mélanger les haricots, le maïs et le cumin, chauffer 1 min 30.", "Fendre la patate douce et la garnir du mélange.", "Ajouter la feta émiettée et le yaourt."] },
+      { "with": ["airfryer"], "time": 45, "steps": ["Piquer la patate douce avec une fourchette et la cuire à l'airfryer 38 min à 190 °C.", "Mélanger les haricots, le maïs et le cumin.", "Fendre la patate douce, la garnir et remettre 3 min.", "Ajouter la feta émiettée et le yaourt."] },
+      { "with": ["four"], "time": 60, "steps": ["Préchauffer le four à 200 °C.", "Piquer la patate douce avec une fourchette et la cuire 50 min.", "Mélanger les haricots, le maïs et le cumin, en garnir la patate douce fendue et remettre 5 min.", "Ajouter la feta émiettée et le yaourt."] }
     ],
-    "steps": [
-      "Cuire les pommes de terre à l'eau 20 min, puis les écraser avec le lait et le beurre.",
-      "Dorer le bœuf avec l'oignon haché, ajouter le concentré de tomate.",
-      "Mettre la viande dans un plat et couvrir de purée et d'emmental.",
-      "Gratiner 12 min au four à 210 °C."
-    ]
+    "plate": ["farcie", "haricots", "mais", "feta", "herbes"]
   },
   {
-    "id": "soupe_poireaux", "name": "Soupe poireau-pomme de terre et tartines", "time": 30, "tags": ["vegetarien"],
-    "ingredients": [
-      { "id": "poireau", "qty": 1 }, { "id": "pomme_de_terre", "qty": 200 }, { "id": "carotte", "qty": 80 },
-      { "id": "bouillon", "qty": 0.5 }, { "id": "creme", "qty": 20 }, { "id": "pain_de_mie", "qty": 2 }, { "id": "emmental", "qty": 30 }
+    "id": "couscous_legumes", "name": "Couscous de légumes aux pois chiches",
+    "ingredients": { "semoule": 80, "pois_chiches": 130, "courgette": 0.5, "carotte": 100, "tomates_concassees": 100, "bouillon": 0.5, "cumin": 2 },
+    "methods": [
+      { "with": ["plaques"], "time": 30, "steps": ["Couper la carotte et la courgette en rondelles.", "Cuire la carotte 10 min dans 30 cl d'eau par portion avec le bouillon, le cumin et les tomates.", "Ajouter la courgette et les pois chiches, cuire encore 12 min.", "Verser sur la semoule gonflée à l'eau chaude."] }
     ],
-    "steps": [
-      "Couper les légumes en morceaux.",
-      "Les cuire 20 min dans 40 cl d'eau par portion avec le bouillon.",
-      "Mixer avec la crème et poivrer.",
-      "Servir avec le pain grillé à l'emmental."
-    ]
+    "plate": ["semoule", "carotte", "courgette", "pois_chiches", "herbes"]
+  },
+  {
+    "id": "aubergine_rotie", "name": "Aubergine rôtie, semoule et yaourt",
+    "ingredients": { "aubergine": 1, "semoule": 70, "pois_chiches": 100, "yaourt": 100, "huile_olive": 15, "cumin": 2, "citron": 0.25 },
+    "optional": ["citron"],
+    "methods": [
+      { "with": ["airfryer", "micro_ondes"], "time": 25, "steps": ["Couper l'aubergine en dés, l'enrober d'huile et de cumin.", "La cuire à l'airfryer 18 min à 190 °C avec les pois chiches, en secouant deux fois.", "Faire gonfler la semoule 5 min dans son volume d'eau chauffée au micro-ondes.", "Servir avec le yaourt citronné."] },
+      { "with": ["four", "plaques"], "time": 45, "steps": ["Préchauffer le four à 200 °C.", "Couper l'aubergine en deux, la quadriller, l'huiler et l'épicer de cumin.", "Cuire 35 min, en ajoutant les pois chiches les 10 dernières minutes.", "Servir avec la semoule gonflée à l'eau chaude et le yaourt citronné."] },
+      { "with": ["plaques"], "time": 25, "steps": ["Couper l'aubergine en dés et la cuire à couvert dans l'huile, 15 min.", "Ajouter le cumin et les pois chiches, dorer 4 min.", "Faire gonfler la semoule 5 min dans son volume d'eau bouillante.", "Servir avec le yaourt citronné."] }
+    ],
+    "plate": ["semoule", "aubergine", "pois_chiches", "yaourt", "herbes"]
+  },
+  {
+    "id": "shakshuka", "name": "Shakshuka",
+    "ingredients": { "oeuf": 2, "tomates_concassees": 200, "poivron": 0.5, "oignon": 0.5, "ail": 1, "paprika": 2, "pain_de_mie": 2, "huile_tournesol": 10 },
+    "optional": ["oignon", "ail", "poivron"],
+    "methods": [
+      { "with": ["plaques"], "time": 25, "steps": ["Faire revenir l'oignon, l'ail et le poivron émincés dans l'huile, 6 min.", "Ajouter les tomates et le paprika, laisser épaissir 10 min.", "Creuser un puits par œuf, y casser les œufs, couvrir 5 min.", "Servir avec le pain grillé."] }
+    ],
+    "plate": ["soupe:tomate", "poivron", "oeuf", "herbes"]
+  },
+  {
+    "id": "omelette_champignons", "name": "Omelette champignons-fromage",
+    "ingredients": { "oeuf": 3, "champignons": 125, "emmental": 30, "pain_de_mie": 2, "huile_tournesol": 10 },
+    "methods": [
+      { "with": ["plaques"], "time": 12, "steps": ["Émincer les champignons et les dorer 5 min dans l'huile.", "Verser les œufs battus, saler et poivrer.", "Parsemer d'emmental, cuire 3 min et plier.", "Servir avec le pain grillé."] }
+    ],
+    "plate": ["omelette", "champignon", "rape", "herbes"]
+  },
+  {
+    "id": "tortilla_espagnole", "name": "Omelette aux pommes de terre",
+    "ingredients": { "oeuf": 3, "pomme_de_terre": 200, "oignon": 0.5, "huile_olive": 12, "laitue": 0.25, "vinaigre": 5 },
+    "optional": ["oignon", "laitue"],
+    "methods": [
+      { "with": ["plaques"], "time": 30, "steps": ["Cuire les pommes de terre en fines rondelles et l'oignon à couvert dans l'huile, 15 min.", "Verser les œufs battus et salés.", "Cuire 5 min à feu doux, retourner à l'aide d'une assiette, cuire encore 3 min.", "Servir avec la laitue et le vinaigre."] }
+    ],
+    "plate": ["omelette", "pdt", "oignon", "herbes"]
+  },
+  {
+    "id": "frittata_epinards", "name": "Frittata épinards-feta",
+    "ingredients": { "oeuf": 3, "epinards": 150, "feta": 50, "pomme_de_terre": 150, "huile_olive": 5 },
+    "methods": [
+      { "with": ["four", "micro_ondes"], "time": 35, "steps": ["Préchauffer le four à 190 °C.", "Cuire les pommes de terre en dés 6 min au micro-ondes, puis les épinards 4 min. Bien égoutter.", "Mélanger aux œufs battus et à la feta dans un plat huilé.", "Cuire 20 min."] },
+      { "with": ["airfryer", "micro_ondes"], "time": 28, "steps": ["Cuire les pommes de terre en dés 6 min au micro-ondes, puis les épinards 4 min. Bien égoutter.", "Mélanger aux œufs battus et à la feta dans un moule huilé qui tient dans l'airfryer.", "Cuire 15 min à 170 °C, jusqu'à ce que le centre soit pris."] },
+      { "with": ["plaques"], "time": 30, "steps": ["Cuire les pommes de terre en dés à couvert dans l'huile, 12 min.", "Ajouter les épinards surgelés et laisser l'eau s'évaporer, 8 min.", "Verser les œufs battus et la feta.", "Cuire à couvert et à feu doux, 7 min."] }
+    ],
+    "plate": ["omelette", "epinards_brins", "feta", "pdt"]
+  },
+  {
+    "id": "toast_avocat_oeuf", "name": "Toasts avocat-œufs",
+    "ingredients": { "pain_de_mie": 3, "avocat": 1, "oeuf": 2, "tomate": 1, "citron": 0.25 },
+    "optional": ["citron", "tomate"],
+    "methods": [
+      { "with": ["plaques"], "time": 10, "steps": ["Cuire les œufs mollets, 6 min dans l'eau bouillante.", "Écraser l'avocat avec le jus de citron, saler et poivrer.", "Griller le pain et le tartiner d'avocat.", "Ajouter la tomate en tranches et les œufs coupés en deux."] }
+    ],
+    "plate": ["toast", "avocat", "oeuf_dur", "tomate"]
+  },
+  {
+    "id": "croque_monsieur", "name": "Croque-monsieur et salade",
+    "ingredients": { "pain_de_mie": 4, "jambon": 2, "emmental": 50, "beurre": 15, "laitue": 0.25, "huile_tournesol": 10, "vinaigre": 5 },
+    "methods": [
+      { "with": ["plaques"], "time": 15, "steps": ["Beurrer une face de chaque tranche de pain.", "Garnir de jambon et d'emmental, refermer face beurrée à l'extérieur.", "Dorer 4 min de chaque côté à la poêle.", "Servir avec la laitue assaisonnée d'huile et de vinaigre."] },
+      { "with": ["airfryer"], "time": 15, "steps": ["Beurrer une face de chaque tranche de pain.", "Garnir de jambon et d'emmental, refermer face beurrée à l'extérieur.", "Cuire à l'airfryer 8 min à 180 °C, en retournant à mi-cuisson.", "Servir avec la laitue assaisonnée d'huile et de vinaigre."] },
+      { "with": ["four"], "time": 25, "steps": ["Préchauffer le four à 200 °C.", "Beurrer une face de chaque tranche de pain, garnir de jambon et d'emmental, refermer face beurrée à l'extérieur.", "Cuire 12 min sur une plaque.", "Servir avec la laitue assaisonnée d'huile et de vinaigre."] }
+    ],
+    "plate": ["salade", "croque"]
+  },
+  {
+    "id": "nouilles_tofu", "name": "Nouilles sautées tofu et légumes",
+    "ingredients": { "nouilles": 85, "tofu": 200, "legumes_wok": 200, "sauce_soja": 20, "ail": 1, "huile_tournesol": 10 },
+    "optional": ["ail"],
+    "methods": [
+      { "with": ["plaques"], "time": 15, "steps": ["Dorer le tofu en dés dans l'huile, 5 min, puis réserver.", "Sauter les légumes surgelés et l'ail à feu vif, 6 min.", "Cuire les nouilles selon le paquet et les égoutter.", "Tout mélanger avec la sauce soja, 1 min à feu vif."] }
+    ],
+    "plate": ["nouilles", "legumes", "tofu"]
+  },
+  {
+    "id": "tofu_brocoli_riz", "name": "Tofu croustillant, brocoli et riz",
+    "ingredients": { "tofu": 200, "brocoli": 250, "riz": 60, "sauce_soja": 15, "ail": 1, "huile_tournesol": 8 },
+    "optional": ["ail"],
+    "methods": [
+      { "with": ["plaques"], "time": 25, "steps": ["Lancer la cuisson du riz.", "Dorer le tofu en dés dans l'huile, 8 min, puis réserver.", "Cuire le brocoli dans la même poêle avec l'ail et un fond d'eau, 8 min à couvert.", "Remettre le tofu, verser la sauce soja et servir avec le riz."] },
+      { "with": ["airfryer", "plaques"], "time": 22, "steps": ["Lancer la cuisson du riz.", "Enrober le tofu en dés d'huile, le cuire à l'airfryer 8 min à 190 °C.", "Ajouter le brocoli en bouquets et l'ail, cuire encore 8 min.", "Verser la sauce soja et servir avec le riz."] }
+    ],
+    "plate": ["riz", "brocoli", "tofu"]
+  },
+  {
+    "id": "salade_lentilles_feta", "name": "Salade de lentilles, œuf et feta",
+    "ingredients": { "lentilles": 80, "oeuf": 1, "feta": 50, "carotte": 80, "moutarde": 5, "vinaigre": 5, "huile_olive": 10 },
+    "optional": ["moutarde"],
+    "methods": [
+      { "with": ["plaques"], "time": 30, "steps": ["Cuire les lentilles 25 min à l'eau non salée, puis rincer à l'eau froide.", "Cuire les œufs durs, 10 min.", "Mélanger la moutarde, le vinaigre et l'huile d'olive.", "Assembler avec les carottes râpées, la feta et les œufs coupés en deux."] }
+    ],
+    "plate": ["lentilles", "carotte", "feta", "oeuf_dur", "herbes"]
+  },
+  {
+    "id": "soupe_lentilles", "name": "Soupe de lentilles et carottes",
+    "ingredients": { "lentilles": 80, "carotte": 150, "oignon": 0.5, "bouillon": 0.5, "cumin": 2, "yaourt": 60, "pain_de_mie": 2, "huile_olive": 5 },
+    "optional": ["oignon"],
+    "methods": [
+      { "with": ["plaques"], "time": 35, "steps": ["Faire revenir l'oignon et le cumin dans l'huile, 3 min.", "Ajouter les lentilles, les carottes en rondelles, le bouillon et 45 cl d'eau par portion.", "Couvrir et cuire 28 min, puis mixer ou écraser.", "Servir avec le yaourt et le pain grillé."] }
+    ],
+    "plate": ["soupe:carotte", "filet:creme", "lentilles_grains", "herbes"]
+  },
+  {
+    "id": "salade_pois_chiches", "name": "Salade grecque aux pois chiches",
+    "ingredients": { "pois_chiches": 130, "concombre": 0.5, "tomate": 1, "feta": 50, "olives": 25, "citron": 0.5, "huile_olive": 10 },
+    "optional": ["olives", "citron"],
+    "methods": [
+      { "with": [], "time": 10, "steps": ["Rincer et égoutter les pois chiches.", "Couper le concombre, la tomate et la feta en dés.", "Ajouter les olives, l'huile d'olive et le jus de citron.", "Mélanger, poivrer et servir frais."] }
+    ],
+    "plate": ["concombre", "tomate", "pois_chiches", "feta", "olives"]
+  },
+  {
+    "id": "salade_thon_pois_chiches", "name": "Salade thon, pois chiches et concombre",
+    "ingredients": { "thon": 112, "pois_chiches": 130, "concombre": 0.5, "tomate": 1, "citron": 0.5, "huile_olive": 10 },
+    "optional": ["citron", "tomate"],
+    "methods": [
+      { "with": [], "time": 10, "steps": ["Rincer et égoutter les pois chiches, égoutter le thon.", "Couper le concombre et la tomate en dés.", "Tout mélanger avec l'huile d'olive et le citron.", "Poivrer et servir frais."] }
+    ],
+    "plate": ["concombre", "thon", "pois_chiches", "tomate", "citron"]
+  },
+  {
+    "id": "taboule_feta", "name": "Taboulé de boulgour, feta et concombre",
+    "ingredients": { "boulgour": 80, "feta": 60, "concombre": 0.5, "tomate": 1, "pois_chiches": 80, "citron": 0.5, "huile_olive": 10 },
+    "optional": ["citron"],
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Cuire le boulgour 10 min à l'eau bouillante, puis le rincer à l'eau froide.", "Couper le concombre, la tomate et la feta en petits dés.", "Ajouter les pois chiches, l'huile d'olive et le citron.", "Mélanger et servir frais."] },
+      { "with": ["micro_ondes"], "time": 18, "steps": ["Couvrir le boulgour de deux fois son volume d'eau, cuire 10 min au micro-ondes, puis le rincer à l'eau froide.", "Couper le concombre, la tomate et la feta en petits dés.", "Ajouter les pois chiches, l'huile d'olive et le citron.", "Mélanger et servir frais."] }
+    ],
+    "plate": ["boulgour", "concombre", "tomate", "feta", "herbes"]
+  },
+  {
+    "id": "salade_nicoise", "name": "Salade niçoise",
+    "ingredients": { "thon": 112, "pomme_de_terre": 200, "haricots_verts": 100, "oeuf": 1, "tomate": 1, "olives": 25, "huile_olive": 10, "vinaigre": 5 },
+    "optional": ["olives"],
+    "methods": [
+      { "with": ["plaques"], "time": 25, "steps": ["Cuire les pommes de terre en dés 15 min à l'eau, avec les haricots verts les 8 dernières minutes.", "Cuire les œufs durs, 10 min.", "Couper la tomate, égoutter le thon.", "Assembler le tout avec les olives, l'huile d'olive et le vinaigre."] }
+    ],
+    "plate": ["haricots_verts", "pdt", "thon", "tomate", "oeuf_dur", "olives"]
+  },
+  {
+    "id": "sardines_pommes_de_terre", "name": "Sardines, pommes de terre et salade",
+    "ingredients": { "sardines": 95, "pomme_de_terre": 300, "laitue": 0.25, "moutarde": 5, "vinaigre": 5, "huile_olive": 5, "citron": 0.25 },
+    "optional": ["citron", "moutarde"],
+    "methods": [
+      { "with": ["micro_ondes"], "time": 15, "steps": ["Couper les pommes de terre en gros dés, les cuire 9 min au micro-ondes à couvert avec un fond d'eau.", "Mélanger la moutarde, le vinaigre et l'huile d'olive.", "Assaisonner les pommes de terre tièdes et la laitue.", "Ajouter les sardines et le citron."] },
+      { "with": ["plaques"], "time": 25, "steps": ["Cuire les pommes de terre en dés 15 min à l'eau.", "Mélanger la moutarde, le vinaigre et l'huile d'olive.", "Assaisonner les pommes de terre tièdes et la laitue.", "Ajouter les sardines et le citron."] },
+      { "with": ["airfryer"], "time": 28, "steps": ["Couper les pommes de terre en dés, les enrober d'huile.", "Les cuire à l'airfryer 22 min à 200 °C, en secouant deux fois.", "Assaisonner la laitue avec la moutarde et le vinaigre.", "Servir avec les sardines et le citron."] }
+    ],
+    "plate": ["salade", "pdt", "sardines", "citron"]
+  },
+  {
+    "id": "saumon_brocoli", "name": "Saumon, brocoli et semoule au citron",
+    "ingredients": { "saumon": 125, "brocoli": 250, "semoule": 60, "citron": 0.5, "huile_olive": 10 },
+    "optional": ["citron"],
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Cuire le saumon encore surgelé 14 min à couvert, dans une poêle avec un fond d'eau.", "Pendant ce temps, cuire le brocoli en bouquets 8 min à l'eau bouillante.", "Faire gonfler la semoule dans son volume d'eau bouillante, 5 min.", "Arroser d'huile d'olive et de jus de citron."] },
+      { "with": ["airfryer", "micro_ondes"], "time": 20, "steps": ["Cuire le saumon encore surgelé à l'airfryer, 14 min à 180 °C.", "Cuire le brocoli en bouquets 5 min au micro-ondes, à couvert avec un fond d'eau.", "Faire gonfler la semoule dans son volume d'eau chaude, 5 min.", "Arroser d'huile d'olive et de jus de citron."] },
+      { "with": ["four", "plaques"], "time": 35, "steps": ["Préchauffer le four à 200 °C.", "Cuire le saumon encore surgelé 22 min dans un plat, avec un peu d'huile.", "Cuire le brocoli en bouquets 8 min à l'eau bouillante.", "Servir avec la semoule gonflée à l'eau chaude et le citron."] }
+    ],
+    "plate": ["semoule", "brocoli", "saumon", "citron"]
+  },
+  {
+    "id": "saumon_pommes_de_terre", "name": "Saumon, pommes de terre et épinards",
+    "ingredients": { "saumon": 125, "pomme_de_terre": 250, "epinards": 150, "huile_olive": 8, "yaourt": 60, "citron": 0.25 },
+    "optional": ["citron"],
+    "methods": [
+      { "with": ["airfryer", "micro_ondes"], "time": 32, "steps": ["Couper les pommes de terre en dés, les enrober d'huile et les cuire à l'airfryer 13 min à 200 °C.", "Ajouter le saumon encore surgelé et cuire 14 min à 180 °C.", "Chauffer les épinards 5 min au micro-ondes.", "Servir avec le yaourt citronné."] },
+      { "with": ["four", "micro_ondes"], "time": 45, "steps": ["Préchauffer le four à 200 °C.", "Cuire les pommes de terre en dés huilées 15 min.", "Ajouter le saumon encore surgelé et cuire encore 22 min.", "Servir avec les épinards chauffés 5 min au micro-ondes et le yaourt citronné."] },
+      { "with": ["plaques"], "time": 25, "steps": ["Cuire les pommes de terre en dés 15 min à l'eau.", "Cuire le saumon encore surgelé 14 min à couvert, dans une poêle avec un fond d'eau.", "Chauffer les épinards à la casserole, 10 min.", "Arroser d'huile d'olive et servir avec le yaourt citronné."] }
+    ],
+    "plate": ["epinards", "pdt", "saumon", "citron"]
+  },
+  {
+    "id": "colin_epinards", "name": "Colin aux épinards à la crème",
+    "ingredients": { "colin": 200, "epinards": 200, "creme": 50, "riz": 60, "citron": 0.25 },
+    "optional": ["citron"],
+    "methods": [
+      { "with": ["plaques"], "time": 25, "steps": ["Lancer la cuisson du riz.", "Chauffer les épinards surgelés à la casserole, 10 min.", "Ajouter la crème, poser le poisson encore surgelé dessus et couvrir 12 min.", "Arroser d'un filet de citron et servir avec le riz."] }
+    ],
+    "plate": ["riz", "epinards", "colin", "citron"]
+  },
+  {
+    "id": "colin_lentilles", "name": "Colin et lentilles au citron",
+    "ingredients": { "colin": 200, "lentilles": 70, "carotte": 80, "oignon": 0.5, "huile_olive": 8, "citron": 0.25, "moutarde": 5 },
+    "optional": ["oignon", "citron", "moutarde"],
+    "methods": [
+      { "with": ["plaques"], "time": 35, "steps": ["Cuire les lentilles 25 min à l'eau avec la carotte en dés et l'oignon.", "Cuire le poisson encore surgelé 12 min à couvert, dans une poêle avec un fond d'eau.", "Égoutter les lentilles, les assaisonner d'huile, de moutarde et de citron.", "Poser le poisson dessus."] },
+      { "with": ["airfryer", "plaques"], "time": 30, "steps": ["Cuire les lentilles 25 min à l'eau avec la carotte en dés et l'oignon.", "Huiler légèrement le poisson encore surgelé, le cuire à l'airfryer 13 min à 190 °C.", "Égoutter les lentilles, les assaisonner d'huile, de moutarde et de citron.", "Poser le poisson dessus."] }
+    ],
+    "plate": ["lentilles", "carotte", "colin", "citron"]
+  },
+  {
+    "id": "crevettes_ail_riz", "name": "Crevettes ail-citron et riz",
+    "ingredients": { "crevettes": 150, "riz": 80, "courgette": 1, "ail": 2, "citron": 0.5, "huile_olive": 12 },
+    "optional": ["citron"],
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Lancer la cuisson du riz.", "Dorer la courgette en dés dans la moitié de l'huile, 7 min, puis réserver.", "Sauter les crevettes décongelées avec l'ail et le reste d'huile, 3 min.", "Réunir le tout et arroser de citron."] },
+      { "with": ["airfryer", "plaques"], "time": 20, "steps": ["Lancer la cuisson du riz.", "Enrober la courgette en dés d'huile, la cuire à l'airfryer 9 min à 190 °C.", "Ajouter les crevettes décongelées et l'ail, cuire encore 5 min.", "Arroser de citron et servir avec le riz."] }
+    ],
+    "plate": ["riz", "courgette", "crevettes", "citron"]
+  },
+  {
+    "id": "nouilles_crevettes", "name": "Nouilles aux crevettes et légumes",
+    "ingredients": { "nouilles": 80, "crevettes": 150, "legumes_wok": 200, "sauce_soja": 15, "ail": 1, "huile_tournesol": 8 },
+    "optional": ["ail"],
+    "methods": [
+      { "with": ["plaques"], "time": 15, "steps": ["Sauter les légumes surgelés et l'ail dans l'huile à feu vif, 6 min.", "Ajouter les crevettes décongelées, cuire 3 min.", "Cuire les nouilles selon le paquet et les égoutter.", "Tout mélanger avec la sauce soja, 1 min à feu vif."] }
+    ],
+    "plate": ["nouilles", "legumes", "crevettes"]
+  },
+  {
+    "id": "saucisses_lentilles", "name": "Saucisses aux lentilles",
+    "ingredients": { "chipolatas": 2, "lentilles": 80, "carotte": 80, "oignon": 0.5, "bouillon": 0.5, "concentre_tomate": 15, "moutarde": 5 },
+    "optional": ["oignon", "moutarde"],
+    "methods": [
+      { "with": ["plaques"], "time": 40, "steps": ["Dorer les chipolatas à la poêle avec l'oignon émincé, 6 min.", "Ajouter les lentilles, la carotte en rondelles, le bouillon et le concentré de tomate.", "Couvrir de 35 cl d'eau par portion et laisser mijoter 30 min.", "Servir avec la moutarde."] }
+    ],
+    "plate": ["lentilles", "carotte", "chipolatas", "herbes"]
+  },
+  {
+    "id": "chipolatas_puree", "name": "Chipolatas et purée maison",
+    "ingredients": { "chipolatas": 2, "pomme_de_terre": 300, "lait": 60, "beurre": 10, "petits_pois": 100 },
+    "methods": [
+      { "with": ["plaques"], "time": 30, "steps": ["Cuire les pommes de terre à l'eau 20 min, avec les petits pois à part.", "Dorer les chipolatas à la poêle, 12 min, en les tournant.", "Écraser les pommes de terre avec le lait chaud et le beurre.", "Servir ensemble."] },
+      { "with": ["airfryer", "micro_ondes"], "time": 22, "steps": ["Cuire les pommes de terre en dés 10 min au micro-ondes, à couvert avec un fond d'eau.", "Cuire les chipolatas à l'airfryer 12 min à 180 °C, en les tournant à mi-cuisson.", "Écraser les pommes de terre avec le lait et le beurre.", "Chauffer les petits pois 4 min au micro-ondes et servir."] }
+    ],
+    "plate": ["puree", "pois", "chipolatas"]
+  },
+  {
+    "id": "hachis_parmentier", "name": "Hachis parmentier",
+    "ingredients": { "pomme_de_terre": 300, "boeuf_hache": 115, "oignon": 0.5, "concentre_tomate": 15, "lait": 50, "beurre": 10, "emmental": 20 },
+    "optional": ["oignon"],
+    "methods": [
+      { "with": ["plaques", "four"], "time": 45, "steps": ["Cuire les pommes de terre à l'eau 20 min, puis les écraser avec le lait et le beurre.", "Dorer le bœuf avec l'oignon haché, ajouter le concentré de tomate.", "Mettre la viande dans un plat et couvrir de purée et d'emmental.", "Gratiner 12 min au four à 210 °C."] },
+      { "with": ["plaques", "airfryer"], "time": 40, "steps": ["Cuire les pommes de terre à l'eau 20 min, puis les écraser avec le lait et le beurre.", "Dorer le bœuf avec l'oignon haché, ajouter le concentré de tomate.", "Mettre la viande dans un petit plat qui tient dans l'airfryer, couvrir de purée et d'emmental.", "Gratiner 8 min à 190 °C."] }
+    ],
+    "plate": ["gratin", "boeuf_bord", "rape", "herbes"]
+  },
+  {
+    "id": "boulettes_semoule", "name": "Boulettes de bœuf, tomate et semoule",
+    "ingredients": { "boeuf_hache": 120, "semoule": 70, "tomates_concassees": 150, "flocons_avoine": 15, "ail": 1, "cumin": 2, "huile_olive": 5 },
+    "optional": ["ail"],
+    "methods": [
+      { "with": ["plaques"], "time": 28, "steps": ["Mélanger le bœuf, les flocons, l'ail et le cumin, former des boulettes.", "Les dorer dans l'huile, 6 min.", "Ajouter les tomates et mijoter 12 min.", "Servir avec la semoule gonflée à l'eau chaude."] },
+      { "with": ["airfryer", "micro_ondes"], "time": 22, "steps": ["Mélanger le bœuf, les flocons, l'ail et le cumin, former des boulettes.", "Les huiler et les cuire à l'airfryer 11 min à 190 °C, en secouant à mi-cuisson.", "Chauffer les tomates 4 min au micro-ondes, à couvert.", "Servir avec la semoule gonflée à l'eau chaude."] },
+      { "with": ["four", "plaques"], "time": 35, "steps": ["Préchauffer le four à 200 °C.", "Mélanger le bœuf, les flocons, l'ail et le cumin, former des boulettes.", "Les huiler et les cuire 18 min, pendant que les tomates réduisent à la casserole.", "Servir avec la semoule gonflée à l'eau chaude."] }
+    ],
+    "plate": ["semoule", "sauce:tomate", "boulettes", "herbes"]
+  },
+  {
+    "id": "steak_potatoes", "name": "Bœuf haché, potatoes et salade",
+    "ingredients": { "boeuf_hache": 120, "pomme_de_terre": 250, "laitue": 0.25, "huile_olive": 12, "paprika": 2, "vinaigre": 5 },
+    "methods": [
+      { "with": ["airfryer", "plaques"], "time": 30, "steps": ["Couper les pommes de terre en quartiers, les enrober d'huile et de paprika.", "Les cuire à l'airfryer 24 min à 200 °C, en secouant deux fois.", "Façonner le bœuf en steak et le cuire à la poêle, bien à cœur, 4 min de chaque côté.", "Servir avec la laitue vinaigrée."] },
+      { "with": ["four", "plaques"], "time": 45, "steps": ["Préchauffer le four à 210 °C.", "Enrober les pommes de terre en quartiers d'huile et de paprika, les cuire 35 min.", "Façonner le bœuf en steak et le cuire à la poêle, bien à cœur, 4 min de chaque côté.", "Servir avec la laitue vinaigrée."] },
+      { "with": ["plaques"], "time": 30, "steps": ["Cuire les pommes de terre en dés à couvert dans l'huile et le paprika, 20 min.", "Découvrir et les dorer 5 min.", "Façonner le bœuf en steak et le cuire bien à cœur, 4 min de chaque côté.", "Servir avec la laitue vinaigrée."] }
+    ],
+    "plate": ["salade", "pdt", "steak"]
+  },
+  {
+    "id": "courgettes_farcies", "name": "Courgettes farcies au bœuf",
+    "ingredients": { "courgette": 2, "boeuf_hache": 115, "riz": 50, "tomates_concassees": 100, "emmental": 25, "herbes": 1 },
+    "optional": ["herbes"],
+    "methods": [
+      { "with": ["four", "plaques"], "time": 45, "steps": ["Préchauffer le four à 200 °C et cuire le riz.", "Couper les courgettes en deux dans la longueur et les évider.", "Dorer le bœuf avec la chair, les tomates et les herbes, 8 min, puis ajouter le riz.", "Garnir les courgettes, parsemer d'emmental et cuire 25 min."] },
+      { "with": ["airfryer", "plaques"], "time": 35, "steps": ["Cuire le riz.", "Couper les courgettes en deux dans la longueur et les évider.", "Dorer le bœuf avec la chair, les tomates et les herbes, 8 min, puis ajouter le riz.", "Garnir les courgettes, parsemer d'emmental et cuire à l'airfryer 14 min à 180 °C."] }
+    ],
+    "plate": ["courgette_farcie", "sauce_ligne:tomate", "herbes"]
+  },
+  {
+    "id": "gratin_courgettes_chevre", "name": "Gratin de courgettes au chèvre",
+    "ingredients": { "courgette": 1.5, "chevre": 60, "oeuf": 1, "lait": 80, "riz": 50, "emmental": 20, "herbes": 1 },
+    "optional": ["herbes"],
+    "methods": [
+      { "with": ["four", "plaques"], "time": 45, "steps": ["Préchauffer le four à 200 °C et cuire le riz.", "Étaler le riz dans un plat et couvrir de courgettes en fines rondelles.", "Verser les œufs battus avec le lait, ajouter le chèvre, l'emmental et les herbes.", "Cuire 30 min."] },
+      { "with": ["airfryer", "plaques"], "time": 38, "steps": ["Cuire le riz.", "L'étaler dans un petit plat qui tient dans l'airfryer et couvrir de courgettes en fines rondelles.", "Verser les œufs battus avec le lait, ajouter le chèvre, l'emmental et les herbes.", "Cuire 20 min à 170 °C."] }
+    ],
+    "plate": ["gratin", "courgette", "chevre", "herbes"]
+  },
+  {
+    "id": "quiche_poireaux_lardons", "name": "Quiche poireau-lardons",
+    "ingredients": { "pate_brisee": 60, "poireau": 0.5, "lardons": 50, "oeuf": 1, "creme": 40, "lait": 40, "emmental": 20, "laitue": 0.25 },
+    "optional": ["laitue"],
+    "methods": [
+      { "with": ["four", "plaques"], "time": 50, "steps": ["Préchauffer le four à 190 °C.", "Faire revenir le poireau émincé et les lardons, 8 min.", "Étaler la pâte dans un moule, garnir, puis verser les œufs battus avec la crème et le lait.", "Parsemer d'emmental et cuire 32 min. Servir avec la laitue."] }
+    ],
+    "plate": ["quiche", "poireau", "lardons", "herbes"]
+  },
+  {
+    "id": "soupe_poireaux", "name": "Soupe poireau-pomme de terre et tartines",
+    "ingredients": { "poireau": 1, "pomme_de_terre": 200, "carotte": 80, "bouillon": 0.5, "creme": 20, "pain_de_mie": 2, "emmental": 30 },
+    "methods": [
+      { "with": ["plaques"], "time": 30, "steps": ["Couper les légumes en morceaux.", "Les cuire 20 min dans 40 cl d'eau par portion avec le bouillon.", "Mixer avec la crème et poivrer.", "Servir avec le pain grillé à l'emmental."] }
+    ],
+    "plate": ["soupe:poireau", "filet:creme", "poireau", "herbes"]
+  },
+
+  {
+    "id": "porridge_banane", "name": "Porridge banane-cacahuète", "slot": "petit_dejeuner",
+    "ingredients": { "flocons_avoine": 60, "lait": 250, "banane": 1, "beurre_cacahuete": 15 },
+    "methods": [
+      { "with": ["micro_ondes"], "time": 5, "steps": ["Mélanger les flocons et le lait dans un grand bol.", "Cuire 2 min 30 au micro-ondes en remuant à mi-cuisson.", "Ajouter la banane en rondelles et le beurre de cacahuète."] },
+      { "with": ["plaques"], "time": 8, "steps": ["Chauffer les flocons et le lait à feu doux, 5 min, en remuant.", "Verser dans un bol.", "Ajouter la banane en rondelles et le beurre de cacahuète."] }
+    ],
+    "plate": ["bol:avoine", "avoine", "banane", "filet:cacahuete"]
+  },
+  {
+    "id": "bol_skyr_fruits", "name": "Bol de skyr aux fruits rouges", "slot": "petit_dejeuner",
+    "ingredients": { "skyr": 250, "flocons_avoine": 40, "fruits_rouges": 100, "miel": 10 },
+    "optional": ["miel"],
+    "methods": [
+      { "with": [], "time": 5, "steps": ["Laisser décongeler les fruits rouges au frais la veille.", "Verser le skyr dans un bol.", "Ajouter les flocons, les fruits et le miel."] }
+    ],
+    "plate": ["bol:skyr", "avoine", "rouges", "filet:miel"]
+  },
+  {
+    "id": "porridge_froid_pomme", "name": "Porridge froid à la pomme", "slot": "petit_dejeuner",
+    "ingredients": { "flocons_avoine": 60, "yaourt": 125, "lait": 150, "pomme": 1, "miel": 10 },
+    "optional": ["miel"],
+    "methods": [
+      { "with": [], "time": 5, "steps": ["La veille, mélanger les flocons, le yaourt, le lait et le miel.", "Laisser au frais toute la nuit.", "Ajouter la pomme en dés au moment de manger."] }
+    ],
+    "plate": ["bol:avoine", "avoine", "pomme", "filet:miel"]
+  },
+  {
+    "id": "tartines_oeufs", "name": "Œufs au plat et tartines", "slot": "petit_dejeuner",
+    "ingredients": { "pain_de_mie": 2, "oeuf": 2, "beurre": 5, "tomate": 1 },
+    "optional": ["tomate"],
+    "methods": [
+      { "with": ["plaques"], "time": 8, "steps": ["Cuire les œufs au plat dans le beurre, 4 min.", "Griller le pain.", "Servir avec la tomate en tranches."] }
+    ],
+    "plate": ["toast", "oeuf", "tomate"]
+  },
+  {
+    "id": "oeufs_brouilles_avocat", "name": "Œufs brouillés et avocat", "slot": "petit_dejeuner",
+    "ingredients": { "oeuf": 2, "avocat": 0.5, "pain_de_mie": 2, "lait": 20 },
+    "methods": [
+      { "with": ["plaques"], "time": 8, "steps": ["Battre les œufs avec le lait, saler et poivrer.", "Les cuire à feu doux en remuant sans arrêt, 4 min.", "Servir sur le pain grillé avec l'avocat en tranches."] },
+      { "with": ["micro_ondes"], "time": 6, "steps": ["Battre les œufs avec le lait dans un bol, saler et poivrer.", "Cuire au micro-ondes par tranches de 30 secondes en remuant à chaque fois, jusqu'à ce qu'ils soient pris.", "Servir sur le pain avec l'avocat en tranches."] }
+    ],
+    "plate": ["toast", "brouilles", "avocat", "herbes"]
+  },
+  {
+    "id": "omelette_jambon", "name": "Omelette au jambon", "slot": "petit_dejeuner",
+    "ingredients": { "oeuf": 3, "jambon": 1, "pain_de_mie": 2, "huile_tournesol": 3 },
+    "methods": [
+      { "with": ["plaques"], "time": 8, "steps": ["Battre les œufs, saler et poivrer.", "Les verser dans une poêle huilée, ajouter le jambon en lanières.", "Cuire 3 min, plier et servir avec le pain grillé."] }
+    ],
+    "plate": ["omelette", "jambon", "herbes"]
+  },
+  {
+    "id": "pancakes_banane", "name": "Pancakes banane-avoine", "slot": "petit_dejeuner",
+    "ingredients": { "flocons_avoine": 60, "banane": 1, "oeuf": 2, "miel": 10, "huile_tournesol": 3 },
+    "optional": ["miel"],
+    "methods": [
+      { "with": ["plaques"], "time": 15, "steps": ["Écraser la banane, ajouter les œufs et les flocons, laisser reposer 5 min.", "Cuire de petites louches dans une poêle huilée, 2 min de chaque côté.", "Napper de miel."] }
+    ],
+    "plate": ["pancakes", "banane", "filet:miel"]
+  },
+  {
+    "id": "pain_perdu", "name": "Pain perdu au miel", "slot": "petit_dejeuner",
+    "ingredients": { "pain_de_mie": 3, "oeuf": 1, "lait": 100, "beurre": 5, "miel": 10 },
+    "methods": [
+      { "with": ["plaques"], "time": 12, "steps": ["Battre les œufs avec le lait.", "Y tremper le pain des deux côtés.", "Dorer dans le beurre, 3 min de chaque côté, puis napper de miel."] },
+      { "with": ["airfryer"], "time": 13, "steps": ["Battre les œufs avec le lait.", "Y tremper le pain des deux côtés et le badigeonner de beurre fondu.", "Cuire à l'airfryer 8 min à 180 °C, en retournant à mi-cuisson, puis napper de miel."] }
+    ],
+    "plate": ["pain_perdu", "filet:miel", "rouges_peu"]
+  },
+  {
+    "id": "toasts_cacahuete", "name": "Tartines cacahuète-banane", "slot": "petit_dejeuner",
+    "ingredients": { "pain_de_mie": 3, "beurre_cacahuete": 25, "banane": 1 },
+    "methods": [
+      { "with": [], "time": 4, "steps": ["Griller le pain si tu as un grille-pain.", "Le tartiner de beurre de cacahuète.", "Couvrir de rondelles de banane."] }
+    ],
+    "plate": ["toast", "banane", "filet:cacahuete"]
+  },
+  {
+    "id": "gateau_avoine", "name": "Gâteau d'avoine à la banane", "slot": "petit_dejeuner",
+    "ingredients": { "flocons_avoine": 60, "banane": 1, "oeuf": 1, "lait": 60, "amandes": 10 },
+    "optional": ["amandes"],
+    "methods": [
+      { "with": ["micro_ondes"], "time": 7, "steps": ["Écraser la banane, ajouter l'œuf, le lait et les flocons.", "Verser dans un bol et cuire 3 min au micro-ondes.", "Parsemer d'amandes."] },
+      { "with": ["airfryer"], "time": 20, "steps": ["Écraser la banane, ajouter l'œuf, le lait et les flocons.", "Verser dans un petit moule et parsemer d'amandes.", "Cuire à l'airfryer 14 min à 170 °C."] },
+      { "with": ["four"], "time": 35, "steps": ["Préchauffer le four à 180 °C.", "Écraser la banane, ajouter l'œuf, le lait et les flocons.", "Verser dans un petit plat, parsemer d'amandes et cuire 22 min."] }
+    ],
+    "plate": ["pancakes", "amandes", "banane"]
+  },
+
+  {
+    "id": "skyr_miel", "name": "Skyr au miel", "slot": "collation",
+    "ingredients": { "skyr": 200, "miel": 10 },
+    "methods": [{ "with": [], "time": 1, "steps": ["Verser le skyr dans un bol et ajouter le miel."] }],
+    "plate": ["bol:skyr", "filet:miel"]
+  },
+  {
+    "id": "pomme_amandes", "name": "Pomme et amandes", "slot": "collation",
+    "ingredients": { "pomme": 1, "amandes": 25 },
+    "methods": [{ "with": [], "time": 2, "steps": ["Laver la pomme et la couper en quartiers.", "La manger avec les amandes."] }],
+    "plate": ["pomme", "amandes"]
+  },
+  {
+    "id": "banane_cacahuete", "name": "Banane et beurre de cacahuète", "slot": "collation",
+    "ingredients": { "banane": 1, "beurre_cacahuete": 20 },
+    "methods": [{ "with": [], "time": 2, "steps": ["Couper la banane en rondelles.", "Napper de beurre de cacahuète."] }],
+    "plate": ["banane", "filet:cacahuete"]
+  },
+  {
+    "id": "carottes_houmous", "name": "Carottes et houmous minute", "slot": "collation",
+    "ingredients": { "carotte": 120, "pois_chiches": 90, "citron": 0.25, "huile_olive": 5, "cumin": 1 },
+    "optional": ["citron"],
+    "methods": [{ "with": [], "time": 8, "steps": ["Écraser finement les pois chiches avec l'huile, le citron, le cumin et un peu d'eau.", "Couper la carotte en bâtonnets et les tremper dedans."] }],
+    "plate": ["houmous", "batonnets", "pois_chiches_peu"]
+  },
+  {
+    "id": "oeufs_durs_tomate", "name": "Œufs durs et tomate", "slot": "collation",
+    "ingredients": { "oeuf": 2, "tomate": 1 },
+    "methods": [{ "with": ["plaques"], "time": 12, "steps": ["Cuire les œufs 10 min dans l'eau bouillante, puis les passer sous l'eau froide.", "Les écaler et les servir avec la tomate, un peu de sel et de poivre."] }],
+    "plate": ["tomate", "oeuf_dur"]
+  },
+  {
+    "id": "yaourt_fruits_rouges", "name": "Yaourt aux fruits rouges", "slot": "collation",
+    "ingredients": { "yaourt": 250, "fruits_rouges": 100 },
+    "methods": [{ "with": [], "time": 3, "steps": ["Laisser décongeler les fruits rouges au frais.", "Les mélanger au yaourt."] }],
+    "plate": ["bol:skyr", "rouges"]
+  },
+  {
+    "id": "pois_chiches_croustillants", "name": "Pois chiches croustillants", "slot": "collation",
+    "ingredients": { "pois_chiches": 130, "huile_olive": 5, "paprika": 2 },
+    "methods": [
+      { "with": ["airfryer"], "time": 17, "steps": ["Sécher les pois chiches dans un torchon, les enrober d'huile et de paprika.", "Cuire à l'airfryer 14 min à 200 °C, en secouant deux fois."] },
+      { "with": ["four"], "time": 40, "steps": ["Préchauffer le four à 200 °C.", "Sécher les pois chiches dans un torchon, les enrober d'huile et de paprika.", "Cuire 28 min sur une plaque, en remuant à mi-cuisson."] },
+      { "with": ["plaques"], "time": 14, "steps": ["Sécher les pois chiches dans un torchon.", "Les dorer dans l'huile à feu vif, 10 min, en remuant.", "Ajouter le paprika hors du feu."] }
+    ],
+    "plate": ["pois_chiches_tas", "herbes"]
+  },
+  {
+    "id": "pomme_chaude", "name": "Pomme chaude, yaourt et miel", "slot": "collation",
+    "ingredients": { "pomme": 1, "yaourt": 125, "miel": 10 },
+    "methods": [
+      { "with": ["micro_ondes"], "time": 5, "steps": ["Couper la pomme en dés, la cuire 2 min 30 au micro-ondes à couvert.", "Servir sur le yaourt avec le miel."] },
+      { "with": ["airfryer"], "time": 14, "steps": ["Couper la pomme en quartiers, la cuire à l'airfryer 10 min à 180 °C.", "Servir sur le yaourt avec le miel."] }
+    ],
+    "plate": ["bol:skyr", "pomme", "filet:miel"]
   }
 ]

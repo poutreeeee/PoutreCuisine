@@ -1,38 +1,91 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Check, Copy, Pencil, Share2 } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { Check, Copy, Pencil, Share2, ShoppingCart } from 'lucide-react'
 import { storeName } from '../data/options.js'
 import { copyText } from '../utils/clipboard.js'
+import { estimatedPrice } from '../utils/catalog.js'
 import { formatEuros, formatQty, plural } from '../utils/format.js'
-import { estimatedPrice } from '../utils/planner.js'
 import { groupByAisle, shoppingListText, totalCost } from '../utils/shopping.js'
 import AddArticle from './AddArticle.jsx'
-import { Fold, Switch } from './Controls.jsx'
+import { Fold, glide, Reveal, snap, Switch } from './Controls.jsx'
 import PriceEditor from './PriceEditor.jsx'
 
 const ACTION = 'min-h-11 font-semibold text-basilic underline underline-offset-4'
 const SHARE_BUTTON =
-  'flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-basilic px-4 font-semibold sm:flex-none sm:px-6'
+  'flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-basilic px-4 font-semibold sm:flex-none sm:px-6'
 
+/** Le chariot avance à chaque article coché. */
+function CartTrack({ done, count }) {
+  const percent = count === 0 ? 100 : (done / count) * 100
+  const full = done === count && count > 0
+  return (
+    <div className="rounded-2xl bg-white px-4 pt-3 pb-4">
+      <p className="mb-7 flex justify-between gap-3 font-semibold">
+        <span>{full ? 'Tout est dans le chariot !' : 'Dans le chariot'}</span>
+        <span className="tabular-nums text-doux">
+          {done} sur {count}
+        </span>
+      </p>
+      <div aria-hidden="true" className="relative mr-7 h-2 rounded-full bg-trait">
+        <motion.div
+          initial={false}
+          animate={{ width: `${percent}%` }}
+          transition={{ type: 'spring', stiffness: 120, damping: 17 }}
+          className="relative h-full rounded-full bg-basilic"
+        >
+          <motion.span
+            key={done}
+            initial={{ rotate: -14, y: -3 }}
+            animate={{ rotate: full ? [0, -12, 12, -8, 0] : 0, y: 0 }}
+            transition={full ? { duration: 0.7 } : { type: 'spring', stiffness: 300, damping: 9 }}
+            className="absolute -top-7 left-full -ml-1.5 text-basilic"
+          >
+            <ShoppingCart size={29} strokeWidth={2.3} />
+          </motion.span>
+        </motion.div>
+      </div>
+    </div>
+  )
+}
 
 function Row({ line, checked, isCustom, onToggle, onEdit, editing, children }) {
   const { id, name, packs, cost, qty, ingredient } = line
   return (
-    <li>
+    <motion.li layout="position" initial={false} exit={{ opacity: 0, x: 60 }} transition={glide} className="bg-white">
       <div className="flex items-center gap-2">
         <label className="relative flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2">
           <input type="checkbox" data-article checked={checked} onChange={onToggle} className="peer sr-only" />
-          <span
+          <motion.span
             aria-hidden="true"
-            className="flex size-7 shrink-0 items-center justify-center rounded-md border-2 border-doux/50 text-transparent peer-checked:border-basilic peer-checked:bg-basilic peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-basilic"
+            initial={false}
+            animate={{ scale: checked ? [1, 1.28, 1] : 1 }}
+            transition={{ duration: 0.3 }}
+            className="flex size-7 shrink-0 items-center justify-center rounded-lg border-2 border-doux/50 text-white transition-colors peer-checked:border-basilic peer-checked:bg-basilic peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-basilic"
           >
-            <Check size={18} strokeWidth={3} />
-          </span>
-          <span className={`min-w-0 flex-1 ${checked ? 'text-doux line-through' : ''}`}>
-            <span className="block font-semibold wrap-anywhere">{name}</span>
+            <svg viewBox="0 0 20 20" width={20} height={20}>
+              <motion.path
+                d="M4 10.5L8.3 15L16 5.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={3}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                initial={false}
+                animate={{ pathLength: checked ? 1 : 0, opacity: checked ? 1 : 0 }}
+                transition={{ duration: 0.22 }}
+              />
+            </svg>
+          </motion.span>
+          <span className={`min-w-0 flex-1 transition-colors ${checked ? 'text-doux' : ''}`}>
+            <span className="block font-semibold wrap-anywhere">
+              <span data-on={checked} className="barre">
+                {name}
+              </span>
+            </span>
             {ingredient && (
               <span className="block text-sm text-doux">
-                <span className={packs > 1 ? 'font-bold text-encre' : ''}>{packs} ×</span> {ingredient.pack.label},{' '}
+                <span className={packs > 1 && !checked ? 'font-bold text-encre' : ''}>{packs} ×</span> {ingredient.pack.label},{' '}
                 <span className="whitespace-nowrap">besoin de {formatQty(qty, ingredient.unit)}</span>
               </span>
             )}
@@ -50,14 +103,14 @@ function Row({ line, checked, isCustom, onToggle, onEdit, editing, children }) {
           <Pencil size={14} className="text-doux" aria-hidden="true" />
         </button>
       </div>
-      {editing && children}
-    </li>
+      <Reveal open={editing}>{children}</Reveal>
+    </motion.li>
   )
 }
 
 export default function ShoppingList({
   plan,
-  market,
+  kitchen,
   lines,
   stock,
   isChecked,
@@ -150,7 +203,7 @@ export default function ShoppingList({
     return (
       <PriceEditor
         label={`${name}, ${ingredient.pack.label}, chez ${storeName(plan.storeId)}`}
-        cents={market.priceOf(id)}
+        cents={kitchen.priceOf(id)}
         onSave={(cents) => closeEditor(id, () => onPrice(id, cents))}
         onCancel={() => closeEditor(id)}
       >
@@ -167,7 +220,7 @@ export default function ShoppingList({
         >
           J'en ai déjà
         </button>
-        {market.isCustom(id) && (
+        {kitchen.isCustom(id) && (
           <button type="button" className={ACTION} onClick={() => closeEditor(id, () => onPrice(id, null))}>
             Revenir à {formatEuros(estimatedPrice(id, plan.storeId))}
           </button>
@@ -178,7 +231,8 @@ export default function ShoppingList({
 
   return (
     <>
-      <div className="flex gap-2">
+      <CartTrack done={checkedCount} count={lines.length} />
+      <div className="mt-3 flex gap-2">
         {canShare && (
           <button type="button" onClick={share} className={`${SHARE_BUTTON} bg-basilic text-white`}>
             <Share2 size={19} aria-hidden="true" />
@@ -201,7 +255,7 @@ export default function ShoppingList({
 
       <div id="liste-outils" tabIndex={-1} className="mt-3 flex flex-col gap-3 outline-none">
         <AddArticle onAdd={onAddExtra} />
-        <div className="rounded-xl bg-white px-4 py-1.5">
+        <div className="rounded-2xl bg-white px-4 py-1.5">
           <Switch checked={hideChecked} onChange={setHideChecked}>
             <span>
               Masquer les articles cochés{' '}
@@ -226,13 +280,14 @@ export default function ShoppingList({
                 <span className="text-sm font-medium tabular-nums text-doux">{formatEuros(totalCost(group.lines))}</span>
               )}
             </h2>
-            <ul className="divide-y divide-trait rounded-xl bg-white px-4">
+            <ul className="divide-y divide-trait overflow-clip rounded-2xl bg-white px-4">
+              <AnimatePresence initial={false} mode="popLayout">
               {group.lines.map((line) => (
                 <Row
                   key={line.id}
                   line={line}
                   checked={isChecked(line)}
-                  isCustom={Boolean(line.ingredient) && market.isCustom(line.id)}
+                  isCustom={Boolean(line.ingredient) && kitchen.isCustom(line.id)}
                   onToggle={(event) => toggle(line, event.target)}
                   editing={editingId === line.id}
                   onEdit={() => setEditingId(editingId === line.id ? null : line.id)}
@@ -240,13 +295,14 @@ export default function ShoppingList({
                   {editorFor(line)}
                 </Row>
               ))}
+              </AnimatePresence>
             </ul>
           </section>
         ))}
         {visible.length === 0 && (
-          <p className="rounded-xl bg-basilic-clair p-4 font-semibold text-basilic">
-            {lines.length === 0 ? 'Rien à acheter : tu as déjà tout.' : 'Tout est dans le chariot.'}
-          </p>
+          <motion.p initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={snap} className="rounded-2xl bg-basilic-clair p-4 font-semibold text-basilic">
+            {lines.length === 0 ? 'Rien à acheter : tu as déjà tout.' : 'Plus rien à prendre, tu peux passer en caisse.'}
+          </motion.p>
         )}
 
         {stock.length > 0 && (

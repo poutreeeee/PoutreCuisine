@@ -18,14 +18,14 @@ export default function ResetWeek({ onReset }) {
         ref={dialogRef}
         aria-labelledby="reset-titre"
         aria-describedby="reset-texte"
-        className="m-auto w-[min(26rem,calc(100%-2.5rem))] rounded-xl bg-white p-5 text-encre backdrop:bg-encre/60"
+        className="m-auto w-[min(26rem,calc(100%-2.5rem))] rounded-3xl bg-white p-5 text-encre backdrop:bg-encre/60"
       >
         <h2 id="reset-titre" className="font-display text-xl font-bold text-balance">
           Réinitialiser la semaine ?
         </h2>
         <p id="reset-texte" className="mt-2 text-pretty">
-          Tes repas, les articles ajoutés et les cases cochées seront effacés. Tes prix corrigés, tes objectifs et ton
-          stock sont conservés.
+          Tes repas, les articles ajoutés et les cases cochées seront effacés. Tes prix corrigés, tes goûts, ton
+          bilan et ton stock sont conservés.
         </p>
         <div className="mt-5 grid grid-cols-2 gap-2">
           <button

@@ -1,426 +1,393 @@
 import ingredients from '../data/ingredients.json'
-import recipes from '../data/recipes.json'
-import { macrosOf } from './nutrition.js'
+import { SIZE, SLOTS, slotOf } from '../data/options.js'
+import { ingredientById, recipeById, sumMacros } from './catalog.js'
+import { slotShares } from './coach.js'
 
-// Tous les montants sont manipulés en centimes (entiers) pour comparer
-// le panier au budget sans erreur d'arrondi.
-// Un repas du plan est { recipeId, portions } ; les recettes sont écrites pour une portion.
-
-export const ingredientById = new Map(ingredients.map((i) => [i.id, i]))
-export const recipeById = new Map(recipes.map((r) => [r.id, r]))
-
-const SEARCH_TRIES = 40
-const PLANS_COMPARED = 6
-const PLANS_COMPARED_PROTEIN = 30
-// Garde-fou si la base de recettes grandit beaucoup : la recherche exacte
-// s'arrête là et on garde le meilleur panier trouvé.
-const MAX_STEPS = 200_000
-
-const toCents = (euros) => Math.round(euros * 100)
+// Un repas du plan est { day, slot, recipeId, portions, size } :
+// `portions` compte les convives, `size` la taille de l'assiette de l'utilisateur (1 = ordinaire).
 
 // La marge absorbe les erreurs de virgule flottante (0,1 + 0,2 > 0,3).
 const packsNeeded = (qty, size) => Math.ceil(qty / size - 1e-9)
 
-export const estimatedPrice = (ingredientId, storeId) => toCents(ingredientById.get(ingredientId).prices[storeId])
-
 /**
- * Ce que coûte chaque ingrédient pour cet utilisateur : prix corrigé à la main
- * s'il existe, sinon estimation du magasin, et rien s'il est déjà à la maison.
- */
-export function createMarket({ storeId, customPrices = {}, pantry = [] }) {
-  const own = customPrices[storeId] ?? {}
-  const stock = new Set(pantry)
-  const priceOf = (id) => own[id] ?? estimatedPrice(id, storeId)
-  return {
-    storeId,
-    priceOf,
-    inStock: (id) => stock.has(id),
-    isCustom: (id) => own[id] !== undefined,
-    costOf: (id) => (stock.has(id) ? 0 : priceOf(id)),
-  }
-}
-
-export const toMeals = (recipeIds, portions) => recipeIds.map((recipeId) => ({ recipeId, portions }))
-
-export function filterRecipes(filters = []) {
-  return recipes.filter((r) => filters.every((f) => r.tags.includes(f)))
-}
-
-/** Une recette ne revient plusieurs fois que si le filtre laisse trop peu de choix. */
-const maxRepeats = (poolSize, meals) => Math.ceil(meals / poolSize)
-
-/**
- * Panier réel : quantités cumulées entre recettes, puis arrondies au conditionnement.
+ * Panier réel : quantités cumulées entre repas, puis arrondies au conditionnement.
  * `items` est à acheter ; `stock` est déjà à la maison et ne coûte rien.
  */
-export function buildCart(meals, market) {
+export function buildCart(meals, kitchen) {
   const needs = new Map()
-  for (const { recipeId, portions } of meals) {
-    for (const { id, qty } of recipeById.get(recipeId).ingredients) {
-      needs.set(id, (needs.get(id) ?? 0) + qty * portions)
-    }
+  for (const meal of meals) {
+    for (const { id, qty } of kitchen.linesOf(meal)) needs.set(id, (needs.get(id) ?? 0) + qty)
   }
   const items = []
   const stock = []
   for (const [id, qty] of needs) {
     const ingredient = ingredientById.get(id)
-    if (market.inStock(id)) {
+    if (kitchen.inStock(id)) {
       stock.push({ ingredient, qty })
     } else {
       const packs = packsNeeded(qty, ingredient.pack.size)
-      items.push({ ingredient, qty, packs, cost: packs * market.priceOf(id) })
+      items.push({ ingredient, qty, packs, cost: packs * kitchen.priceOf(id) })
     }
   }
   return { items, stock, total: items.reduce((sum, i) => sum + i.cost, 0) }
 }
 
-export const cartCost = (meals, market) => buildCart(meals, market).total
+export const cartCost = (meals, kitchen) => buildCart(meals, kitchen).total
 
-/** Prix de la quantité réellement consommée dans une portion, hors ingrédients déjà en stock. */
-export function portionCost(recipe, market) {
-  const cents = recipe.ingredients.reduce(
-    (sum, { id, qty }) => sum + (qty / ingredientById.get(id).pack.size) * market.costOf(id),
-    0,
-  )
-  return Math.round(cents)
-}
+/** Prix de ce qui est mangé pendant un repas, tous convives compris. */
+const eatenCents = ({ recipeId, portions, size }, kitchen) =>
+  kitchen.plateOf(recipeId, size).cents + kitchen.plateOf(recipeId).cents * (portions - 1)
 
-export function summarize(meals, market) {
-  const { items, stock, total } = buildCart(meals, market)
+export function summarize(meals, kitchen) {
+  const { items, stock, total } = buildCart(meals, kitchen)
   const portions = meals.reduce((sum, m) => sum + m.portions, 0)
-  const separate = meals.reduce((sum, meal) => sum + cartCost([meal], market), 0)
+  const eaten = meals.reduce((sum, meal) => sum + eatenCents(meal, kitchen), 0)
+  const separate = meals.reduce((sum, meal) => sum + cartCost([meal], kitchen), 0)
   return {
     items,
     stock,
     total,
     portions,
-    perPortion: Math.round(total / portions),
+    // Même calcul que le prix affiché sur chaque recette : la moyenne tombe juste avec les cartes.
+    perPortion: Math.round(eaten / portions),
+    // Le reste du ticket paie la fin des paquets, qui servira plus tard.
+    leftovers: Math.max(0, total - eaten),
     // Ce que coûteraient les mêmes repas si on faisait les courses recette par recette.
     savings: separate - total,
   }
 }
 
-/**
- * Mélange où un poids plus fort donne plus de chances de sortir en premier.
- * À poids égaux, c'est un mélange ordinaire.
- */
-function shuffle(list, random, weightOf = () => 1) {
-  return list
-    .map((item) => ({ item, rank: -Math.log(1 - random()) / weightOf(item) }))
-    .sort((a, b) => a.rank - b.rank)
-    .map(({ item }) => item)
-}
+/** Ce que mange l'utilisateur chaque jour. */
+export const dayMacros = (meals, day, kitchen) =>
+  sumMacros(meals.filter((m) => m.day === day).map((m) => ({ macros: kitchen.plateOf(m.recipeId, m.size).macros })))
+
+/** Fois où une recette peut servir : deux pour un plat (on cuisine en double), trois au petit-déjeuner et en collation. */
+const repeatLimit = (kind, poolSize, count) => Math.max(kind === 'repas' ? 2 : 3, Math.ceil(count / poolSize))
+// Coût d'un plat qui revient : assez pour l'éviter, sauf si le budget est serré.
+const REPEAT_POINTS = 6
+
+const COMFORT = { day: 0.03, kcal: 0.1, protein: 0.15 }
+const ingredientIndex = new Map(ingredients.map((ingredient, i) => [ingredient.id, i]))
+const packSizes = ingredients.map((i) => i.pack.size)
+const recipeIndex = new Map([...recipeById.keys()].map((id, i) => [id, i]))
+const SIZES = Array.from({ length: (SIZE.max - SIZE.min) / SIZE.step + 1 }, (_, i) => SIZE.min + i * SIZE.step)
+const MAIN_PROTEINS = ['viande', 'poisson', 'porc']
+
+/** L'aliment qui donne son caractère au plat, pour ne pas servir deux fois du poulet le même jour. */
+const baseOf = (recipeId) =>
+  recipeById.get(recipeId).lines.find(({ id }) => MAIN_PROTEINS.includes(ingredientById.get(id).family))?.id ?? null
 
 const pick = (list, random) => list[Math.floor(random() * list.length)]
 
+/** Écart d'une journée à l'objectif, en points : 0 = parfait, une dizaine = nettement à côté. */
+function dayPenalty({ kcal, protein, fat }, target) {
+  const kcalGap = Math.abs(kcal - target.kcal) / target.kcal
+  const proteinGap = Math.max(0, target.protein - protein) / target.protein
+  const fatExcess = Math.max(0, (fat * 9) / Math.max(1, kcal) - 0.38)
+  return (
+    30 * kcalGap +
+    200 * Math.max(0, kcalGap - COMFORT.day * 2) +
+    20 * proteinGap +
+    100 * Math.max(0, proteinGap - COMFORT.day * 2) +
+    20 * fatExcess
+  )
+}
+
+/** Vrai si la journée couvre assez les besoins pour être proposée. */
+export const isCovered = ({ kcal, protein }, target) =>
+  kcal >= target.kcal * (1 - COMFORT.kcal) &&
+  kcal <= target.kcal * (1 + COMFORT.kcal) &&
+  protein >= target.protein * (1 - COMFORT.protein)
+
 /**
- * Poids d'une recette dans les tirages. Avec la priorité aux protéines, il suit
- * les grammes de protéines par euro, au carré pour marquer nettement l'écart.
+ * Le plan en cours de composition. Chaque échange met à jour le panier, les journées et
+ * les répétitions sans tout recalculer, pour en essayer des milliers en un instant.
  */
-function createWeight(market, proteinFocus) {
-  if (!proteinFocus) return () => 1
-  return (recipeId) => {
-    // Plancher à 20 centimes : une recette entièrement en stock ne doit pas écraser les autres.
-    const cost = Math.max(20, portionCost(recipeById.get(recipeId), market))
-    return (macrosOf(recipeId).protein / cost) ** 2
+function createDraft({ positions, people, kitchen, needs, slots, bundles, taste }) {
+  const prices = ingredients.map((i) => kitchen.costOf(i.id))
+  const quantities = new Float64Array(ingredients.length)
+  const shares = slotShares(slots)
+  const covered = positions.filter((p) => p.day === 0).reduce((sum, p) => sum + shares[p.slot], 0)
+  const target = needs && { kcal: needs.kcal * covered, protein: needs.protein * covered }
+  const dayCount = positions.at(-1).day + 1
+  const days = Array.from({ length: dayCount }, () => ({ kcal: 0, protein: 0, fat: 0 }))
+  const dayScore = new Float64Array(dayCount)
+  const used = new Int16Array(recipeById.size)
+  const picks = positions.map(() => null)
+  const mains = positions.map((p, i) => ({ ...p, i })).filter((p) => p.kind === 'repas')
+  const rivals = positions.map((p, i) =>
+    p.kind === 'repas' ? mains.filter((o) => o.i !== i && Math.abs(o.day - p.day) <= 1).map((o) => ({ i: o.i, sameDay: o.day === p.day })) : [],
+  )
+
+  // `nutrition` : écart aux besoins ; `variety` : répétitions, envies et tailles d'assiette.
+  const draft = { total: 0, eaten: 0, nutrition: 0, variety: 0, picks, used, days, target, shares }
+
+  /** Le même plat deux fois le même jour ou deux jours de suite, ou la même viande midi et soir. */
+  const clash = (i) => {
+    const mine = picks[i]
+    let points = 0
+    for (const { i: j, sameDay } of rivals[i]) {
+      const other = picks[j]
+      if (!other) continue
+      if (other.r === mine.r) points += sameDay ? 12 : 2
+      else if (sameDay && mine.base && other.base === mine.base) points += 2
+    }
+    return points
   }
-}
+  const own = (i) => {
+    const { r, size, kcal } = picks[i]
+    const wanted = target ? needs.kcal * shares[positions[i].slot] : 0
+    const slotGap = target ? Math.max(0, Math.abs(kcal - wanted) / wanted - 0.25) * 3 : 0
+    return taste[r] + slotGap + 0.4 * Math.abs(size - 1)
+  }
+  const repeats = (i) => (positions[i].kind === 'repas' ? REPEAT_POINTS * (used[picks[i].r] - 1) : 0)
 
-const ingredientIndex = new Map(ingredients.map((ingredient, i) => [ingredient.id, i]))
-const packSizes = ingredients.map((i) => i.pack.size)
-const recipeLines = new Map(
-  recipes.map((r) => [r.id, r.ingredients.map(({ id, qty }) => ({ i: ingredientIndex.get(id), qty }))]),
-)
-
-/** Panier modifiable recette par recette, pour tester des milliers d'échanges rapidement. */
-function createBasket(market, people) {
-  const prices = ingredients.map((i) => market.costOf(i.id))
-  const needs = new Float64Array(ingredients.length)
-  const lineCost = (i, qty) => packsNeeded(qty, packSizes[i]) * prices[i]
-  const change = (recipeId, sign) => {
-    for (const { i, qty } of recipeLines.get(recipeId)) {
-      const before = needs[i]
-      needs[i] = before + sign * qty * people
-      basket.total += lineCost(i, needs[i]) - lineCost(i, before)
+  const change = (i, sign) => {
+    const bundle = picks[i]
+    const day = positions[i].day
+    for (let k = 0; k < bundle.ids.length; k++) {
+      const id = bundle.ids[k]
+      if (prices[id] === 0) continue
+      const before = quantities[id]
+      const after = before + sign * bundle.qty[k]
+      quantities[id] = after
+      draft.total += (packsNeeded(after, packSizes[id]) - packsNeeded(before, packSizes[id])) * prices[id]
+    }
+    draft.eaten += sign * bundle.eaten
+    used[bundle.r] += sign
+    if (target) {
+      const macros = days[day]
+      macros.kcal += sign * bundle.kcal
+      macros.protein += sign * bundle.protein
+      macros.fat += sign * bundle.fat
     }
   }
-  const basket = {
-    total: 0,
-    needs,
-    prices,
-    add: (recipeId) => change(recipeId, 1),
-    remove: (recipeId) => change(recipeId, -1),
-    /** Total si on ajoutait cette recette, sans l'ajouter. */
-    totalWith: (recipeId) =>
-      recipeLines
-        .get(recipeId)
-        .reduce((sum, { i, qty }) => sum + lineCost(i, needs[i] + qty * people) - lineCost(i, needs[i]), basket.total),
+  const rescoreDay = (day) => {
+    if (!target) return
+    draft.nutrition -= dayScore[day]
+    dayScore[day] = dayPenalty(days[day], target)
+    draft.nutrition += dayScore[day]
   }
-  return basket
+
+  draft.set = (i, bundle) => {
+    if (picks[i]) {
+      draft.variety -= clash(i) + own(i) + repeats(i)
+      change(i, -1)
+    }
+    picks[i] = bundle
+    change(i, 1)
+    draft.variety += clash(i) + own(i) + repeats(i)
+    rescoreDay(positions[i].day)
+  }
+  draft.isCovered = () => !target || days.every((day) => isCovered(day, target))
+  draft.toMeals = () =>
+    picks.map(({ id, size }, i) => ({ day: positions[i].day, slot: positions[i].slot, recipeId: id, portions: people, size }))
+  /** Taille d'assiette qui approche le mieux les calories de ce repas. */
+  draft.fit = (recipeId, slot) => {
+    const sizes = bundles.get(recipeId)
+    if (!target) return sizes[0]
+    const wanted = needs.kcal * shares[slot]
+    return sizes.reduce((a, b) => (Math.abs(b.kcal - wanted) < Math.abs(a.kcal - wanted) ? b : a))
+  }
+  return draft
 }
 
-const countOf = (ids, id) => ids.filter((x) => x === id).length
-
-/** Tous les échanges « une recette contre une autre » qui font baisser le total. */
-function cheaperSwaps(ids, basket, poolIds, repeats) {
-  const start = basket.total
-  const swaps = []
-  ids.forEach((current, index) => {
-    basket.remove(current)
-    for (const candidate of poolIds) {
-      if (candidate === current || countOf(ids, candidate) >= repeats) continue
-      const total = basket.totalWith(candidate)
-      if (total < start) swaps.push({ index, candidate, total })
+/** Une recette dans chaque taille d'assiette, prête à être posée dans le brouillon. */
+function toBundles(recipeId, people, kitchen, sizes) {
+  return sizes.map((size, s) => {
+    const lines = kitchen.linesOf({ recipeId, portions: people, size })
+    const { kcal, protein, fat } = kitchen.plateOf(recipeId, size).macros
+    return {
+      id: recipeId,
+      r: recipeIndex.get(recipeId),
+      s,
+      size,
+      base: baseOf(recipeId),
+      ids: lines.map((l) => ingredientIndex.get(l.id)),
+      qty: lines.map((l) => l.qty),
+      eaten: eatenCents({ recipeId, portions: people, size }, kitchen),
+      kcal,
+      protein,
+      fat,
     }
-    basket.add(current)
   })
-  return swaps.sort((a, b) => a.total - b.total)
-}
-
-function applySwap(ids, basket, { index, candidate }) {
-  basket.remove(ids[index])
-  basket.add(candidate)
-  ids[index] = candidate
 }
 
 /**
- * Bon panier de départ : on part de chaque recette possible, on complète avec
- * la moins coûteuse à ajouter, puis on échange tant que le total baisse.
+ * Compose un menu sur `days` jours pour les repas `slots`, sans dépasser `budget` (centimes).
+ * Avec `needs` (calories et protéines par jour), chaque journée vise aussi ces besoins.
+ *
+ * On part d'un tirage au hasard, puis on essaie des milliers d'échanges en acceptant de moins
+ * en moins ceux qui dégradent le menu (recuit simulé), avant de finir par les seuls échanges utiles.
+ *
+ * status : 'ok' | 'over' (le moins cher trouvé dépasse encore : minCost centimes)
+ *          | 'empty' (aucune recette pour le repas `missing`)
  */
-function findCheap(poolIds, count, market, people, repeats) {
-  let best = null
-  for (const seed of poolIds) {
-    const basket = createBasket(market, people)
-    const ids = [seed]
-    basket.add(seed)
-    while (ids.length < count) {
-      let next = null
-      for (const candidate of poolIds) {
-        if (countOf(ids, candidate) >= repeats) continue
-        const total = basket.totalWith(candidate)
-        if (!next || total < next.total) next = { candidate, total }
-      }
-      basket.add(next.candidate)
-      ids.push(next.candidate)
-    }
-    for (;;) {
-      const [swap] = cheaperSwaps(ids, basket, poolIds, repeats)
-      if (!swap) break
-      applySwap(ids, basket, swap)
-    }
-    if (!best || basket.total < best.total) best = { recipeIds: ids, total: basket.total }
+export function composeMenu({ days, slots, people = 1, budget, kitchen, filters = [], needs = null, random = Math.random }) {
+  const chosen = SLOTS.filter((s) => slots.includes(s.id))
+  const positions = Array.from({ length: days }, (_, day) => chosen.map((s) => ({ day, slot: s.id, kind: s.kind }))).flat()
+  const pools = {}
+  const limits = {}
+  for (const { kind, id } of chosen) {
+    pools[kind] = kitchen.pool(kind, filters)
+    if (pools[kind].length === 0) return { status: 'empty', meals: [], missing: id }
+    limits[kind] = repeatLimit(kind, pools[kind].length, positions.filter((p) => p.kind === kind).length)
   }
-  return best
-}
 
-/**
- * Surcoût minimal d'une recette ajoutée au panier, quelles que soient les
- * recettes ajoutées en même temps :
- * - ingrédient déjà au panier : seulement ce qui dépasse le reste du paquet entamé ;
- * - nouvel ingrédient : le prix de la quantité utilisée ou, si toutes les recettes
- *   réunies ne finissent pas un paquet, sa part du prix de ce paquet.
- */
-function createMinExtra(basket, poolIds, repeats, people) {
-  const poolQty = new Float64Array(ingredients.length)
-  for (const id of poolIds) {
-    for (const { i, qty } of recipeLines.get(id)) poolQty[i] += qty * people * repeats
+  const ids = [...new Set(Object.values(pools).flat())]
+  const bundles = new Map(ids.map((id) => [id, toBundles(id, people, kitchen, needs ? SIZES : [1])]))
+  // L'envie du moment : elle change à chaque tirage, pour que les menus varient.
+  const taste = new Float64Array(recipeById.size)
+  for (const id of ids) {
+    const { macros, cents } = kitchen.plateOf(id)
+    const proteinPerEuro = macros.protein / Math.max(0.2, cents / 100)
+    taste[recipeIndex.get(id)] = random() * 4 - (filters.includes('proteine') ? Math.min(3, proteinPerEuro / 10) : 0)
   }
-  const spread = packSizes.map((size, i) => (poolQty[i] > 0 ? Math.max(1, size / poolQty[i]) : 1))
-  return (recipeId) => {
-    let extra = 0
-    for (const { i, qty } of recipeLines.get(recipeId)) {
-      const unitPrice = basket.prices[i] / packSizes[i]
-      const need = basket.needs[i]
-      if (need > 1e-9) {
-        const paid = packsNeeded(need, packSizes[i]) * basket.prices[i]
-        extra += Math.max(0, (need + qty * people) * unitPrice - paid)
+
+  const search = (energyOf, tasty) => {
+    const draft = createDraft({ positions, people, kitchen, needs, slots, bundles, taste: tasty ? taste : new Float64Array(taste.length) })
+    const candidates = (i) => {
+      const { kind } = positions[i]
+      return pools[kind].filter((id) => draft.used[recipeIndex.get(id)] < limits[kind])
+    }
+    positions.forEach((p, i) => draft.set(i, draft.fit(pick(candidates(i), random), p.slot)))
+
+    let energy = energyOf(draft)
+    let best = { energy, picks: [...draft.picks] }
+    const steps = Math.min(60_000, 6000 + positions.length * 2000)
+    for (let step = 0; step < steps; step++) {
+      const heat = 12 * (0.05 / 12) ** (step / steps)
+      const i = Math.floor(random() * positions.length)
+      const before = draft.picks[i]
+      const { kind, slot } = positions[i]
+      const move = random()
+      let undo
+      if (needs && move < 0.3) {
+        const next = bundles.get(before.id)[before.s + (random() < 0.5 ? -1 : 1)]
+        if (!next) continue
+        draft.set(i, next)
+        undo = () => draft.set(i, before)
+      } else if (move < 0.4) {
+        const j = Math.floor(random() * positions.length)
+        const other = draft.picks[j]
+        if (positions[j].kind !== kind || other.r === before.r) continue
+        draft.set(i, other)
+        draft.set(j, before)
+        undo = () => {
+          draft.set(i, before)
+          draft.set(j, other)
+        }
       } else {
-        extra += qty * people * unitPrice * spread[i]
+        const id = pick(pools[kind], random)
+        if (id === before.id || draft.used[recipeIndex.get(id)] >= limits[kind]) continue
+        const fitted = draft.fit(id, slot)
+        const nudged = bundles.get(id)[fitted.s + Math.floor(random() * 3) - 1] ?? fitted
+        draft.set(i, nudged)
+        undo = () => draft.set(i, before)
+      }
+      const next = energyOf(draft)
+      if (next <= energy || random() < Math.exp((energy - next) / heat)) {
+        energy = next
+        if (energy < best.energy - 1e-9) best = { energy, picks: [...draft.picks] }
+      } else {
+        undo()
       }
     }
-    return extra
-  }
-}
 
-/**
- * Panier le moins cher possible pour `count` recettes de `people` portions : on
- * explore toutes les combinaisons en abandonnant une piste dès que son total,
- * plus le surcoût minimal des repas restants, ne peut plus battre le meilleur
- * prix connu. C'est la partie lente : si un panier à `enough` centimes ou moins
- * suffit, on rend le premier trouvé.
- */
-export function findCheapest(poolIds, count, market, people = 1, enough = 0) {
-  const repeats = maxRepeats(poolIds.length, count)
-  let best = findCheap(poolIds, count, market, people, repeats)
-  if (best.total <= enough) return best
-
-  const order = poolIds
-    .map((id) => ({ id, cost: cartCost(toMeals([id], people), market) }))
-    .sort((a, b) => a.cost - b.cost)
-    .map((r) => r.id)
-  const basket = createBasket(market, people)
-  const minExtra = createMinExtra(basket, poolIds, repeats, people)
-  const ids = []
-  let steps = 0
-
-  const explore = (from, timesUsed) => {
-    if (best.total <= enough || ++steps > MAX_STEPS) return
-    const left = count - ids.length
-    if (left === 0) {
-      if (basket.total < best.total) best = { recipeIds: [...ids], total: basket.total }
-      return
+    // Finition : plus aucun échange d'une seule recette n'améliore le menu.
+    best.picks.forEach((bundle, i) => draft.set(i, bundle))
+    energy = energyOf(draft)
+    for (let improved = true; improved; ) {
+      improved = false
+      for (let i = 0; i < positions.length; i++) {
+        let kept = draft.picks[i]
+        const options = [kept.id, ...candidates(i).filter((id) => id !== kept.id)].flatMap((id) => bundles.get(id))
+        for (const option of options) {
+          draft.set(i, option)
+          const next = energyOf(draft)
+          if (next < energy - 1e-9) {
+            energy = next
+            kept = option
+            improved = true
+          }
+        }
+        draft.set(i, kept)
+      }
     }
-    const extras = []
-    for (let r = from; r < order.length; r++) {
-      const copies = r === from ? repeats - timesUsed : repeats
-      const extra = minExtra(order[r])
-      for (let c = 0; c < copies; c++) extras.push(extra)
-    }
-    if (extras.length < left) return
-    extras.sort((a, b) => a - b)
-    const bound = extras.slice(0, left).reduce((sum, extra) => sum + extra, basket.total)
-    // Les totaux sont des centimes entiers : il faut gagner au moins 1 centime.
-    if (bound > best.total - 1 + 1e-6) return
-
-    for (let r = from; r < order.length; r++) {
-      const used = r === from ? timesUsed : 0
-      if (used >= repeats) continue
-      ids.push(order[r])
-      basket.add(order[r])
-      explore(r, used + 1)
-      basket.remove(order[r])
-      ids.pop()
-    }
+    return draft
   }
-  explore(0, 0)
-  return best
-}
 
-/** Tirage au hasard, ramené sous le budget par échanges successifs. Null si c'est un échec. */
-function randomPlanWithin(budget, poolIds, count, market, people, random, weightOf) {
-  const repeats = maxRepeats(poolIds.length, count)
-  const ids = []
-  while (ids.length < count) {
-    ids.push(...shuffle(poolIds, random, weightOf).slice(0, count - ids.length))
-  }
-  const basket = createBasket(market, people)
-  ids.forEach(basket.add)
-  while (basket.total > budget) {
-    const swaps = cheaperSwaps(ids, basket, poolIds, repeats)
-    if (swaps.length === 0) return null
-    // Choisir parmi les meilleurs échanges garde des menus variés d'un tirage à l'autre.
-    applySwap(ids, basket, pick(swaps.slice(0, 5), random))
-  }
-  return ids
-}
+  const menu = search((draft) => {
+    const over = draft.total - budget
+    // Un léger poids sur les restes de paquets favorise les recettes qui partagent leurs ingrédients.
+    return draft.nutrition + draft.variety + (draft.total - draft.eaten) * 0.006 + (over > 0 ? 6 + over * 0.1 : 0)
+  }, true)
+  if (menu.total <= budget && menu.isCovered()) return { status: 'ok', meals: menu.toMeals() }
 
-/** Part du prix évitée en partageant les ingrédients (moins de restes). */
-function sharingScore(meals, market) {
-  const { savings, total } = summarize(meals, market)
-  return savings / Math.max(1, savings + total)
+  // Trop juste : on cherche le menu le moins cher qui tienne quand même les besoins.
+  // Plusieurs départs : les paquets entiers créent des paliers où une seule recherche peut rester coincée.
+  const byPrice = (draft) => draft.total * 0.05 + draft.nutrition + draft.variety * 0.1
+  const cheapest = Array.from({ length: 4 }, () => search(byPrice, false)).reduce((a, b) => (byPrice(b) < byPrice(a) ? b : a))
+  if (cheapest.total <= budget) return { status: 'ok', meals: (cheapest.isCovered() ? cheapest : menu.total <= budget ? menu : cheapest).toMeals() }
+  // Les besoins restent hors d'atteinte avec ces recettes, budget ou pas : autant rester dans le budget.
+  if (menu.total <= budget && !cheapest.isCovered()) return { status: 'ok', meals: menu.toMeals() }
+  return { status: 'over', meals: cheapest.toMeals(), minCost: cheapest.total }
 }
 
 /**
- * Protéines par euro du panier réel. Rester sous l'objectif par portion coûte cher
- * (puissance 4) : on préfère payer un peu plus pour l'atteindre quand le budget le permet.
- */
-function proteinScore(meals, market, target) {
-  const protein = meals.reduce((sum, m) => sum + macrosOf(m.recipeId).protein * m.portions, 0)
-  const portions = meals.reduce((sum, m) => sum + m.portions, 0)
-  const reached = target > 0 ? Math.min(1, protein / portions / target) : 1
-  return (protein / Math.max(1, cartCost(meals, market))) * reached ** 4
-}
-
-/**
- * Génère un plan de `count` repas de `people` portions.
- * proteinFocus : privilégier les recettes au meilleur rapport protéines/prix ;
- * proteinTarget : grammes de protéines visés par portion (0 = pas d'objectif).
- * status : 'ok' (budget respecté) | 'over' (impossible : panier le moins cher, minCost centimes)
- *          | 'empty' (aucune recette)
- */
-export function generatePlan({
-  budget,
-  count,
-  people = 1,
-  filters = [],
-  market,
-  proteinFocus = false,
-  proteinTarget = 0,
-  random = Math.random,
-}) {
-  const poolIds = filterRecipes(filters).map((r) => r.id)
-  if (poolIds.length === 0) return { status: 'empty', meals: [] }
-
-  const budgetCents = toCents(budget)
-  const cheapest = findCheapest(poolIds, count, market, people, budgetCents)
-  if (cheapest.total > budgetCents) {
-    return { status: 'over', meals: toMeals(cheapest.recipeIds, people), minCost: cheapest.total }
-  }
-
-  // Parmi plusieurs menus qui tiennent dans le budget, garder le plus économe en
-  // restes ou, avec la priorité aux protéines, celui qui en donne le plus par euro.
-  const weightOf = createWeight(market, proteinFocus)
-  const wanted = proteinFocus ? PLANS_COMPARED_PROTEIN : PLANS_COMPARED
-  let best = null
-  let found = 0
-  for (let i = 0; i < SEARCH_TRIES && found < wanted; i++) {
-    const ids = randomPlanWithin(budgetCents, poolIds, count, market, people, random, weightOf)
-    if (!ids) continue
-    found++
-    const meals = toMeals(ids, people)
-    const score = proteinFocus ? proteinScore(meals, market, proteinTarget) : sharingScore(meals, market)
-    if (!best || score > best.score) best = { meals, score }
-  }
-  return { status: 'ok', meals: best?.meals ?? toMeals(shuffle(cheapest.recipeIds, random), people) }
-}
-
-/**
- * Remplace une seule recette du plan, en gardant son nombre de portions.
+ * Remplace un seul repas, en gardant le jour, le moment et le nombre de convives.
  * status : 'ok' | 'over' (le plan dépassait déjà le budget : alternative la moins chère)
- *          | 'none' (rien ne tient dans le budget) | 'exhausted' (toutes les recettes du filtre servent déjà)
+ *          | 'none' (rien ne tient dans le budget) | 'exhausted' (aucune autre recette possible)
  */
-export function replaceMeal({
-  meals,
-  index,
-  budget,
-  filters = [],
-  rejected = [],
-  market,
-  proteinFocus = false,
-  random = Math.random,
-}) {
-  const budgetCents = toCents(budget)
-  const current = meals[index].recipeId
-  const others = meals.filter((_, i) => i !== index).map((m) => m.recipeId)
-  const poolIds = filterRecipes(filters).map((r) => r.id)
-  const repeats = maxRepeats(poolIds.length, meals.length)
-  const candidates = poolIds.filter((id) => id !== current && countOf(others, id) < repeats)
+export function replaceMeal({ meals, index, budget, kitchen, filters = [], rejected = [], needs = null, slots, random = Math.random }) {
+  const current = meals[index]
+  const { kind } = slotOf(current.slot)
+  const pool = kitchen.pool(kind, filters)
+  const sameKind = meals.filter((m) => slotOf(m.slot).kind === kind)
+  const limit = repeatLimit(kind, pool.length, sameKind.length)
+  const timesUsed = (id) => sameKind.filter((m) => m !== current && m.recipeId === id).length
+  const candidates = pool.filter((id) => id !== current.recipeId && timesUsed(id) < limit)
   if (candidates.length === 0) return { status: 'exhausted', meals }
 
-  const unused = candidates.filter((id) => !others.includes(id))
-  const fresh = unused.filter((id) => !rejected.includes(id))
-  // Recettes jamais écartées d'abord (au hasard), puis déjà écartées (la plus ancienne en premier).
-  // Un doublon seulement s'il ne reste rien d'autre.
-  const tiers = unused.length > 0 ? [fresh, unused] : [candidates]
-
-  const withRecipe = (recipeId) => meals.map((meal, i) => (i === index ? { ...meal, recipeId } : meal))
-  const costed = tiers.map((ids) => ids.map((id) => ({ id, total: cartCost(withRecipe(id), market) })))
-
-  const weightOf = createWeight(market, proteinFocus)
-  const oldestRejection = (list) =>
-    list.reduce((a, b) => (rejected.lastIndexOf(b.id) < rejected.lastIndexOf(a.id) ? b : a))
-  for (const tier of costed) {
-    const affordable = tier.filter((c) => c.total <= budgetCents)
-    if (affordable.length === 0) continue
-    const never = affordable.filter((c) => !rejected.includes(c.id))
-    const choice = never.length > 0 ? shuffle(never, random, (c) => weightOf(c.id))[0] : oldestRejection(affordable)
-    return { status: 'ok', meals: withRecipe(choice.id) }
+  // L'assiette de remplacement comble ce que les autres repas du jour laissent à manger.
+  const target = needs && { kcal: 0, protein: 0 }
+  let rest = null
+  if (needs) {
+    const shares = slotShares(slots)
+    const covered = Object.values(shares).reduce((sum, share) => sum + share, 0)
+    target.kcal = needs.kcal * covered
+    target.protein = needs.protein * covered
+    rest = dayMacros(meals.filter((m) => m !== current), current.day, kitchen)
+  }
+  const gapOf = (id, size) => {
+    const { kcal, protein, fat } = kitchen.plateOf(id, size).macros
+    return dayPenalty({ kcal: rest.kcal + kcal, protein: rest.protein + protein, fat: rest.fat + fat }, target)
   }
 
-  if (cartCost(meals, market) > budgetCents) {
-    const tier = costed.find((t) => t.length > 0)
-    const cheapest = tier.reduce((a, b) => (b.total < a.total ? b : a))
-    return { status: 'over', meals: withRecipe(cheapest.id) }
+  const options = candidates.map((id) => {
+    const size = needs ? SIZES.reduce((a, b) => (gapOf(id, b) < gapOf(id, a) ? b : a)) : 1
+    const next = meals.map((meal, i) => (i === index ? { ...meal, recipeId: id, size, method: undefined } : meal))
+    const repeated = timesUsed(id) > 0 && kind === 'repas'
+    return {
+      id,
+      meals: next,
+      total: cartCost(next, kitchen),
+      gap: needs ? gapOf(id, size) : 0,
+      // Jamais vues d'abord, puis les plus anciennes écartées ; un plat déjà au menu en dernier.
+      wait: (repeated ? 1000 : 0) + (rejected.lastIndexOf(id) + 1),
+    }
+  })
+
+  const affordable = options.filter((o) => o.total <= budget)
+  if (affordable.length > 0) {
+    const soonest = Math.min(...affordable.map((o) => o.wait))
+    const ready = affordable.filter((o) => o.wait === soonest).toSorted((a, b) => a.gap - b.gap)
+    // Parmi celles qui conviennent à peu près aussi bien, une au hasard.
+    const good = ready.filter((o) => o.gap <= ready[0].gap + 4)
+    return { status: 'ok', meals: pick(good, random).meals }
+  }
+  if (cartCost(meals, kitchen) > budget) {
+    return { status: 'over', meals: options.reduce((a, b) => (b.total < a.total ? b : a)).meals }
   }
   return { status: 'none', meals }
 }

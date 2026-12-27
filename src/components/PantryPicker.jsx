@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AISLES, STAPLES } from '../data/options.js'
-import { ingredientById } from '../utils/planner.js'
+import { ingredientById } from '../utils/catalog.js'
 import { Chip } from './Controls.jsx'
 
 const everything = [...ingredientById.values()]
