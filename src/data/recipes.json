@@ -1,0 +1,344 @@
+[
+  {
+    "id": "spaghetti_bolognaise", "name": "Spaghetti bolognaise", "time": 30, "tags": ["proteine"],
+    "ingredients": [
+      { "id": "spaghetti", "qty": 100 }, { "id": "boeuf_hache", "qty": 115 }, { "id": "tomates_concassees", "qty": 200 },
+      { "id": "oignon", "qty": 0.5 }, { "id": "ail", "qty": 1 }, { "id": "huile_tournesol", "qty": 10 }, { "id": "herbes", "qty": 1 }
+    ],
+    "steps": [
+      "Faire revenir l'oignon et l'ail hachés dans l'huile, 3 min.",
+      "Ajouter le bœuf et le faire dorer en l'émiettant.",
+      "Verser les tomates et les herbes, laisser mijoter 15 min.",
+      "Cuire les spaghetti et les napper de sauce."
+    ]
+  },
+  {
+    "id": "spaghetti_carbonara", "name": "Spaghetti façon carbonara", "time": 15, "tags": ["proteine", "rapide"],
+    "ingredients": [
+      { "id": "spaghetti", "qty": 100 }, { "id": "lardons", "qty": 70 }, { "id": "creme", "qty": 50 },
+      { "id": "oeuf", "qty": 1 }, { "id": "parmesan", "qty": 20 }
+    ],
+    "steps": [
+      "Cuire les spaghetti dans de l'eau salée.",
+      "Dorer les lardons à sec dans une poêle.",
+      "Mélanger l'œuf, la crème et le parmesan, poivrer.",
+      "Hors du feu, mélanger les pâtes égouttées, les lardons et la sauce."
+    ]
+  },
+  {
+    "id": "penne_thon_tomate", "name": "Penne au thon et à la tomate", "time": 15, "tags": ["proteine", "rapide"],
+    "ingredients": [
+      { "id": "penne", "qty": 100 }, { "id": "thon", "qty": 112 }, { "id": "tomates_concassees", "qty": 200 },
+      { "id": "oignon", "qty": 0.5 }, { "id": "huile_tournesol", "qty": 10 }, { "id": "herbes", "qty": 1 }
+    ],
+    "steps": [
+      "Cuire les penne dans de l'eau salée.",
+      "Faire revenir l'oignon émincé dans l'huile, 3 min.",
+      "Ajouter les tomates et les herbes, laisser réduire 8 min.",
+      "Incorporer le thon égoutté puis les pâtes."
+    ]
+  },
+  {
+    "id": "penne_epinards_feta", "name": "Penne épinards-feta", "time": 15, "tags": ["vegetarien", "rapide"],
+    "ingredients": [
+      { "id": "penne", "qty": 100 }, { "id": "epinards", "qty": 150 }, { "id": "feta", "qty": 50 },
+      { "id": "ail", "qty": 1 }, { "id": "creme", "qty": 30 }
+    ],
+    "steps": [
+      "Cuire les penne dans de l'eau salée.",
+      "Chauffer les épinards surgelés avec l'ail haché, 8 min.",
+      "Ajouter la crème et la feta émiettée, poivrer.",
+      "Mélanger avec les pâtes égouttées."
+    ]
+  },
+  {
+    "id": "gnocchi_courgette_mozza", "name": "Gnocchis poêlés courgette-mozzarella", "time": 15, "tags": ["proteine", "vegetarien", "rapide"],
+    "ingredients": [
+      { "id": "gnocchi", "qty": 250 }, { "id": "courgette", "qty": 1 }, { "id": "mozzarella", "qty": 125 },
+      { "id": "huile_tournesol", "qty": 10 }, { "id": "herbes", "qty": 1 }
+    ],
+    "steps": [
+      "Couper la courgette en petits dés et la dorer 6 min dans l'huile.",
+      "Ajouter les gnocchis et les poêler 5 min.",
+      "Parsemer d'herbes et de mozzarella en morceaux.",
+      "Couvrir 1 min pour faire fondre et servir."
+    ]
+  },
+  {
+    "id": "riz_saute_oeufs", "name": "Riz sauté aux œufs et petits pois", "time": 18, "tags": ["vegetarien", "rapide"],
+    "ingredients": [
+      { "id": "riz", "qty": 80 }, { "id": "oeuf", "qty": 2 }, { "id": "petits_pois", "qty": 80 },
+      { "id": "oignon", "qty": 0.5 }, { "id": "sauce_soja", "qty": 15 }, { "id": "huile_tournesol", "qty": 10 }
+    ],
+    "steps": [
+      "Cuire le riz avec les petits pois ajoutés à mi-cuisson, puis égoutter.",
+      "Faire revenir l'oignon émincé dans l'huile.",
+      "Ajouter les œufs battus et remuer pour les brouiller.",
+      "Ajouter le riz et la sauce soja, sauter 2 min à feu vif."
+    ]
+  },
+  {
+    "id": "curry_pois_chiches", "name": "Curry de pois chiches et patate douce", "time": 30, "tags": ["vegetarien"],
+    "ingredients": [
+      { "id": "pois_chiches", "qty": 130 }, { "id": "patate_douce", "qty": 0.5 }, { "id": "lait_coco", "qty": 130 },
+      { "id": "tomates_concassees", "qty": 100 }, { "id": "riz", "qty": 60 }, { "id": "oignon", "qty": 0.5 },
+      { "id": "curry", "qty": 3 }, { "id": "huile_tournesol", "qty": 10 }
+    ],
+    "steps": [
+      "Faire revenir l'oignon et le curry dans l'huile, 3 min.",
+      "Ajouter la patate douce en petits dés, les tomates et le lait de coco.",
+      "Laisser mijoter 15 min, ajouter les pois chiches, puis cuire encore 5 min.",
+      "Servir avec le riz, cuit à part pendant ce temps."
+    ]
+  },
+  {
+    "id": "poulet_curry_coco", "name": "Poulet curry-coco et riz", "time": 25, "tags": ["proteine"],
+    "ingredients": [
+      { "id": "poulet", "qty": 130 }, { "id": "lait_coco", "qty": 130 }, { "id": "riz", "qty": 70 },
+      { "id": "oignon", "qty": 0.5 }, { "id": "curry", "qty": 3 }, { "id": "huile_tournesol", "qty": 10 }
+    ],
+    "steps": [
+      "Couper le poulet en dés et le dorer dans l'huile avec l'oignon.",
+      "Ajouter le curry, mélanger 1 min.",
+      "Verser le lait de coco et laisser mijoter 12 min.",
+      "Servir avec le riz, cuit à part pendant ce temps."
+    ]
+  },
+  {
+    "id": "poulet_moutarde", "name": "Poulet moutarde et haricots verts", "time": 18, "tags": ["proteine", "rapide"],
+    "ingredients": [
+      { "id": "poulet", "qty": 130 }, { "id": "haricots_verts", "qty": 200 }, { "id": "creme", "qty": 50 },
+      { "id": "moutarde", "qty": 10 }, { "id": "semoule", "qty": 50 }, { "id": "huile_tournesol", "qty": 10 }
+    ],
+    "steps": [
+      "Cuire les haricots verts 10 min à l'eau bouillante.",
+      "Dorer le poulet en lanières dans l'huile, 7 min.",
+      "Ajouter la crème et la moutarde, chauffer 2 min.",
+      "Servir avec les haricots et la semoule gonflée à l'eau chaude."
+    ]
+  },
+  {
+    "id": "wraps_poulet", "name": "Wraps poulet-crudités", "time": 15, "tags": ["proteine", "rapide"],
+    "ingredients": [
+      { "id": "tortillas", "qty": 2 }, { "id": "poulet", "qty": 130 }, { "id": "tomate", "qty": 1 },
+      { "id": "laitue", "qty": 0.25 }, { "id": "yaourt", "qty": 60 }, { "id": "paprika", "qty": 2 }, { "id": "huile_tournesol", "qty": 5 }
+    ],
+    "steps": [
+      "Couper le poulet en lanières, l'enrober de paprika et le dorer 7 min dans l'huile.",
+      "Saler et poivrer le yaourt pour faire la sauce.",
+      "Garnir les tortillas de sauce, laitue, tomate et poulet.",
+      "Rouler bien serré."
+    ]
+  },
+  {
+    "id": "quesadillas_haricots", "name": "Quesadillas haricots rouges-maïs", "time": 15, "tags": ["proteine", "vegetarien", "rapide"],
+    "ingredients": [
+      { "id": "tortillas", "qty": 2 }, { "id": "haricots_rouges", "qty": 125 }, { "id": "mais", "qty": 50 },
+      { "id": "emmental", "qty": 50 }, { "id": "cumin", "qty": 2 }, { "id": "yaourt", "qty": 60 }
+    ],
+    "steps": [
+      "Écraser grossièrement les haricots avec le cumin.",
+      "Étaler sur une tortilla, ajouter le maïs et l'emmental, couvrir avec l'autre.",
+      "Dorer 3 min de chaque côté dans une poêle sans matière grasse.",
+      "Couper en parts et servir avec le yaourt salé."
+    ]
+  },
+  {
+    "id": "chili_sin_carne", "name": "Chili sin carne", "time": 30, "tags": ["vegetarien"],
+    "ingredients": [
+      { "id": "haricots_rouges", "qty": 125 }, { "id": "mais", "qty": 70 }, { "id": "tomates_concassees", "qty": 200 },
+      { "id": "poivron", "qty": 0.5 }, { "id": "oignon", "qty": 0.5 }, { "id": "riz", "qty": 60 },
+      { "id": "cumin", "qty": 2 }, { "id": "huile_tournesol", "qty": 10 }
+    ],
+    "steps": [
+      "Faire revenir l'oignon et le poivron en dés dans l'huile, 5 min.",
+      "Ajouter le cumin et les tomates, laisser mijoter 10 min.",
+      "Ajouter les haricots et le maïs, cuire encore 8 min.",
+      "Servir avec le riz, cuit à part pendant ce temps."
+    ]
+  },
+  {
+    "id": "couscous_legumes", "name": "Couscous de légumes aux pois chiches", "time": 30, "tags": ["vegetarien"],
+    "ingredients": [
+      { "id": "semoule", "qty": 80 }, { "id": "pois_chiches", "qty": 130 }, { "id": "courgette", "qty": 0.5 },
+      { "id": "carotte", "qty": 100 }, { "id": "tomates_concassees", "qty": 100 }, { "id": "bouillon", "qty": 0.5 }, { "id": "cumin", "qty": 2 }
+    ],
+    "steps": [
+      "Couper la carotte et la courgette en rondelles.",
+      "Cuire la carotte 10 min dans 30 cl d'eau avec le bouillon, le cumin et les tomates.",
+      "Ajouter la courgette et les pois chiches, cuire encore 12 min.",
+      "Verser sur la semoule gonflée à l'eau chaude."
+    ]
+  },
+  {
+    "id": "shakshuka", "name": "Shakshuka", "time": 25, "tags": ["vegetarien"],
+    "ingredients": [
+      { "id": "oeuf", "qty": 2 }, { "id": "tomates_concassees", "qty": 200 }, { "id": "poivron", "qty": 0.5 },
+      { "id": "oignon", "qty": 0.5 }, { "id": "ail", "qty": 1 }, { "id": "paprika", "qty": 2 },
+      { "id": "pain_de_mie", "qty": 2 }, { "id": "huile_tournesol", "qty": 10 }
+    ],
+    "steps": [
+      "Faire revenir l'oignon, l'ail et le poivron émincés dans l'huile, 6 min.",
+      "Ajouter les tomates et le paprika, laisser épaissir 10 min.",
+      "Creuser deux puits, y casser les œufs, couvrir 5 min.",
+      "Servir avec le pain grillé."
+    ]
+  },
+  {
+    "id": "omelette_champignons", "name": "Omelette champignons-fromage", "time": 12, "tags": ["proteine", "vegetarien", "rapide"],
+    "ingredients": [
+      { "id": "oeuf", "qty": 3 }, { "id": "champignons", "qty": 125 }, { "id": "emmental", "qty": 30 },
+      { "id": "pain_de_mie", "qty": 2 }, { "id": "huile_tournesol", "qty": 10 }
+    ],
+    "steps": [
+      "Émincer les champignons et les dorer 5 min dans l'huile.",
+      "Verser les œufs battus, saler et poivrer.",
+      "Parsemer d'emmental, cuire 3 min et plier.",
+      "Servir avec le pain grillé."
+    ]
+  },
+  {
+    "id": "toast_avocat_oeuf", "name": "Toasts avocat-œufs", "time": 10, "tags": ["vegetarien", "rapide"],
+    "ingredients": [
+      { "id": "pain_de_mie", "qty": 3 }, { "id": "avocat", "qty": 1 }, { "id": "oeuf", "qty": 2 },
+      { "id": "tomate", "qty": 1 }, { "id": "citron", "qty": 0.25 }
+    ],
+    "steps": [
+      "Cuire les œufs mollets, 6 min dans l'eau bouillante.",
+      "Écraser l'avocat avec le jus de citron, saler et poivrer.",
+      "Griller le pain et le tartiner d'avocat.",
+      "Ajouter la tomate en tranches et les œufs coupés en deux."
+    ]
+  },
+  {
+    "id": "croque_monsieur", "name": "Croque-monsieur et salade", "time": 15, "tags": ["proteine", "rapide"],
+    "ingredients": [
+      { "id": "pain_de_mie", "qty": 4 }, { "id": "jambon", "qty": 2 }, { "id": "emmental", "qty": 50 },
+      { "id": "beurre", "qty": 15 }, { "id": "laitue", "qty": 0.25 }, { "id": "huile_tournesol", "qty": 10 }, { "id": "vinaigre", "qty": 5 }
+    ],
+    "steps": [
+      "Beurrer une face de chaque tranche de pain.",
+      "Garnir de jambon et d'emmental, refermer face beurrée à l'extérieur.",
+      "Dorer 4 min de chaque côté à la poêle.",
+      "Servir avec la laitue assaisonnée d'huile et de vinaigre."
+    ]
+  },
+  {
+    "id": "nouilles_tofu", "name": "Nouilles sautées tofu et légumes", "time": 15, "tags": ["proteine", "vegetarien", "rapide"],
+    "ingredients": [
+      { "id": "nouilles", "qty": 85 }, { "id": "tofu", "qty": 200 }, { "id": "legumes_wok", "qty": 200 },
+      { "id": "sauce_soja", "qty": 20 }, { "id": "ail", "qty": 1 }, { "id": "huile_tournesol", "qty": 10 }
+    ],
+    "steps": [
+      "Dorer le tofu en dés dans l'huile, 5 min, puis réserver.",
+      "Sauter les légumes surgelés et l'ail à feu vif, 6 min.",
+      "Cuire les nouilles selon le paquet et les égoutter.",
+      "Tout mélanger avec la sauce soja, 1 min à feu vif."
+    ]
+  },
+  {
+    "id": "salade_lentilles_feta", "name": "Salade de lentilles, œuf et feta", "time": 30, "tags": ["proteine", "vegetarien"],
+    "ingredients": [
+      { "id": "lentilles", "qty": 80 }, { "id": "oeuf", "qty": 1 }, { "id": "feta", "qty": 50 },
+      { "id": "carotte", "qty": 80 }, { "id": "moutarde", "qty": 5 }, { "id": "vinaigre", "qty": 5 }, { "id": "huile_olive", "qty": 10 }
+    ],
+    "steps": [
+      "Cuire les lentilles 25 min à l'eau non salée, puis rincer à l'eau froide.",
+      "Cuire l'œuf dur, 10 min.",
+      "Mélanger la moutarde, le vinaigre et l'huile d'olive.",
+      "Assembler les lentilles, la carotte râpée, la feta et l'œuf."
+    ]
+  },
+  {
+    "id": "salade_pois_chiches", "name": "Salade grecque aux pois chiches", "time": 10, "tags": ["vegetarien", "rapide"],
+    "ingredients": [
+      { "id": "pois_chiches", "qty": 130 }, { "id": "concombre", "qty": 0.5 }, { "id": "tomate", "qty": 1 },
+      { "id": "feta", "qty": 50 }, { "id": "olives", "qty": 25 }, { "id": "citron", "qty": 0.5 }, { "id": "huile_olive", "qty": 10 }
+    ],
+    "steps": [
+      "Rincer et égoutter les pois chiches.",
+      "Couper le concombre, la tomate et la feta en dés.",
+      "Ajouter les olives, l'huile d'olive et le jus de citron.",
+      "Mélanger, poivrer et servir frais."
+    ]
+  },
+  {
+    "id": "salade_nicoise", "name": "Salade niçoise", "time": 25, "tags": ["proteine"],
+    "ingredients": [
+      { "id": "thon", "qty": 112 }, { "id": "pomme_de_terre", "qty": 200 }, { "id": "haricots_verts", "qty": 100 },
+      { "id": "oeuf", "qty": 1 }, { "id": "tomate", "qty": 1 }, { "id": "olives", "qty": 25 },
+      { "id": "huile_olive", "qty": 10 }, { "id": "vinaigre", "qty": 5 }
+    ],
+    "steps": [
+      "Cuire les pommes de terre en dés 15 min à l'eau, avec les haricots verts les 8 dernières minutes.",
+      "Cuire l'œuf dur, 10 min.",
+      "Couper la tomate, égoutter le thon.",
+      "Assembler le tout avec les olives, l'huile d'olive et le vinaigre."
+    ]
+  },
+  {
+    "id": "saumon_brocoli", "name": "Saumon, brocoli et semoule au citron", "time": 18, "tags": ["proteine", "rapide"],
+    "ingredients": [
+      { "id": "saumon", "qty": 125 }, { "id": "brocoli", "qty": 250 }, { "id": "semoule", "qty": 60 },
+      { "id": "citron", "qty": 0.5 }, { "id": "huile_olive", "qty": 10 }
+    ],
+    "steps": [
+      "Cuire le pavé de saumon encore surgelé 14 min à couvert, dans une poêle avec un fond d'eau.",
+      "Pendant ce temps, cuire le brocoli en bouquets 8 min à l'eau bouillante.",
+      "Faire gonfler la semoule dans son volume d'eau bouillante, 5 min.",
+      "Arroser d'huile d'olive et de jus de citron."
+    ]
+  },
+  {
+    "id": "colin_epinards", "name": "Colin aux épinards à la crème", "time": 25, "tags": ["proteine"],
+    "ingredients": [
+      { "id": "colin", "qty": 200 }, { "id": "epinards", "qty": 200 }, { "id": "creme", "qty": 50 },
+      { "id": "riz", "qty": 60 }, { "id": "citron", "qty": 0.25 }
+    ],
+    "steps": [
+      "Lancer la cuisson du riz.",
+      "Chauffer les épinards surgelés à la casserole, 10 min.",
+      "Ajouter la crème, poser le poisson encore surgelé dessus et couvrir 12 min.",
+      "Arroser d'un filet de citron et servir avec le riz."
+    ]
+  },
+  {
+    "id": "saucisses_lentilles", "name": "Saucisses aux lentilles", "time": 40, "tags": ["proteine"],
+    "ingredients": [
+      { "id": "chipolatas", "qty": 2 }, { "id": "lentilles", "qty": 80 }, { "id": "carotte", "qty": 80 },
+      { "id": "oignon", "qty": 0.5 }, { "id": "bouillon", "qty": 0.5 }, { "id": "concentre_tomate", "qty": 15 }, { "id": "moutarde", "qty": 5 }
+    ],
+    "steps": [
+      "Dorer les chipolatas à la poêle avec l'oignon émincé, 6 min.",
+      "Ajouter les lentilles, la carotte en rondelles, le bouillon et le concentré de tomate.",
+      "Couvrir de 35 cl d'eau et laisser mijoter 30 min.",
+      "Servir avec la moutarde."
+    ]
+  },
+  {
+    "id": "hachis_parmentier", "name": "Hachis parmentier", "time": 45, "tags": ["proteine"],
+    "ingredients": [
+      { "id": "pomme_de_terre", "qty": 300 }, { "id": "boeuf_hache", "qty": 115 }, { "id": "oignon", "qty": 0.5 },
+      { "id": "concentre_tomate", "qty": 15 }, { "id": "lait", "qty": 50 }, { "id": "beurre", "qty": 10 }, { "id": "emmental", "qty": 20 }
+    ],
+    "steps": [
+      "Cuire les pommes de terre à l'eau 20 min, puis les écraser avec le lait et le beurre.",
+      "Dorer le bœuf avec l'oignon haché, ajouter le concentré de tomate.",
+      "Mettre la viande dans un petit plat et couvrir de purée et d'emmental.",
+      "Gratiner 12 min au four à 210 °C."
+    ]
+  },
+  {
+    "id": "soupe_poireaux", "name": "Soupe poireau-pomme de terre et tartines", "time": 30, "tags": ["vegetarien"],
+    "ingredients": [
+      { "id": "poireau", "qty": 1 }, { "id": "pomme_de_terre", "qty": 200 }, { "id": "carotte", "qty": 80 },
+      { "id": "bouillon", "qty": 0.5 }, { "id": "creme", "qty": 20 }, { "id": "pain_de_mie", "qty": 2 }, { "id": "emmental", "qty": 30 }
+    ],
+    "steps": [
+      "Couper les légumes en morceaux.",
+      "Les cuire 20 min dans 40 cl d'eau avec le bouillon.",
+      "Mixer avec la crème et poivrer.",
+      "Servir avec le pain grillé à l'emmental."
+    ]
+  }
+]

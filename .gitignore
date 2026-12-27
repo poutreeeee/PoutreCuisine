@@ -1,0 +1,23 @@
+# Dépendances et build
+node_modules/
+dist/
+dist-ssr/
+.vite/
+coverage/
+
+# Journaux
+*.log
+
+# Variables d'environnement
+.env
+.env.*
+!.env.example
+
+# Éditeurs, outils et système
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+*.local
