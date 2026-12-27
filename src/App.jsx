@@ -83,7 +83,8 @@ export default function App() {
   // Un plan garde le magasin, les appareils et les goûts avec lesquels il a été composé. Un aliment écarté
   // depuis compte aussi : ce peut être une allergie.
   const { storeId, equipment } = view === 'plan' ? plan : prefs
-  const avoid = useMemo(() => (view === 'plan' ? [...new Set([...plan.avoid, ...prefs.avoid])] : prefs.avoid), [view, plan, prefs.avoid])
+  const planAvoid = view === 'plan' ? plan.avoid : null
+  const avoid = useMemo(() => (planAvoid ? [...new Set([...planAvoid, ...prefs.avoid])] : prefs.avoid), [planAvoid, prefs.avoid])
   const kitchen = useMemo(
     () => createKitchen({ storeId, customPrices, pantry, avoid, equipment }),
     [storeId, customPrices, pantry, avoid, equipment],
