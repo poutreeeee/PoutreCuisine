@@ -7,14 +7,20 @@ import { dayOf } from '../utils/dates.js'
 export default function MealPicker({ plan, accepts, action, title, icon: Icon, primary = false, onPick }) {
   const [open, setOpen] = useState(false)
   const titleRef = useRef(null)
+  const buttonRef = useRef(null)
+  const wasOpen = useRef(false)
+  // Le bouton et la liste se remplacent : le clavier suit de l'un à l'autre.
   useEffect(() => {
     if (open) titleRef.current.focus()
+    else if (wasOpen.current) buttonRef.current?.focus({ preventScroll: true })
+    wasOpen.current = open
   }, [open])
   const places = plan.meals.map((meal, index) => ({ meal, index })).filter(({ meal, index }) => accepts(meal, index))
   if (places.length === 0) return null
   if (!open) {
     return (
       <button
+        ref={buttonRef}
         type="button"
         onClick={() => setOpen(true)}
         className={`touche flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl text-lg font-semibold ${primary ? 'bg-basilic text-white' : 'bg-basilic-clair text-basilic'}`}

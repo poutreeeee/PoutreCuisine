@@ -62,6 +62,7 @@ function Step({ text, label }) {
 export default function RecipeSheet({ meal, context, note, kitchen, onChange, onBan, children }) {
   const { favorites, banned, toggleFavorite, toggleBanned } = useTaste()
   const isFavorite = favorites.includes(meal.recipeId)
+  const isBanned = banned.includes(meal.recipeId)
   const methodGroup = useId()
   const top = useRef(null)
   const shownId = useRef(meal.recipeId)
@@ -198,27 +199,19 @@ export default function RecipeSheet({ meal, context, note, kitchen, onChange, on
 
       {children && <div className="mt-9 flex flex-col gap-2">{children}</div>}
       {!recipe.isImprovised && (
-        <div className="mt-3 text-center">
-          {banned.includes(meal.recipeId) ? (
-            <p className="text-doux">
-              Écarté de tes menus.{' '}
-              <button type="button" onClick={() => toggleBanned(meal.recipeId)} className="min-h-12 px-1 font-semibold text-basilic">
-                Le remettre
-              </button>
-            </p>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                toggleBanned(meal.recipeId)
-                onBan?.()
-              }}
-              className="min-h-12 rounded-lg px-4 font-semibold text-doux"
-            >
-              Ne plus me proposer ce plat
-            </button>
-          )}
-        </div>
+        <p className="mt-3 text-center text-doux">
+          {isBanned && 'Écarté de tes menus. '}
+          <button
+            type="button"
+            onClick={() => {
+              toggleBanned(meal.recipeId)
+              if (!isBanned) onBan?.()
+            }}
+            className={`min-h-12 rounded-lg font-semibold ${isBanned ? 'px-1 text-basilic' : 'px-4'}`}
+          >
+            {isBanned ? 'Le remettre' : 'Ne plus me proposer ce plat'}
+          </button>
+        </p>
       )}
       <TimerPill className="sticky bottom-0 mt-4" />
     </div>

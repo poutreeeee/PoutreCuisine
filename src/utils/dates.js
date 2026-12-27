@@ -50,6 +50,9 @@ export function todayIndex({ start, days }, today = todayIso()) {
   return index >= 0 && index < days ? index : null
 }
 
+/** Vrai pour un jour du menu déjà passé. */
+export const isPast = (start, index, today = todayIso()) => Boolean(start) && daysBetween(start, today) > index
+
 /** Le prochain repas prévu aujourd'hui, ou null. */
 export function nextMeal(plan, now = new Date()) {
   const index = todayIndex(plan, isoOf(now))

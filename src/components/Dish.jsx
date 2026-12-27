@@ -36,7 +36,12 @@ export const Dish = memo(function Dish({ recipeId, kitchen, missing, onOpen }) {
   )
 })
 
-export const DishList = ({ children }) => <ul className="lg:grid lg:grid-cols-2 lg:gap-x-10">{children}</ul>
+/** `tabIndex` : la liste reprend le focus si le plat que l'on ferme n'y est plus. */
+export const DishList = ({ children }) => (
+  <ul tabIndex={-1} className="outline-none lg:grid lg:grid-cols-2 lg:gap-x-10">
+    {children}
+  </ul>
+)
 
 /**
  * La fiche d'un plat pris hors du menu (frigo, livre de recettes). `plan` et `onPlace` permettent de le
@@ -75,8 +80,10 @@ export function useDishSheet({ kitchen, needs, slots, people, plan = null, onPla
               title="À la place de quel repas ?"
               primary
               onPick={(index) => {
+                const { portions, ...plate } = meal
                 setMeal(null)
-                onPlace(index, meal)
+                // Le repas garde ses convives, sauf si on vient d'en choisir le nombre ici.
+                onPlace(index, portions === people ? plate : meal)
               }}
             />
           )}

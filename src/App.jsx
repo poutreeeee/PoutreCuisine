@@ -15,7 +15,7 @@ import { useView } from './hooks/useView.js'
 import { createKitchen, estimatedPrice } from './utils/catalog.js'
 import { compose, prepareCompose } from './utils/compose.js'
 import { startDate, todayIndex } from './utils/dates.js'
-import { plateFor, replaceMeal, swapMeals } from './utils/planner.js'
+import { plateFor, replaceMeals, swapMeals } from './utils/planner.js'
 import {
   DEFAULT_NUTRITION,
   DEFAULT_PREFS,
@@ -32,7 +32,7 @@ import {
 } from './utils/saved.js'
 
 export default function App() {
-  // La semaine en cours, effacée par « Réinitialiser la semaine ».
+  // La semaine en cours, effacée par « Finir ma semaine ».
   const [plan, setPlan] = usePersistentState('plan', null, revivePlan)
   // { idArticle: nombre de paquets au moment où la case a été cochée }
   const [checked, setChecked] = usePersistentState('checked', {}, reviveChecked)
@@ -80,6 +80,10 @@ export default function App() {
 
   // Rouvrir l'app au magasin doit retomber directement sur la liste.
   useEffect(() => setLastView(view), [view, setLastView])
+  // Partie avec son écran (retour du navigateur), la fenêtre ne revient pas avec lui.
+  useEffect(() => {
+    if (view !== 'plan') setEnding(false)
+  }, [view])
   // Le calcul se prépare pendant qu'on règle son menu.
   useEffect(() => {
     if (view === 'home') prepareCompose()
@@ -148,11 +152,11 @@ export default function App() {
     open('plan')
   }
 
-  /** Renvoie le résultat de replaceMeal pour que l'écran puisse l'annoncer. */
-  const handleReplace = (index) => {
-    const result = replaceMeal({ ...searchOptions(plan), meals: plan.meals, rejected: plan.rejected, index, kitchen })
+  /** Remplace des repas qui ont le même plat. Renvoie le résultat pour que l'écran puisse l'annoncer. */
+  const handleReplace = (indexes) => {
+    const result = replaceMeals({ ...searchOptions(plan), meals: plan.meals, rejected: plan.rejected, indexes, kitchen })
     if (result.meals === plan.meals) return result
-    const replaced = plan.meals[index].recipeId
+    const replaced = plan.meals[indexes[0]].recipeId
     const rejected = [...plan.rejected.filter((id) => id !== replaced), replaced]
     setPlan({ ...plan, meals: result.meals, rejected })
     return result
@@ -168,7 +172,7 @@ export default function App() {
     else changePlan({ meals })
   }
 
-  /** Met un plat du frigo à la place d'un repas. Une assiette que l'on n'a pas réglée prend la taille de ce repas. */
+  /** Met un plat du frigo ou du livre à la place d'un repas. Une assiette que l'on n'a pas réglée prend la taille de ce repas. */
   const handlePlace = (index, { adjusted, ...meal }) => {
     const { day, slot } = plan.meals[index]
     const others = plan.meals.filter((_, i) => i !== index)

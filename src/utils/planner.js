@@ -431,3 +431,14 @@ export function replaceMeal({ meals, index, budget, kitchen, filters = [], banne
   }
   return { status: 'none', meals }
 }
+
+/** Remplace plusieurs repas l'un après l'autre. `status` : 'ok', ou ce qui a empêché l'un d'eux. */
+export function replaceMeals({ meals, indexes, ...options }) {
+  let status = 'ok'
+  for (const index of indexes) {
+    const result = replaceMeal({ ...options, meals, index })
+    meals = result.meals
+    if (result.status !== 'ok') status = result.status
+  }
+  return { status, meals }
+}

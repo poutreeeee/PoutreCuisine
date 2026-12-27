@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, dayOf, isIsoDate, isOver, nextMeal, startDate, todayIndex } from './dates.js'
+import { addDays, dayOf, isIsoDate, isOver, isPast, nextMeal, startDate, todayIndex } from './dates.js'
 
 describe('dates', () => {
   it('compte les jours par-dessus les mois, les années et les changements d’heure', () => {
@@ -41,5 +41,7 @@ describe('dates', () => {
     expect(nextMeal({ ...plan, start: null }, new Date(2026, 11, 27, 8))).toBeNull()
     expect([26, 27, 28, 29].map((d) => isOver(plan, `2026-12-${d}`))).toEqual([false, false, false, true])
     expect(isOver({ ...plan, start: null }, '2030-01-01')).toBe(false)
+    expect([0, 1, 2].map((i) => isPast('2026-12-27', i, '2026-12-28'))).toEqual([true, false, false])
+    expect(isPast(null, 0, '2030-01-01')).toBe(false)
   })
 })

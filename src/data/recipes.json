@@ -1135,9 +1135,9 @@
     "ingredients": { "merguez": 2, "boulgour": 70, "poivron": 1, "oignon": 0.5, "yaourt": 60, "cumin": 1, "huile_olive": 8 },
     "optional": ["oignon", "yaourt", "cumin"],
     "methods": [
-      { "with": ["airfryer", "plaques"], "time": 25, "steps": ["Cuire [le poivron en lanières|oignon=l'oignon en quartiers] à l'airfryer avec l'huile, 10 min à 200 °C.", "Ajouter les merguez et cuire encore 10 min à 190 °C, jusqu'à ce qu'elles soient cuites à cœur.", "Pendant ce temps, cuire le boulgour à l'eau salée selon le paquet et l'égoutter.", "{yaourt:Mélanger le yaourt avec du sel pour faire la sauce.}", "Servir le boulgour avec les légumes et les merguez{cumin:, saupoudré de cumin}."] },
-      { "with": ["four", "plaques"], "time": 35, "steps": ["Préchauffer le four à 210 °C.", "Cuire sur une plaque [le poivron en lanières|oignon=l'oignon en quartiers] avec l'huile et les merguez, 25 min, jusqu'à ce qu'elles soient cuites à cœur.", "Pendant ce temps, cuire le boulgour à l'eau salée selon le paquet et l'égoutter.", "{yaourt:Mélanger le yaourt avec du sel pour faire la sauce.}", "Servir le boulgour avec les légumes et les merguez{cumin:, saupoudré de cumin}."] },
-      { "with": ["plaques"], "time": 25, "steps": ["Griller [le poivron en lanières|oignon=l'oignon en quartiers] dans une poêle avec l'huile, 12 min.", "Ajouter les merguez et cuire 12 min en les tournant, jusqu'à ce qu'elles soient cuites à cœur.", "Pendant ce temps, cuire le boulgour à l'eau salée selon le paquet et l'égoutter.", "{yaourt:Mélanger le yaourt avec du sel pour faire la sauce.}", "Servir le boulgour avec les légumes et les merguez{cumin:, saupoudré de cumin}."] }
+      { "with": ["airfryer", "plaques"], "time": 25, "steps": ["Cuire [le poivron en lanières|oignon=l'oignon en quartiers] à l'airfryer avec l'huile, 10 min à 200 °C.", "Ajouter les merguez et cuire encore 10 min à 190 °C, jusqu'à ce qu'elles soient cuites à cœur.", "Pendant ce temps, cuire le boulgour à l'eau salée selon le paquet et l'égoutter.", "{yaourt:Mélanger le yaourt avec du sel pour faire la sauce.}", "Servir le boulgour avec [les légumes|les merguez|yaourt=la sauce au yaourt|cumin=une pincée de cumin]."] },
+      { "with": ["four", "plaques"], "time": 35, "steps": ["Préchauffer le four à 210 °C.", "Cuire sur une plaque [le poivron en lanières|oignon=l'oignon en quartiers] avec l'huile et les merguez, 25 min, jusqu'à ce qu'elles soient cuites à cœur.", "Pendant ce temps, cuire le boulgour à l'eau salée selon le paquet et l'égoutter.", "{yaourt:Mélanger le yaourt avec du sel pour faire la sauce.}", "Servir le boulgour avec [les légumes|les merguez|yaourt=la sauce au yaourt|cumin=une pincée de cumin]."] },
+      { "with": ["plaques"], "time": 25, "steps": ["Griller [le poivron en lanières|oignon=l'oignon en quartiers] dans une poêle avec l'huile, 12 min.", "Ajouter les merguez et cuire 12 min en les tournant, jusqu'à ce qu'elles soient cuites à cœur.", "Pendant ce temps, cuire le boulgour à l'eau salée selon le paquet et l'égoutter.", "{yaourt:Mélanger le yaourt avec du sel pour faire la sauce.}", "Servir le boulgour avec [les légumes|les merguez|yaourt=la sauce au yaourt|cumin=une pincée de cumin]."] }
     ],
     "plate": ["boulgour", "poivron", "merguez", "yaourt"]
   },
@@ -1146,7 +1146,7 @@
     "ingredients": { "merguez": 2, "riz": 75, "tomates_concassees": 200, "poivron": 0.5, "oignon": 0.5, "ail": 1, "paprika": 2, "huile_olive": 5 },
     "optional": ["oignon", "ail", "poivron"],
     "methods": [
-      { "with": ["plaques"], "time": 35, "steps": ["Couper les merguez en tronçons et les dorer dans l'huile, 5 min, dans une grande casserole.", "Ajouter [oignon=l'oignon émincé|ail=l'ail haché|poivron=le poivron en dés|le paprika] et faire revenir 4 min.", "Verser le riz, les tomates et environ deux fois le volume du riz en eau, puis saler.", "Couvrir et cuire à feu doux 20 min en remuant de temps en temps, jusqu'à ce que le riz soit tendre et les merguez cuites à cœur."] }
+      { "with": ["plaques"], "time": 35, "steps": ["Couper les merguez en tronçons et les dorer dans l'huile, 5 min, dans une grande casserole.", "Ajouter [oignon=l'oignon émincé|ail=l'ail haché|poivron=le poivron en dés|le paprika] et faire revenir 4 min.", "Verser le riz, les tomates et le même volume d'eau que de riz, puis saler.", "Couvrir et cuire à feu doux 20 min en remuant de temps en temps, jusqu'à ce que le riz soit tendre et les merguez cuites à cœur."] }
     ],
     "plate": ["riz", "sauce:tomate", "poivron", "merguez"]
   },
@@ -1224,8 +1224,8 @@
     "ingredients": { "pain_burger": 1, "boeuf_hache": 115, "emmental": 20, "tomate": 0.5, "laitue": 0.25, "pomme_de_terre": 230, "yaourt": 20, "moutarde": 5, "huile_tournesol": 10 },
     "optional": ["moutarde", "yaourt"],
     "methods": [
-      { "with": ["airfryer", "plaques"], "time": 35, "steps": ["Couper les pommes de terre en bâtonnets, les rincer, les sécher et les enrober d'huile.", "Les cuire à l'airfryer 22 min à 190 °C, en secouant deux fois.", "Façonner le bœuf en steak et le cuire à la poêle 4 à 5 min par face, jusqu'à ce qu'il soit cuit à cœur, en ajoutant l'emmental à la fin.", "Monter le burger avec [le pain toasté|yaourt=le yaourt|moutarde=la moutarde|la laitue|la tomate|le steak].", "Servir avec les frites."] },
-      { "with": ["four", "plaques"], "time": 50, "steps": ["Préchauffer le four à 220 °C et couper les pommes de terre en bâtonnets, puis les rincer et les sécher.", "Les enrober d'huile et les cuire au four 35 min sur une plaque, en les retournant à mi-cuisson.", "Façonner le bœuf en steak et le cuire à la poêle 4 à 5 min par face, jusqu'à ce qu'il soit cuit à cœur, en ajoutant l'emmental à la fin.", "Monter le burger avec [le pain toasté|yaourt=le yaourt|moutarde=la moutarde|la laitue|la tomate|le steak].", "Servir avec les frites."] }
+      { "with": ["airfryer", "plaques"], "time": 35, "steps": ["Couper les pommes de terre en bâtonnets, les rincer, les sécher et les enrober d'huile.", "Les cuire à l'airfryer 22 min à 190 °C, en secouant deux fois.", "Façonner le bœuf en steak et le cuire à la poêle 4 à 5 min par face, jusqu'à ce qu'il soit cuit à cœur, en ajoutant l'emmental à la fin.", "Toaster le pain et le garnir avec [yaourt=le yaourt|moutarde=la moutarde|la laitue|la tomate|le steak].", "Servir avec les frites."] },
+      { "with": ["four", "plaques"], "time": 50, "steps": ["Préchauffer le four à 220 °C et couper les pommes de terre en bâtonnets, puis les rincer et les sécher.", "Les enrober d'huile et les cuire au four 35 min sur une plaque, en les retournant à mi-cuisson.", "Façonner le bœuf en steak et le cuire à la poêle 4 à 5 min par face, jusqu'à ce qu'il soit cuit à cœur, en ajoutant l'emmental à la fin.", "Toaster le pain et le garnir avec [yaourt=le yaourt|moutarde=la moutarde|la laitue|la tomate|le steak].", "Servir avec les frites."] }
     ],
     "plate": ["frites", "burger"]
   },
@@ -1256,8 +1256,8 @@
     "ingredients": { "pain_burger": 1, "colin": 100, "farine": 10, "oeuf": 1, "pain_de_mie": 1, "tomate": 0.5, "laitue": 0.25, "yaourt": 40, "moutarde": 5, "citron": 0.25, "huile_tournesol": 12 },
     "optional": ["moutarde", "citron"],
     "methods": [
-      { "with": ["plaques"], "time": 25, "steps": ["Décongeler le colin au frigo, puis bien le sécher.", "Le passer dans la farine, l'œuf battu et le pain de mie émietté.", "Le cuire à la poêle dans l'huile, 4 à 5 min par face, jusqu'à ce qu'il s'effeuille.", "Mélanger [le yaourt|moutarde=la moutarde|citron=le jus de citron].", "Garnir le pain à burger de sauce, laitue, tomate et poisson."] },
-      { "with": ["airfryer"], "time": 25, "steps": ["Décongeler le colin au frigo, puis bien le sécher.", "Le passer dans la farine, l'œuf battu et le pain de mie émietté.", "L'arroser d'huile et le cuire à l'airfryer 12 min à 190 °C, jusqu'à ce qu'il s'effeuille.", "Mélanger [le yaourt|moutarde=la moutarde|citron=le jus de citron].", "Garnir le pain à burger de sauce, laitue, tomate et poisson."] }
+      { "with": ["plaques"], "time": 25, "steps": ["La veille, mettre le colin à décongeler au frigo. Le jour même, bien le sécher.", "Le passer dans la farine, l'œuf battu et le pain de mie émietté.", "Le cuire à la poêle dans l'huile, 4 à 5 min par face, jusqu'à ce qu'il s'effeuille.", "Mélanger [le yaourt|moutarde=la moutarde|citron=le jus de citron].", "Garnir le pain à burger de sauce, laitue, tomate et poisson."] },
+      { "with": ["airfryer"], "time": 25, "steps": ["La veille, mettre le colin à décongeler au frigo. Le jour même, bien le sécher.", "Le passer dans la farine, l'œuf battu et le pain de mie émietté.", "L'arroser d'huile et le cuire à l'airfryer 12 min à 190 °C, jusqu'à ce qu'il s'effeuille.", "Mélanger [le yaourt|moutarde=la moutarde|citron=le jus de citron].", "Garnir le pain à burger de sauce, laitue, tomate et poisson."] }
     ],
     "plate": ["salade", "burger", "citron"]
   },
@@ -1276,8 +1276,8 @@
     "ingredients": { "aubergine": 1, "boeuf_hache": 115, "tomates_concassees": 150, "oignon": 0.5, "ail": 1, "cumin": 1, "yaourt": 80, "emmental": 25, "huile_olive": 10 },
     "optional": ["oignon", "ail", "cumin"],
     "methods": [
-      { "with": ["four", "plaques"], "time": 55, "steps": ["Préchauffer le four à 210 °C, puis cuire l'aubergine en rondelles huilées au four, 20 min.", "Dorer le bœuf à la poêle{oignon: avec l'oignon haché}, 6 min.", "Ajouter [les tomates|ail=l'ail|cumin=le cumin] et mijoter 10 min, jusqu'à ce que la viande soit cuite à cœur.", "Alterner aubergine et viande dans un plat, puis couvrir de yaourt salé et d'emmental.", "Gratiner au four 15 min."] },
-      { "with": ["airfryer", "plaques"], "time": 45, "steps": ["Cuire l'aubergine en rondelles huilées à l'airfryer, 14 min à 190 °C, en les retournant.", "Dorer le bœuf à la poêle{oignon: avec l'oignon haché}, 6 min.", "Ajouter [les tomates|ail=l'ail|cumin=le cumin] et mijoter 10 min, jusqu'à ce que la viande soit cuite à cœur.", "Alterner aubergine et viande dans un petit plat qui tient dans l'airfryer, puis couvrir de yaourt salé et d'emmental.", "Gratiner à l'airfryer 10 min à 180 °C."] }
+      { "with": ["four", "plaques"], "time": 55, "steps": ["Préchauffer le four à 210 °C, puis cuire l'aubergine en rondelles huilées au four, 20 min.", "Dorer le bœuf à la poêle{oignon: avec l'oignon haché}, 6 min.", "Ajouter [les tomates|ail=l'ail haché|cumin=le cumin] et mijoter 10 min, jusqu'à ce que la viande soit cuite à cœur.", "Alterner aubergine et viande dans un plat, puis couvrir de yaourt salé et d'emmental.", "Gratiner au four 15 min."] },
+      { "with": ["airfryer", "plaques"], "time": 45, "steps": ["Cuire l'aubergine en rondelles huilées à l'airfryer, 14 min à 190 °C, en les retournant.", "Dorer le bœuf à la poêle{oignon: avec l'oignon haché}, 6 min.", "Ajouter [les tomates|ail=l'ail haché|cumin=le cumin] et mijoter 10 min, jusqu'à ce que la viande soit cuite à cœur.", "Alterner aubergine et viande dans un petit plat qui tient dans l'airfryer, puis couvrir de yaourt salé et d'emmental.", "Gratiner à l'airfryer 10 min à 180 °C."] }
     ],
     "plate": ["gratin", "aubergine", "boeuf_bord", "rape"]
   },
@@ -1393,7 +1393,7 @@
     "ingredients": { "riz": 70, "crevettes": 100, "ananas": 110, "oeuf": 1, "petits_pois": 60, "sauce_soja": 15, "curry": 2, "huile_tournesol": 10 },
     "optional": ["curry"],
     "methods": [
-      { "with": ["plaques"], "time": 28, "steps": ["Cuire le riz dans de l'eau bouillante, puis l'égoutter et l'étaler pour qu'il sèche un peu.", "Cuire les crevettes et les petits pois surgelés dans la moitié de l'huile, 6 min, puis réserver.", "Brouiller l'œuf dans la poêle avec le reste d'huile.", "Ajouter le riz{curry: et le curry}, puis le faire sauter 3 min.", "Ajouter les crevettes, les petits pois, l'ananas égoutté et la sauce soja, puis chauffer 2 min."] }
+      { "with": ["plaques"], "time": 28, "steps": ["Cuire le riz dans de l'eau bouillante, puis l'égoutter et l'étaler pour qu'il sèche un peu.", "Cuire les crevettes et les petits pois surgelés dans la moitié de l'huile, 6 min, puis réserver.", "Brouiller l'œuf dans la poêle avec le reste d'huile.", "Ajouter le riz{curry: et le curry}, puis faire sauter 3 min.", "Ajouter les crevettes, les petits pois, l'ananas égoutté et la sauce soja, puis chauffer 2 min."] }
     ],
     "plate": ["riz", "pois", "brouilles", "ananas", "crevettes"]
   },
@@ -1446,7 +1446,7 @@
     "ingredients": { "lentilles_corail": 70, "lait_coco": 100, "riz": 50, "epinards": 150, "oignon": 0.5, "ail": 1, "curry": 4, "huile_tournesol": 5 },
     "optional": ["oignon", "ail"],
     "methods": [
-      { "with": ["plaques"], "time": 30, "steps": ["Faire revenir [le curry|oignon=l'oignon|ail=l'ail] dans l'huile, 3 min.", "Ajouter les lentilles rincées, le lait de coco et de l'eau, puis mijoter 8 min en remuant.", "Ajouter les épinards surgelés et cuire encore 10 min, en ajoutant de l'eau si besoin.", "Saler et servir avec le riz, cuit à part pendant ce temps."] }
+      { "with": ["plaques"], "time": 30, "steps": ["Faire revenir [le curry|oignon=l'oignon émincé|ail=l'ail haché] dans l'huile, 3 min.", "Ajouter les lentilles rincées, le lait de coco et de l'eau, puis mijoter 8 min en remuant.", "Ajouter les épinards surgelés et cuire encore 10 min, en ajoutant de l'eau si besoin.", "Saler et servir avec le riz, cuit à part pendant ce temps."] }
     ],
     "plate": ["riz", "sauce:corail", "epinards_brins"]
   },
@@ -1473,7 +1473,7 @@
     "id": "parmentier_colin_epinards", "name": "Parmentier de colin aux épinards",
     "ingredients": { "colin": 130, "pomme_de_terre": 300, "epinards": 150, "lait": 50, "beurre": 10, "emmental": 20 },
     "methods": [
-      { "with": ["plaques", "four"], "time": 45, "steps": ["Cuire les pommes de terre en morceaux à l'eau 20 min, puis les écraser avec le lait et le beurre.", "Cuire le colin et les épinards surgelés à la poêle, à couvert, 12 min, jusqu'à ce que le poisson s'effeuille.", "Découvrir pour évaporer l'eau, émietter le poisson et mélanger.", "Mettre dans un plat, couvrir de purée et d'emmental.", "Gratiner 12 min au four à 210 °C."] },
+      { "with": ["plaques", "four"], "time": 45, "steps": ["Préchauffer le four à 210 °C.", "Cuire les pommes de terre en morceaux à l'eau 20 min, puis les écraser avec le lait et le beurre.", "Cuire le colin et les épinards surgelés à la poêle, à couvert, 12 min, jusqu'à ce que le poisson s'effeuille.", "Découvrir pour évaporer l'eau, émietter le poisson et mélanger.", "Mettre dans un plat, couvrir de purée et d'emmental.", "Gratiner 12 min au four."] },
       { "with": ["plaques", "airfryer"], "time": 40, "steps": ["Cuire les pommes de terre en morceaux à l'eau 20 min, puis les écraser avec le lait et le beurre.", "Cuire le colin et les épinards surgelés à la poêle, à couvert, 12 min, jusqu'à ce que le poisson s'effeuille.", "Découvrir pour évaporer l'eau, émietter le poisson et mélanger.", "Mettre dans un petit plat qui tient dans l'airfryer, couvrir de purée et d'emmental.", "Gratiner à l'airfryer 8 min à 190 °C."] }
     ],
     "plate": ["gratin", "epinards", "colin", "rape"]
@@ -1678,7 +1678,7 @@
     "id": "banane_chocolat_chaude", "name": "Banane au chocolat", "slot": "collation",
     "ingredients": { "banane": 1, "chocolat": 25 },
     "methods": [
-      { "with": ["micro_ondes"], "time": 4, "steps": ["Couper la banane en deux dans la longueur, dans une assiette.", "Répartir le chocolat en petits morceaux dessus.", "Cuire 40 secondes au micro-ondes, jusqu'à ce que le chocolat soit fondu."] },
+      { "with": ["micro_ondes"], "time": 4, "steps": ["Éplucher la banane, la couper en deux dans la longueur et la poser dans une assiette.", "Répartir le chocolat en petits morceaux dessus.", "Cuire 40 secondes au micro-ondes, jusqu'à ce que le chocolat soit fondu."] },
       { "with": ["airfryer"], "time": 12, "steps": ["Fendre la banane dans sa peau, dans la longueur.", "Glisser le chocolat en morceaux dans la fente.", "Cuire à l'airfryer 8 min à 180 °C et manger à la cuillère."] },
       { "with": ["four"], "time": 25, "steps": ["Préchauffer le four à 200 °C.", "Fendre la banane dans sa peau et glisser le chocolat en morceaux dans la fente.", "Cuire 12 min au four et manger à la cuillère."] }
     ],

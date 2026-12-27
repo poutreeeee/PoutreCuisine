@@ -3,7 +3,7 @@ import { ArrowLeftRight, BookOpen, RefreshCw, Refrigerator, ShoppingBasket, Uten
 import { slotOf } from '../data/options.js'
 import { usePersistentState } from '../hooks/usePersistentState.js'
 import { recipeOf } from '../utils/catalog.js'
-import { dayOf } from '../utils/dates.js'
+import { dayOf, isPast } from '../utils/dates.js'
 import { summarize } from '../utils/planner.js'
 import { toLines, totalCost } from '../utils/shopping.js'
 import Book from './Book.jsx'
@@ -128,15 +128,24 @@ export default function Results({
   const announce = (notice) => setNotice({ budget: plan.budget, kitchen, ...notice })
   const isCurrent = lastNotice?.meals === plan.meals && lastNotice.budget === plan.budget && lastNotice.kitchen === kitchen
   const notice = isCurrent ? lastNotice : null
-  const replace = (index) => {
-    const { status, meals } = onReplace(index)
-    const done = `Remplacé par ${recipeOf(meals[index].recipeId).name}`
+  /** Remplace ces repas, qui ont le même plat. Le résultat s'affiche sur le premier. */
+  const replace = (...indexes) => {
+    const { status, meals } = onReplace(indexes)
+    const [index] = indexes
+    const names = [...new Set(indexes.map((i) => recipeOf(meals[i].recipeId).name))]
+    const done = `Remplacé par ${names.join(' et ')}`
     announce({
       index,
       meals,
       warning: status !== 'ok',
       text: REFUSALS[status] ?? (status === 'over' ? `${done}. C'est l'autre plat le moins cher, mais le total reste au-dessus du budget.` : done),
     })
+  }
+
+  /** Un plat écarté quitte tous les repas à venir. Ceux d'hier ont été mangés, et leurs courses faites. */
+  const ban = () => {
+    const places = plan.meals.flatMap(({ recipeId, day }, i) => (recipeId === openMeal.recipeId && !isPast(plan.start, day) ? [i] : []))
+    if (places.length > 0) replace(...places.toSorted((a, b) => (b === openIndex) - (a === openIndex)))
   }
 
   /** La fiche reste ouverte sur le même plat, à sa nouvelle place. */
@@ -228,7 +237,7 @@ export default function Results({
             note={again.length > 0 ? `Aussi prévu ${again.join(', ')} : cuisine tout en une fois si ça t'arrange.` : null}
             kitchen={kitchen}
             onChange={(changes) => onMeal(openIndex, changes)}
-            onBan={() => replace(openIndex)}
+            onBan={ban}
           >
             <button
               type="button"

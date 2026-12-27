@@ -248,16 +248,20 @@ function SheetBody({ leaving, onClose, openerId, label, children }) {
   // Il peut changer en route : un plat déplacé rend le focus à sa nouvelle place.
   const opener = useRef(openerId)
   opener.current = openerId
+  // À défaut de l'élément lui-même : le bloc où il se trouvait.
+  const around = useRef(null)
   const panelRef = useRef(null)
   // Geste en cours sur la poignée : { y, time, moved }.
   const drag = useRef(null)
 
   useEffect(() => {
     const dialog = ref.current
+    around.current = document.activeElement?.closest('[tabindex="-1"]')
     dialog.showModal()
     return () => {
       dialog.close()
-      document.getElementById(opener.current)?.focus({ preventScroll: true })
+      const target = document.getElementById(opener.current) ?? around.current
+      target?.focus({ preventScroll: true })
     }
   }, [])
 

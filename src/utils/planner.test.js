@@ -6,7 +6,7 @@ import { expandAvoid, ingredientById, methodName, recipeOf, recipes, writeStep }
 import { menuTarget } from './coach.js'
 import { improvise, usable } from './improvise.js'
 import { leftoversOf } from './leftovers.js'
-import { buildCart, cartCost, composeMenu, dayMacros, replaceMeal, slotTargets, summarize, swapMeals } from './planner.js'
+import { buildCart, cartCost, composeMenu, dayMacros, replaceMeal, replaceMeals, slotTargets, summarize, swapMeals } from './planner.js'
 import { seeded } from './random.js'
 import { cost, EVERYTHING, idsOf, kitchenOf, lidl, line, MAINS, meal, plate, toMeals } from './testing.js'
 
@@ -479,6 +479,18 @@ describe('replaceMeal', () => {
     expect(idsOf(replaceMeal({ ...request, rejected: pool.slice(0, -1) }))).toEqual([pool.at(-1)])
     // Toutes écartées : la plus ancienne revient.
     expect(idsOf(replaceMeal({ ...request, rejected: pool.slice(1) }))).toEqual([pool[1]])
+  })
+
+  it('retire un plat de plusieurs repas à la fois', () => {
+    const pool = lidl.pool('repas')
+    const meals = [pool[0], pool[1], pool[0]].map((id, day) => ({ ...meal(id, day + 1), day }))
+    const request = { meals, indexes: [2, 0], banned: [pool[0]], kitchen: lidl, slots: ['dejeuner'], random: seeded(3) }
+    const next = replaceMeals({ ...request, budget: 50000 })
+    expect(next.status).toBe('ok')
+    expect(idsOf(next)).not.toContain(pool[0])
+    expect(next.meals[1]).toBe(meals[1])
+    expect(next.meals.map((m) => [m.day, m.portions])).toEqual([[0, 1], [1, 2], [2, 3]])
+    expect(replaceMeals({ ...request, budget: cartCost(meals, lidl), filters: ['vegetarien'], indexes: [] })).toEqual({ status: 'ok', meals })
   })
 
   it('ne touche à rien si aucune alternative ne tient dans le budget', () => {

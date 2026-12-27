@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react'
 import { todayIso } from '../utils/dates.js'
 
-/** La date du jour, relue quand on revient sur l'app : elle peut rester ouverte toute la nuit. */
+// La demi-heure en cours : « 2026-12-27 25 ». L'écran se met à jour quand elle change, pas à chaque minute.
+const read = () => {
+  const now = new Date()
+  return `${todayIso()} ${now.getHours() * 2 + Math.floor(now.getMinutes() / 30)}`
+}
+
+/** La date du jour. L'app peut rester ouverte toute la nuit : le prochain repas suit l'heure, et le menu le jour. */
 export function useToday() {
-  const [today, setToday] = useState(todayIso)
+  const [now, setNow] = useState(read)
   useEffect(() => {
-    const read = () => document.visibilityState === 'visible' && setToday(todayIso())
-    document.addEventListener('visibilitychange', read)
-    return () => document.removeEventListener('visibilitychange', read)
+    const update = () => document.visibilityState === 'visible' && setNow(read())
+    document.addEventListener('visibilitychange', update)
+    const timer = setInterval(update, 60_000)
+    return () => {
+      document.removeEventListener('visibilitychange', update)
+      clearInterval(timer)
+    }
   }, [])
-  return today
+  return now.split(' ')[0]
 }
