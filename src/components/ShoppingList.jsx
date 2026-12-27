@@ -52,7 +52,7 @@ function CartTrack({ done, count }) {
 function Row({ line, checked, isCustom, onToggle, onEdit, editing, children }) {
   const { id, name, packs, cost, qty, ingredient } = line
   return (
-    <motion.li layout="position" initial={false} exit={{ opacity: 0, x: 60 }} transition={glide} className="bg-white">
+    <motion.li layout="position" initial={false} exit={{ opacity: 0, x: 60, transition: { duration: 0.2 } }} transition={glide} className="bg-white">
       <div className="flex items-center gap-2">
         <label className="relative flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2">
           <input type="checkbox" data-article checked={checked} onChange={onToggle} className="peer sr-only" />
@@ -280,7 +280,7 @@ export default function ShoppingList({
                 <span className="text-sm font-medium tabular-nums text-doux">{formatEuros(totalCost(group.lines))}</span>
               )}
             </h2>
-            <ul className="divide-y divide-trait overflow-clip rounded-2xl bg-white px-4">
+            <ul className="relative divide-y divide-trait overflow-clip rounded-2xl bg-white px-4">
               <AnimatePresence initial={false} mode="popLayout">
               {group.lines.map((line) => (
                 <Row

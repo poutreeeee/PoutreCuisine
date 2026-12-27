@@ -64,6 +64,14 @@ export default function App() {
   // Rouvrir l'app au magasin doit retomber directement sur la liste.
   useEffect(() => setLastView(view), [view, setLastView])
 
+  // Nouvel écran : le clavier et les lecteurs d'écran repartent du haut. Le bilan s'en charge, question par question.
+  const screenRef = useRef(null)
+  const shownView = useRef(view)
+  useEffect(() => {
+    if (shownView.current !== view && view !== 'bilan') screenRef.current.focus({ preventScroll: true })
+    shownView.current = view
+  }, [view])
+
   const needs = useMemo(() => needsFrom(nutrition, profile), [nutrition, profile])
   const extrasCents = extras.reduce((sum, e) => sum + (e.cents ?? 0), 0)
   // Un plan garde les goûts et les appareils avec lesquels il a été composé.
@@ -216,7 +224,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion={calm ? 'always' : 'never'}>
-      <motion.div key={view} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
+      <motion.div key={view} ref={screenRef} tabIndex={-1} className="outline-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
         {screens[view]()}
       </motion.div>
       <AnimatePresence>{composing && <Composing mode={prefs.mode} />}</AnimatePresence>

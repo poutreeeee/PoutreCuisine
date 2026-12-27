@@ -13,7 +13,7 @@ const STEPS = ['objectif', 'toi', 'mesures', 'activite', 'resultat']
 const slide = {
   enter: (way) => ({ x: way * 90, opacity: 0 }),
   rest: { x: 0, opacity: 1 },
-  leave: (way) => ({ x: way * -90, opacity: 0 }),
+  leave: (way) => ({ x: way * -90, opacity: 0, transition: { duration: 0.15 } }),
 }
 
 /** Trois silhouettes de courbe : la balance descend, reste, ou monte. */
@@ -107,14 +107,25 @@ export const MACRO_LOOK = [
   { key: 'fat', name: 'Lipides', color: 'bg-prune', kcal: 9 },
 ]
 
+/** Titre d'une question. Il prend le focus : les lecteurs d'écran repartent de là. */
+function Title({ children }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    ref.current.focus({ preventScroll: true })
+  }, [])
+  return (
+    <h1 ref={ref} tabIndex={-1} className="mb-6 font-display text-3xl leading-tight font-extrabold text-balance outline-none">
+      {children}
+    </h1>
+  )
+}
+
 function Result({ needs, profile }) {
   const isManual = needs.goal === undefined
   return (
     <div className="text-center">
-      <h1 tabIndex={-1} className="font-display text-3xl font-extrabold text-balance outline-none">
-        Voilà ce qu'il te faut chaque jour
-      </h1>
-      <div className="mt-6 flex justify-center">
+      <Title>Voilà ce qu'il te faut chaque jour</Title>
+      <div className="flex justify-center">
         <Ring percent={100} size={216} width={20} color="var(--color-etiquette)" track="rgb(255 255 255 / 0.14)">
           <span className="block font-display text-6xl leading-none font-extrabold tabular-nums">
             <CountUp to={needs.kcal} />
@@ -163,13 +174,10 @@ export default function Bilan({ step, profile: saved, nutrition, onStep, onBack,
   const [goals, setGoals] = useState({ kcal: nutrition.goalKcal ?? 2000, protein: nutrition.goalProtein ?? 100 })
   const lastStep = useRef(step)
   const way = step >= lastStep.current ? 1 : -1
-  const mainRef = useRef(null)
 
   useEffect(() => {
     lastStep.current = step
     window.scrollTo(0, 0)
-    // Les lecteurs d'écran repartent du titre de la nouvelle question.
-    mainRef.current.querySelector('[data-step="' + step + '"] h1')?.focus({ preventScroll: true })
   }, [step])
 
   const update = (changes) => setProfile((current) => ({ ...current, ...changes }))
@@ -179,16 +187,10 @@ export default function Bilan({ step, profile: saved, nutrition, onStep, onBack,
       ? withMacros({ kcal: goals.kcal, protein: goals.protein })
       : needsFrom({ source: 'bilan', goalKcal: null, goalProtein: null }, profile)
 
-  const title = (text) => (
-    <h1 tabIndex={-1} className="mb-6 font-display text-3xl leading-tight font-extrabold text-balance outline-none">
-      {text}
-    </h1>
-  )
-
   const screens = {
     objectif: () => (
       <>
-        {title('Quel est ton objectif ?')}
+        <Title>Quel est ton objectif ?</Title>
         <div className="flex flex-col gap-3">
           {GOALS.map(({ id, name }, i) => (
             <BigChoice
@@ -220,7 +222,7 @@ export default function Bilan({ step, profile: saved, nutrition, onStep, onBack,
     ),
     chiffres: () => (
       <>
-        {title('Tes objectifs par jour')}
+        <Title>Tes objectifs par jour</Title>
         <div className="flex flex-col gap-9">
           <Ruler label="Calories" unit="kcal" limits={GOAL_KCAL} step={50} major={10} value={goals.kcal} onChange={(kcal) => setGoals((g) => ({ ...g, kcal }))} />
           <Ruler label="Protéines" unit="g" limits={GOAL_PROTEIN} step={5} major={10} value={goals.protein} onChange={(protein) => setGoals((g) => ({ ...g, protein }))} />
@@ -229,7 +231,7 @@ export default function Bilan({ step, profile: saved, nutrition, onStep, onBack,
     ),
     toi: () => (
       <>
-        {title('Parle-moi de toi')}
+        <Title>Parle-moi de toi</Title>
         <Segmented dark label="Sexe, pour estimer ta dépense au repos" options={SEXES} value={profile.sex} onChange={(sex) => update({ sex })} className="mb-10 grid-cols-3" />
         <Ruler label="Âge" unit="ans" limits={AGE} value={profile.age} onChange={(age) => update({ age })} />
         <p className="mt-6 text-center text-sm text-pretty text-white/75">Le coach s'adresse aux adultes, à partir de 18 ans.</p>
@@ -237,7 +239,7 @@ export default function Bilan({ step, profile: saved, nutrition, onStep, onBack,
     ),
     mesures: () => (
       <>
-        {title('Ta taille et ton poids')}
+        <Title>Ta taille et ton poids</Title>
         <div className="flex flex-col gap-9">
           <Ruler label="Taille" unit="cm" limits={HEIGHT} value={profile.height} onChange={(height) => update({ height })} />
           <Ruler label="Poids" unit="kg" limits={WEIGHT} value={profile.weight} onChange={(weight) => update({ weight })} />
@@ -246,7 +248,7 @@ export default function Bilan({ step, profile: saved, nutrition, onStep, onBack,
     ),
     activite: () => (
       <>
-        {title('Tu bouges beaucoup ?')}
+        <Title>Tu bouges beaucoup ?</Title>
         <div className="flex flex-col gap-3">
           {ACTIVITIES.map(({ id, name, detail }, i) => (
             <BigChoice
@@ -279,7 +281,7 @@ export default function Bilan({ step, profile: saved, nutrition, onStep, onBack,
   }
 
   return (
-    <div ref={mainRef} className="sur-foret min-h-dvh overflow-x-clip bg-foret text-white">
+    <div className="sur-foret min-h-dvh overflow-x-clip bg-foret text-white">
       <div className="mx-auto flex min-h-dvh max-w-lg flex-col px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="flex items-center gap-3">
           <button type="button" aria-label="Retour" onClick={onBack} className="-ml-2 flex size-12 items-center justify-center rounded-full">
@@ -299,7 +301,7 @@ export default function Bilan({ step, profile: saved, nutrition, onStep, onBack,
 
         <div className="relative flex flex-1 flex-col justify-center py-7">
           <AnimatePresence mode="wait" initial={false} custom={way}>
-            <motion.div key={screen} data-step={step} custom={way} variants={slide} initial="enter" animate="rest" exit="leave" transition={{ ...glide, opacity: { duration: 0.16 } }}>
+            <motion.div key={screen} custom={way} variants={slide} initial="enter" animate="rest" exit="leave" transition={{ ...glide, opacity: { duration: 0.16 } }}>
               {screens[screen]()}
             </motion.div>
           </AnimatePresence>

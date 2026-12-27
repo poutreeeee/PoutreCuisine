@@ -34,7 +34,7 @@ export default function AvoidPicker({ avoid, count, onChange }) {
 
   return (
     <div>
-      <ul className="flex flex-wrap gap-2 empty:hidden">
+      <ul className="relative flex flex-wrap gap-2 empty:hidden">
         <AnimatePresence initial={false} mode="popLayout">
           {avoid.map((id) => (
             <motion.li key={id} layout initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={snap}>
