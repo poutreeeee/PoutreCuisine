@@ -20,7 +20,7 @@ function Meal({ id, meal, kitchen, showMacros, notice, onOpen, onReplace }) {
           <Plate key={meal.recipeId} recipeId={meal.recipeId} layers={kitchen.layersOf(meal.recipeId)} className="w-full animate-roule" />
         </div>
       </div>
-      <div className="relative w-[56%] py-5">
+      <div className="relative w-[56%] py-5 lg:w-[calc(100%-15.5rem)]">
         <p className="text-sm text-doux">{slotOf(meal.slot).name}</p>
         <h3 className="mt-1 font-display text-[1.4rem] leading-[1.08] font-bold text-balance">
           {/* Toute la ligne ouvre la recette ; « Changer » est posé par-dessus. */}

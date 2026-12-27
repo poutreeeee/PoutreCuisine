@@ -17,8 +17,9 @@ const FILTERS = [
   { id: 'vegetarien', name: 'Végétarien' },
   { id: 'proteine', name: 'Riche en protéines' },
 ]
-// Nombre de plats ajoutés chaque fois qu'on arrive en bas.
-const PAGE = 14
+// De quoi remplir un écran de téléphone d'abord, pour s'ouvrir vite ; la suite arrive en approchant du bas.
+const START = 7
+const PAGE = 6
 
 // Ce que l'on peut taper pour trouver une recette : son nom ou ses ingrédients.
 const words = new Map(recipes.map((r) => [r.id, plain([r.name, ...r.lines.map(({ id }) => ingredientById.get(id).name)].join(' '))]))
@@ -59,12 +60,12 @@ export default function Book({ kitchen, needs, slots, people, plan, onPlace }) {
     )
   }, [order, wanted, kind, filters, only, favorites, banned, kitchen])
 
-  const [count, setCount] = useState(PAGE)
+  const [count, setCount] = useState(START)
   const choice = `${wanted} ${kind} ${filters} ${only}`
   const [shownChoice, setShownChoice] = useState(choice)
   if (shownChoice !== choice) {
     setShownChoice(choice)
-    setCount(PAGE)
+    setCount(START)
   }
   const endRef = useRef(null)
   const hasMore = count < found.length

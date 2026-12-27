@@ -4,17 +4,18 @@ Application web mobile qui génère des repas et leur liste de courses sans dép
 
 ## Fonctions
 
-- **Jours et repas** : de 1 à 14 jours, avec petit-déjeuner, déjeuner, collation et dîner au choix.
+- **Jours et repas** : de 1 à 14 jours, à partir d'aujourd'hui, de demain ou de lundi, avec petit-déjeuner, déjeuner, collation et dîner au choix. Le menu porte les vrais jours et s'ouvre sur celui d'aujourd'hui. Deux repas peuvent s'échanger.
 - **Deux façons de composer** : selon le budget seul, ou avec le **coach**. Un bilan (objectif, âge, taille, poids, activité) donne les besoins du jour, puis l'app choisit les plats et règle chaque assiette au gramme. On peut aussi entrer directement ses calories et ses protéines.
 - **Façons de cuisiner** : plaques, four, airfryer, micro-ondes. Seules les recettes faisables avec les appareils cochés sont proposées, et la fiche recette adapte le temps et les étapes.
 - **Goûts** : aliments à éviter, un par un ou par famille, et filtres (riche en protéines, végétarien, rapide). Un ingrédient facultatif que l'on n'aime pas est retiré de la recette au lieu de l'écarter. Si un repas déjà prévu contient un aliment écarté ensuite, le menu le signale.
 - **Ton assiette** : dans une recette, on règle les protéines et les calories, et les quantités suivent. S'il y a du monde à table, une deuxième colonne donne le total à cuisiner.
 - **Frigo** : on coche ce que l'on a, et l'app propose les recettes possibles tout de suite, des plats inventés avec ces ingrédients, puis ceux auxquels il ne manque presque rien. Un plat peut prendre la place d'un repas du menu. Les ingrédients cochés sortent du budget et passent en premier dans les menus.
+- **Livre de recettes** : 193 plats à parcourir, avec recherche par nom ou par ingrédient et filtres. Un plat mis en **favori** revient plus souvent dans les menus, un plat **écarté** n'est plus proposé. Les plats du menu précédent passent après les autres.
 - **En cuisine** : toucher une durée dans une étape lance un minuteur, et l'écran reste allumé tant que la recette est ouverte.
 - **Prix corrigés** : toucher un prix dans la liste l'enregistre pour ce magasin ; il remplace l'estimation dans les plans suivants.
 - **Articles hors repas** (lessive, eau…) avec prix facultatif et rayon. Leur prix est compté dans le budget.
 - **Partage** par le menu du téléphone, ou copie de la liste.
-- **Réinitialiser la semaine** efface les repas, les articles ajoutés et les cases cochées, et garde les réglages, le bilan, les prix corrigés et le contenu du frigo.
+- **Finir ma semaine** : on coche ce qu'il reste des courses, qui va dans le frigo. Les repas, les articles ajoutés et les cases cochées sont ensuite effacés ; les réglages, le bilan, les favoris et les prix corrigés restent.
 - **Animations** : elles suivent le réglage de l'appareil, avec un interrupteur en bas de l'accueil.
 
 ## Lancer en local
