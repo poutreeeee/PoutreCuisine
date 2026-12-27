@@ -179,6 +179,10 @@ const SOUP = {
   skyr: ['#f3f0e8', '#ffffff'],
   miel: ['#e09a1a', '#f5bd45'],
   cacahuete: ['#a9713a', '#c78f54'],
+  corail: ['#dd7a34', '#f0974f'],
+  potiron: ['#e08a1f', '#f4a83c'],
+  chocolat: ['#4a2a1a', '#6b4028'],
+  pomme: ['#d9b765', '#ecd08a'],
 }
 
 const pool = (tools, variant) => (
@@ -200,6 +204,7 @@ const FOOD = {
   semoule: grains({ base: '#e8c263', light: '#f8dd92', dark: '#cc9f3d', count: 190 }),
   boulgour: grains({ base: '#bd8b48', light: '#dcb273', dark: '#94692f', count: 170, length: 1.6, width: 3.4 }),
   lentilles: grains({ base: '#6d5b30', light: '#9a874b', dark: '#4d3f20', width: 5.4 }),
+  quinoa: grains({ base: '#e3cf9d', light: '#f8ebc8', dark: '#c3a566', count: 180, length: 0.6, width: 3.2 }),
   penne: ({ dust }) => {
     const tubes = dust(34, 50, 15)
     return (
@@ -218,6 +223,18 @@ const FOOD = {
         <ellipse rx={10.5} ry={7} fill="#f7e2ab" />
         {line('M-5-4v8M0-5v10M5-4v8', '#e3c37c', 1.4)}
       </>
+    )),
+  galettes: () =>
+    [
+      [-24, -16],
+      [22, -8],
+      [-4, 24],
+    ].map(([cx, cy]) => (
+      <g key={cx} transform={`translate(${cx} ${cy})`}>
+        <circle r={29} fill="#d9c08c" />
+        <circle r={26} fill="#f4e6c4" />
+        {line('M-14-10h.1M-2-15h.1M11-9h.1M-17 4h.1M-6 0h.1M6 3h.1M17 4h.1M-9 14h.1M4 16h.1', '#dfc795', 5)}
+      </g>
     )),
   puree: ({ blob }) => (
     <>
@@ -383,6 +400,14 @@ const FOOD = {
         {line('M-5-7l5 11M4-7l4 9', '#a3611f', 2)}
       </>
     )),
+  porc: ({ scatter }) =>
+    scatter(7, 38, () => (
+      <>
+        <ellipse rx={15} ry={12} fill="#9c5a35" />
+        <ellipse rx={12} ry={9} fill="#eec3a6" />
+        {line('M-6-2q6-4 12 0', '#d9a283', 2)}
+      </>
+    )),
   nuggets: ({ scatter, blob }) =>
     scatter(7, 40, () => (
       <>
@@ -464,6 +489,8 @@ const FOOD = {
         <path d={blob(8.5, 0.16, 9)} fill="#fffdf5" />
       </>
     )),
+  fromage_frais: ({ scatter, blob, between }) =>
+    scatter(20, 26, (i) => <path d={blob(between(4.5, 7.5), 0.2, 8)} fill={['#ffffff', '#f6f2e4', '#ebe5d0'][i % 3]} />),
   chevre: slices(6, 12, '#d8d0b8', '#fffdf5', undefined, 42),
   rape: ({ dust }) => line(dust(34, 42, 9), '#fbdc78', 2.8),
 
@@ -535,6 +562,10 @@ const FOOD = {
     )),
   patate_douce: dice(15, 16, '#d96f22', '#f7a457', 50),
   pdt: dice(13, 18, '#d9a43a', '#f8dc85', 50),
+  potiron: dice(14, 16, '#d97a12', '#f9b04a', 50),
+  betterave: dice(14, 14, '#6d1238', '#a93264', 50),
+  chou: ({ scatter }) =>
+    scatter(30, 52, (i) => line('M-13 3Q-3-6 5 0T14-2', ['#e9f0cf', '#cfe0a3', '#f6f9e8'][i % 3], 3.6)),
   olives: ({ scatter }) =>
     scatter(9, 50, () => (
       <>
@@ -551,6 +582,30 @@ const FOOD = {
     </g>
   ),
   banane: slices(9, 11, '#e9c659', '#fdf1c0', (r) => line(`M${-r * 0.2} 0h.1M${r * 0.2} 1h.1M0 ${-r * 0.25}h.1`, '#c9a13b', 2), 46),
+  orange: slices(7, 14, '#ee8a1d', '#fbb03f', (r) => line(`M0 ${-r * 0.65}V${r * 0.65}M${-r * 0.56} ${-r * 0.32}L${r * 0.56} ${r * 0.32}M${-r * 0.56} ${r * 0.32}L${r * 0.56} ${-r * 0.32}`, '#fde0a6', 1.6), 46),
+  kiwi: slices(8, 13, '#7d5a2f', '#8fc04a', (r) => (
+    <>
+      <circle r={r * 0.3} fill="#eef3c8" />
+      {line(`M${r * 0.48} 0h.1M${-r * 0.48} 0h.1M0 ${r * 0.48}v.1M0 ${-r * 0.48}v.1M${r * 0.34} ${r * 0.34}h.1M${-r * 0.34} ${-r * 0.34}h.1M${r * 0.34} ${-r * 0.34}h.1M${-r * 0.34} ${r * 0.34}h.1`, '#2c3a17', 1.9)}
+    </>
+  ), 46),
+  poire: ({ scatter }) =>
+    scatter(7, 42, () => (
+      <>
+        <path d="M-19 5C-12-9 12-15 19-1C17 9-8 14-19 5Z" fill="#a9b43a" />
+        <path d="M-15 4C-9-6 10-11 15-1C13 6-6 10-15 4Z" fill="#fbf4d2" />
+        {line('M5-1l1 1M8 1l-1 1', '#7a4a22', 2)}
+      </>
+    )),
+  noix: ({ scatter, blob }) =>
+    scatter(9, 46, () => (
+      <>
+        <path d={blob(8.5, 0.22, 9)} fill="#9a6a38" />
+        {line('M-4-3q4-3 8 0M-4 3q4-3 8 0', '#d6a66a', 2)}
+      </>
+    )),
+  chocolat: ({ scatter }) =>
+    scatter(10, 44, (i) => <path d="M-7-4L6-5L8 4L-6 5Z" fill={i % 2 ? '#4a2a1a' : '#6b4028'} />),
   pomme: ({ scatter }) =>
     scatter(8, 44, () => (
       <>
