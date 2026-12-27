@@ -166,7 +166,7 @@ export default function ShoppingList({
     const position = boxes.indexOf(box)
     changeThenFocus(
       () => onToggle(line),
-      () => boxes[position + 1] ?? boxes[position - 1],
+      () => boxes[position + 1] ?? boxes[position - 1] ?? document.getElementById('liste-outils'),
     )
   }
 

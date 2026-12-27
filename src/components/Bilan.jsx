@@ -148,11 +148,13 @@ function Result({ needs, profile }) {
         <p className="mx-auto mt-5 max-w-prose text-pretty text-white/90">
           {profile.goal === 'perdre' && needs.goal === 'stable'
             ? `Pour ta taille, ton poids est déjà bas : le menu vise à le garder, pas à en perdre.`
-            : {
-                perdre: `Tu dépenses environ ${formatInteger(needs.spent)} kcal par jour. Le menu en apporte un peu moins, pour un rythme que tu peux tenir.`,
-                stable: `C'est à peu près ce que tu dépenses par jour, pour ${goalOf('stable').verb}.`,
-                muscle: `Tu dépenses environ ${formatInteger(needs.spent)} kcal par jour. Le menu en apporte un peu plus, avec assez de protéines.`,
-              }[needs.goal]}
+            : needs.kcal === GOAL_KCAL.max
+              ? `Tu dépenses environ ${formatInteger(needs.spent)} kcal par jour. L'app ne compose pas de menu au-delà de ${formatInteger(GOAL_KCAL.max)} kcal.`
+              : {
+                  perdre: `Tu dépenses environ ${formatInteger(needs.spent)} kcal par jour. Le menu en apporte un peu moins, pour un rythme que tu peux tenir.`,
+                  stable: `C'est à peu près ce que tu dépenses par jour, pour ${goalOf('stable').verb}.`,
+                  muscle: `Tu dépenses environ ${formatInteger(needs.spent)} kcal par jour. Le menu en apporte un peu plus, avec assez de protéines.`,
+                }[needs.goal]}
         </p>
       )}
       <p className="mx-auto mt-4 max-w-prose text-sm text-pretty text-white/75">

@@ -4,7 +4,7 @@
     "ingredients": { "spaghetti": 100, "boeuf_hache": 115, "tomates_concassees": 200, "oignon": 0.5, "ail": 1, "huile_tournesol": 10, "herbes": 1 },
     "optional": ["oignon", "ail", "herbes"],
     "methods": [
-      { "with": ["plaques"], "time": 30, "steps": ["Hacher et faire revenir dans l'huile [oignon=l'oignon|ail=l'ail], 3 min.", "Faire dorer le bœuf en l'émiettant.", "Verser [les tomates|herbes=les herbes], laisser mijoter 15 min.", "Cuire les spaghetti et les napper de sauce."] }
+      { "with": ["plaques"], "time": 30, "steps": ["Hacher et faire revenir dans l'huile [oignon=l'oignon|ail=l'ail], 3 min.", "Faire dorer le bœuf dans la poêle huilée en l'émiettant.", "Verser [les tomates|herbes=les herbes], laisser mijoter 15 min.", "Cuire les spaghetti et les napper de sauce."] }
     ],
     "plate": ["spaghetti", "sauce:tomate", "boeuf", "herbes"]
   },
@@ -21,7 +21,7 @@
     "ingredients": { "penne": 100, "thon": 112, "tomates_concassees": 200, "oignon": 0.5, "huile_tournesol": 10, "herbes": 1 },
     "optional": ["oignon", "herbes"],
     "methods": [
-      { "with": ["plaques"], "time": 15, "steps": ["Cuire les penne dans de l'eau salée.", "Faire revenir [oignon=l'oignon émincé] dans l'huile, 3 min.", "Verser [les tomates|herbes=les herbes] dans la poêle, laisser réduire 8 min.", "Incorporer le thon égoutté puis les pâtes."] }
+      { "with": ["plaques"], "time": 15, "steps": ["Cuire les penne dans de l'eau salée.", "Faire revenir [oignon=l'oignon émincé] dans l'huile, 3 min.", "Verser [les tomates|herbes=les herbes] dans la poêle huilée, laisser réduire 8 min.", "Incorporer le thon égoutté puis les pâtes."] }
     ],
     "plate": ["sauce:tomate", "penne", "thon", "herbes"]
   },
@@ -217,7 +217,7 @@
     "ingredients": { "haricots_rouges": 125, "mais": 70, "tomates_concassees": 200, "poivron": 0.5, "oignon": 0.5, "riz": 60, "cumin": 2, "huile_tournesol": 10 },
     "optional": ["oignon", "poivron"],
     "methods": [
-      { "with": ["plaques"], "time": 30, "steps": ["Faire revenir [oignon=l'oignon|poivron=le poivron] en dés dans l'huile, 5 min.", "Verser les tomates et le cumin, laisser mijoter 10 min.", "Ajouter les haricots et le maïs, cuire encore 8 min.", "Servir avec le riz, cuit à part pendant ce temps."] }
+      { "with": ["plaques"], "time": 30, "steps": ["Faire revenir [oignon=l'oignon|poivron=le poivron] en dés dans l'huile, 5 min.", "Verser les tomates et le cumin dans la poêle huilée, laisser mijoter 10 min.", "Ajouter les haricots et le maïs, cuire encore 8 min.", "Servir avec le riz, cuit à part pendant ce temps."] }
     ],
     "plate": ["riz", "sauce:tomate", "haricots", "mais", "poivron"]
   },
@@ -255,7 +255,7 @@
     "ingredients": { "oeuf": 2, "tomates_concassees": 200, "poivron": 0.5, "oignon": 0.5, "ail": 1, "paprika": 2, "pain_de_mie": 2, "huile_tournesol": 10 },
     "optional": ["oignon", "ail", "poivron"],
     "methods": [
-      { "with": ["plaques"], "time": 25, "steps": ["Émincer et faire revenir dans l'huile [oignon=l'oignon|ail=l'ail|poivron=le poivron], 6 min.", "Verser les tomates et le paprika dans la poêle, laisser épaissir 10 min.", "Creuser un puits par œuf, y casser les œufs, couvrir 5 min.", "Servir avec le pain grillé."] }
+      { "with": ["plaques"], "time": 25, "steps": ["Émincer et faire revenir dans l'huile [oignon=l'oignon|ail=l'ail|poivron=le poivron], 6 min.", "Verser les tomates et le paprika dans la poêle huilée, laisser épaissir 10 min.", "Creuser un puits par œuf, y casser les œufs, couvrir 5 min.", "Servir avec le pain grillé."] }
     ],
     "plate": ["soupe:tomate", "poivron", "oeuf", "herbes"]
   },
@@ -269,10 +269,10 @@
   },
   {
     "id": "tortilla_espagnole", "name": "Omelette aux pommes de terre",
-    "ingredients": { "oeuf": 3, "pomme_de_terre": 200, "oignon": 0.5, "huile_olive": 12, "laitue": 0.25, "vinaigre": 5 },
+    "ingredients": { "oeuf": 3, "pomme_de_terre": 200, "oignon": 0.5, "huile_olive": 12, "laitue": 0.25 },
     "optional": ["oignon", "laitue"],
     "methods": [
-      { "with": ["plaques"], "time": 30, "steps": ["Cuire [les pommes de terre en fines rondelles|oignon=l'oignon] à couvert dans l'huile, 15 min.", "Verser les œufs battus et salés.", "Cuire 5 min à feu doux, retourner à l'aide d'une assiette, cuire encore 3 min.", "{laitue:Servir avec la laitue et le vinaigre.}"] }
+      { "with": ["plaques"], "time": 30, "steps": ["Cuire [les pommes de terre en fines rondelles|oignon=l'oignon] à couvert dans l'huile, 15 min.", "Verser les œufs battus et salés.", "Cuire 5 min à feu doux, retourner à l'aide d'une assiette, cuire encore 3 min.", "{laitue:Servir avec la laitue.}"] }
     ],
     "plate": ["omelette", "pdt", "oignon", "herbes"]
   },

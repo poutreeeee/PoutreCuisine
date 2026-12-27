@@ -46,8 +46,8 @@ export default function RecipeSheet({ meal, plan, kitchen, notice, onChange, onR
       {without.length > 0 && <p className="mt-2 font-medium text-basilic">Adaptée à tes goûts : sans {without.join(', ')}.</p>}
       {again.length > 0 && (
         <p className="mt-2 text-pretty text-doux">
-          Aussi prévu {again.length > 1 ? 'les jours' : 'le jour'} {[again.slice(0, -1).join(', '), again.at(-1)].filter(Boolean).join(' et ')} : cuisine-le en
-          avance si ça t'arrange.
+          Aussi prévu {again.length > 1 ? 'les jours' : 'le jour'} {[again.slice(0, -1).join(', '), again.at(-1)].filter(Boolean).join(' et ')} : cuisine tout
+          en une fois si ça t'arrange.
         </p>
       )}
 

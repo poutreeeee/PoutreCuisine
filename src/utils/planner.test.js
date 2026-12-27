@@ -178,6 +178,31 @@ describe('cuisine', () => {
     }
   })
 
+  it('cite toujours les ingrédients obligatoires, même sans les facultatifs', () => {
+    const plain = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').replaceAll('œ', 'oe').toLowerCase()
+    for (const r of recipes.filter((x) => x.optional.length > 0)) {
+      const kitchen = kitchenOf('lidl', { avoid: r.optional })
+      for (const method of r.methods) {
+        const full = plain(lidl.stepsOf(method).join(' '))
+        const short = plain(kitchen.stepsOf(method).join(' '))
+        for (const { id } of kitchen.plateOf(r.id).lines) {
+          const stem = id.split('_')[0].slice(0, 5).replace(/s$/, '')
+          if (full.includes(stem)) expect(short, `${r.id} : ${id}`).toContain(stem)
+        }
+      }
+    }
+  })
+
+  it('garde les demi-fruits et demi-légumes', () => {
+    for (const r of recipes) {
+      for (const { id, qty } of r.lines) {
+        if (id !== 'pomme' && id !== 'tomate' && id !== 'avocat') continue
+        const half = lidl.plateOf(r.id, 0.5).lines.find((l) => l.id === id)
+        expect(half.qty, `${r.id} ${id}`).toBeCloseTo(Math.max(0.25, Math.round(qty * 2) / 4))
+      }
+    }
+  })
+
   it('ne demande pas une boîte de plus à cause d’un arrondi', () => {
     for (const [id, size, boxes] of [
       ['penne_thon_tomate', 1, 1],

@@ -59,7 +59,7 @@ function resize({ id, qty }, size) {
   if (WHOLE.has(id)) return Math.max(1, Math.round(wanted))
   // Deux boîtes de 112 g restent deux boîtes : 225 g en demanderaient une troisième.
   const packs = Math.round(wanted / pack.size) * pack.size
-  if (packs > 0 && Math.abs(packs - wanted) <= 2.5) return packs
+  if (isMeasured(unit) && packs > 0 && Math.abs(packs - wanted) <= 2.5) return packs
   if (!isMeasured(unit)) return Math.max(0.25, Math.round(wanted * 4) / 4)
   return wanted < 20 ? Math.max(1, Math.round(wanted)) : Math.round(wanted / 5) * 5
 }
