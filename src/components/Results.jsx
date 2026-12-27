@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { RefreshCw, Refrigerator, ShoppingBasket, Utensils } from 'lucide-react'
 import { slotOf } from '../data/options.js'
 import { usePersistentState } from '../hooks/usePersistentState.js'
@@ -104,6 +104,12 @@ export default function Results({
     shownTab.current = tab
     window.scrollTo(0, scrolls.current[tab] ?? 0)
   }, [tab])
+  // Plat du frigo mis au menu : on retrouve sa ligne en arrivant sur l'onglet.
+  const placed = useRef(null)
+  useEffect(() => {
+    if (placed.current !== null) document.getElementById(`repas-${placed.current}`)?.focus()
+    placed.current = null
+  }, [tab])
 
   // Repas ouvert en grand : son rang dans le plan.
   const [openIndex, setOpenIndex] = useState(null)
@@ -165,9 +171,11 @@ export default function Results({
           needs={plan.needs}
           slots={plan.slots}
           people={plan.people}
+          vegetarian={plan.filters.includes('vegetarien')}
           plan={plan}
           onPlace={(index, meal) => {
             onPlace(index, meal)
+            placed.current = index
             changeTab('meals')
           }}
         />

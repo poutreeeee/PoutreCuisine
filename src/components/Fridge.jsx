@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { STAPLES, slotOf } from '../data/options.js'
-import { ingredientById, recipeOf, recipes } from '../utils/catalog.js'
-import { formatInteger, plural } from '../utils/format.js'
+import { ingredientById, isVegetarian, recipeOf, recipes } from '../utils/catalog.js'
+import { formatInteger, listNames, plural } from '../utils/format.js'
 import { improvise } from '../utils/improvise.js'
 import { slotTargets } from '../utils/planner.js'
 import { Chip, Sheet } from './Controls.jsx'
@@ -11,7 +11,6 @@ import Plate from './Plate.jsx'
 import RecipeSheet from './RecipeSheet.jsx'
 
 const SUGGESTIONS = 12
-const lower = (text) => text.charAt(0).toLowerCase() + text.slice(1)
 
 function Dish({ recipeId, kitchen, missing = [], onOpen }) {
   const { name } = recipeOf(recipeId)
@@ -27,7 +26,7 @@ function Dish({ recipeId, kitchen, missing = [], onOpen }) {
           </span>
           {missing.length > 0 && (
             <span className="mt-0.5 block text-[0.95rem] text-pretty">
-              Il manque : {missing.map((id) => lower(ingredientById.get(id).name)).join(', ')}
+              Il manque : {listNames(missing.map((id) => ingredientById.get(id).name))}
             </span>
           )}
         </span>
@@ -78,7 +77,7 @@ function PlaceIn({ plan, recipeId, onPick }) {
  * Ce qu'on a déjà, et ce qu'on peut en faire : recettes possibles, plats improvisés, puis ce à quoi il
  * ne manque presque rien. `plan` et `onPlace` permettent de mettre un plat au menu.
  */
-export default function Fridge({ pantry, onStock, kitchen, needs, slots, people, plan = null, onPlace }) {
+export default function Fridge({ pantry, onStock, kitchen, needs, slots, people, vegetarian, plan = null, onPlace }) {
   const [picking, setPicking] = useState(false)
   const [turn, setTurn] = useState(0)
   const [more, setMore] = useState(1)
@@ -90,7 +89,7 @@ export default function Fridge({ pantry, onStock, kitchen, needs, slots, people,
 
   const { ready, almost } = useMemo(() => {
     const options = recipes
-      .filter((r) => kitchen.isPossible(r.id))
+      .filter((r) => kitchen.isPossible(r.id) && (r.vegetarian || !vegetarian))
       .map((r) => ({ id: r.id, missing: kitchen.missingOf(r.id), fresh: kitchen.freshOf(r.id) }))
     return {
       ready: options.filter((o) => o.missing.length === 0).toSorted((a, b) => b.fresh - a.fresh),
@@ -99,13 +98,13 @@ export default function Fridge({ pantry, onStock, kitchen, needs, slots, people,
         .filter((o) => o.missing.length > 0 && o.missing.length <= 2 && kitchen.plateOf({ recipeId: o.id }).lines.length > o.missing.length)
         .toSorted((a, b) => a.missing.length - b.missing.length || b.fresh - a.fresh),
     }
-  }, [kitchen])
+  }, [kitchen, vegetarian])
   const { ideas, hasOthers } = useMemo(() => {
-    const usable = pantry.filter((id) => !kitchen.isAvoided(id))
+    const usable = pantry.filter((id) => !kitchen.isAvoided(id) && (isVegetarian(id) || !vegetarian))
     const ideasAt = (n) => improvise(usable, { turn: n, perModel: 2 }).filter((id) => kitchen.isPossible(id)).slice(0, 6)
     const ideas = ideasAt(turn)
     return { ideas, hasOthers: ideasAt(turn + 1).some((id) => !ideas.includes(id)) }
-  }, [pantry, kitchen, turn])
+  }, [pantry, kitchen, vegetarian, turn])
 
   const open = (recipeId) => {
     const { kind } = recipeOf(recipeId)

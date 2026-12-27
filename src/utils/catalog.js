@@ -25,8 +25,7 @@ const macrosOfLines = (lines) =>
     }),
   )
 
-const isVegetarian = (lines) =>
-  lines.every(({ id }) => id !== 'parmesan' && !['porc', 'viande', 'poisson'].includes(ingredientById.get(id).family))
+export const isVegetarian = (id) => id !== 'parmesan' && !['porc', 'viande', 'poisson'].includes(ingredientById.get(id).family)
 
 // « Riche en protéines » : grammes par assiette, selon le moment de la journée.
 const PROTEIN_RICH = { repas: 30, petit_dejeuner: 18, collation: 10 }
@@ -54,7 +53,7 @@ function toRecipe(raw) {
     optional: raw.optional ?? [],
     methods: raw.methods.map((method) => ({ ...method, key: method.with.join('+') || 'froid' })),
     plate: raw.plate,
-    vegetarian: isVegetarian(lines),
+    vegetarian: lines.every(({ id }) => isVegetarian(id)),
     proteinRich: protein >= PROTEIN_RICH[kind],
     isImprovised: raw.isImprovised === true,
   }
@@ -174,9 +173,16 @@ export function createKitchen({
     return (possible.length > 0 ? possible : methods).toSorted((a, b) => a.time - b.time)
   }
 
+  /** Facultatif et évité : retiré de la recette. Le reste y est toujours écrit, même si on l'évite. */
+  const isRemoved = (recipe, id) => avoided.has(id) && recipe.optional.includes(id)
+  /** Ingrédients évités dont le plat ne peut pas se passer. */
+  const conflictsOf = (recipeId) => {
+    const recipe = recipeOf(recipeId)
+    return recipe.lines.map(({ id }) => id).filter((id) => avoided.has(id) && !isRemoved(recipe, id))
+  }
+
   const isPossible = (recipe) =>
-    recipe.methods.some((m) => m.with.every((id) => equipment.includes(id))) &&
-    recipe.lines.every(({ id }) => !avoided.has(id) || recipe.optional.includes(id))
+    recipe.methods.some((m) => m.with.every((id) => equipment.includes(id))) && conflictsOf(recipe.id).length === 0
 
   const TESTS = {
     proteine: (recipe) => recipe.proteinRich,
@@ -194,7 +200,7 @@ export function createKitchen({
     if (!plates.has(key)) {
       const recipe = recipeOf(recipeId)
       const lines = recipe.lines
-        .filter(({ id }) => !avoided.has(id))
+        .filter(({ id }) => !isRemoved(recipe, id))
         .map((line) => ({ id: line.id, qty: resize(line, factorOf(line.role, { size, protein })) }))
       const cents = lines.reduce((sum, { id, qty }) => sum + (qty / ingredientById.get(id).pack.size) * costOf(id), 0)
       plates.set(key, { lines, macros: macrosOfLines(lines), cents: Math.round(cents) })
@@ -206,7 +212,8 @@ export function createKitchen({
   /** Couches du dessin, sans ce qui a été retiré. Toujours le même tableau pour une même recette. */
   const layersOf = (recipeId) => {
     if (!drawings.has(recipeId)) {
-      drawings.set(recipeId, recipeOf(recipeId).plate.filter((layer) => !avoided.has(LAYER_INGREDIENT[layer] ?? layer)))
+      const recipe = recipeOf(recipeId)
+      drawings.set(recipeId, recipe.plate.filter((layer) => !isRemoved(recipe, LAYER_INGREDIENT[layer] ?? layer)))
     }
     return drawings.get(recipeId)
   }
@@ -215,7 +222,8 @@ export function createKitchen({
   /** Ce qu'apportent les protéines, les légumes et l'accompagnement d'une recette, et la plus grosse part de protéines possible. */
   const partsOf = (recipeId) => {
     if (!parts.has(recipeId)) {
-      const lines = recipeOf(recipeId).lines.filter(({ id }) => !avoided.has(id))
+      const recipe = recipeOf(recipeId)
+      const lines = recipe.lines.filter(({ id }) => !isRemoved(recipe, id))
       const of = (role) => lines.filter((line) => line.role === role)
       const main = of('proteine')
       parts.set(recipeId, {
@@ -303,7 +311,11 @@ export function createKitchen({
     /** Vrai si le plat a une source de protéines que l'on peut régler à part. */
     hasMain: (recipeId) => partsOf(recipeId).main.protein > 0,
     /** Ingrédients facultatifs retirés de la recette parce qu'il ne les aime pas. */
-    withoutOf: (recipeId) => recipeOf(recipeId).lines.filter(({ id }) => avoided.has(id)).map(({ id }) => id),
+    withoutOf: (recipeId) => {
+      const recipe = recipeOf(recipeId)
+      return recipe.lines.map(({ id }) => id).filter((id) => isRemoved(recipe, id))
+    },
+    conflictsOf,
     /** Quantités à cuisiner pour un repas : son assiette, puis une assiette ordinaire par autre convive. */
     linesOf: (meal) => {
       const { lines } = plateOf(meal)

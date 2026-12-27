@@ -55,6 +55,8 @@ export function useCountdown(endsAt) {
   const [seconds, setSeconds] = useState(left)
   useEffect(() => {
     setSeconds(left())
+    // Déjà fini quand on arrive sur cet écran : il a sonné ailleurs.
+    if (left() === 0) return
     const interval = setInterval(() => {
       const next = left()
       setSeconds(next)

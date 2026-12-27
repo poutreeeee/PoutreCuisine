@@ -316,7 +316,7 @@ export default function Home({
           className={`touche relative min-h-14 w-full overflow-hidden rounded-2xl text-lg font-semibold ${emptySlot ? 'bg-trait text-doux' : 'bg-basilic text-white'}`}
         >
           <span aria-live="polite">
-            {composing ? 'Je compose ton menu' : isCoach && !needs ? 'Commencer par mon bilan' : `Composer mes ${mealCount} repas`}
+            {composing ? 'Je compose ton menu' : isCoach && !needs ? 'Commencer par mon bilan' : mealCount === 1 ? 'Composer mon repas' : `Composer mes ${mealCount} repas`}
           </span>
           {composing && <span aria-hidden="true" className="absolute bottom-0 left-0 h-1.5 w-1/3 animate-attend rounded-full bg-etiquette" />}
         </button>

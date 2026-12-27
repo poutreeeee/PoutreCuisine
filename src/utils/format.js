@@ -3,6 +3,9 @@ const numberFormat = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }
 const integerFormat = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 
 export const formatEuros = (cents) => euroFormat.format(cents / 100)
+/** « le riz, l'ail » : noms d'ingrédients au fil d'une phrase. */
+export const listNames = (names) => names.map((name) => name.charAt(0).toLowerCase() + name.slice(1)).join(', ')
+
 /** Prix d'une assiette. Rien à payer : tous ses ingrédients sont déjà à la maison. */
 export const formatPlatePrice = (cents) => (cents === 0 ? 'tu as déjà tout' : formatEuros(cents))
 export const formatInteger = (n) => integerFormat.format(n)

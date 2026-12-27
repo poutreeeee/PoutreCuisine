@@ -194,9 +194,19 @@ describe('cuisine', () => {
     }
     expect(pool).toContain('spaghetti_bolognaise')
     expect(kitchen.withoutOf('spaghetti_bolognaise')).toEqual(['oignon'])
+    expect(kitchen.conflictsOf('spaghetti_bolognaise')).toEqual([])
     expect(pool).toContain('pizza_tortilla')
     expect(pool).not.toContain('omelette_champignons')
     expect(pool).not.toContain('salade_nicoise')
+  })
+
+  it('signale un aliment écarté après coup, sans le faire disparaître du plat', () => {
+    const kitchen = kitchenOf('lidl', { avoid: ['poulet', 'oignon'] })
+    expect(kitchen.conflictsOf('wraps_poulet')).toEqual(['poulet'])
+    expect(kitchen.withoutOf('wraps_poulet')).not.toContain('poulet')
+    expect(kitchen.plateOf({ recipeId: 'wraps_poulet' }).lines.map((l) => l.id)).toContain('poulet')
+    expect(kitchen.isPossible('wraps_poulet')).toBe(false)
+    expect(kitchen.pool('repas')).not.toContain('wraps_poulet')
   })
 
   it('écrit une étape avec ou sans ses ingrédients facultatifs', () => {
@@ -216,6 +226,8 @@ describe('cuisine', () => {
         expect(lidl.stepsOf(m).join(' '), r.id).not.toMatch(/[[\]{}|=]/)
         for (const [, id] of m.steps.join(' ').matchAll(/[{[|](\w+)[:=]/g)) expect(r.optional, r.id).toContain(id)
       }
+      // Un plat « aux noix » n'existe pas sans noix.
+      for (const id of r.optional) expect(r.name, r.id).not.toMatch(words[id] ?? new RegExp(`\\b${id}`, 'i'))
       const subsets = r.optional.reduce((sets, id) => [...sets, ...sets.map((s) => [...s, id])], [[]])
       for (const avoid of subsets) {
         const kitchen = kitchenOf('lidl', { avoid })

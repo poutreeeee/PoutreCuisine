@@ -755,9 +755,9 @@
   {
     "id": "salade_betterave_chevre", "name": "Salade betterave, chèvre et noix",
     "ingredients": { "quinoa": 60, "betterave": 150, "chevre": 60, "noix": 20, "pomme": 0.5, "huile_olive": 8, "vinaigre": 5 },
-    "optional": ["pomme", "noix"],
+    "optional": ["pomme"],
     "methods": [
-      { "with": ["plaques"], "time": 18, "steps": ["Rincer le quinoa, le cuire 12 min à l'eau bouillante, puis le passer sous l'eau froide.", "Couper [la betterave|le chèvre|pomme=la pomme] en morceaux.", "Mélanger avec le quinoa, l'huile et le vinaigre.", "Poivrer{noix: et parsemer de noix concassées}."] }
+      { "with": ["plaques"], "time": 18, "steps": ["Rincer le quinoa, le cuire 12 min à l'eau bouillante, puis le passer sous l'eau froide.", "Couper [la betterave|le chèvre|pomme=la pomme] en morceaux.", "Mélanger avec le quinoa, l'huile et le vinaigre.", "Poivrer et parsemer de noix concassées."] }
     ],
     "plate": ["quinoa", "betterave", "chevre", "noix", "herbes"]
   },
@@ -773,9 +773,9 @@
   {
     "id": "assiette_cottage_betterave", "name": "Assiette cottage, betterave et noix",
     "ingredients": { "cottage": 200, "betterave": 150, "noix": 15, "pain_de_mie": 3, "concombre": 0.25, "huile_olive": 5, "vinaigre": 5 },
-    "optional": ["noix", "concombre"],
+    "optional": ["concombre"],
     "methods": [
-      { "with": [], "time": 6, "steps": ["Couper [la betterave|concombre=le concombre] en dés.", "Les assaisonner d'huile et de vinaigre.", "Ajouter le cottage cheese et poivrer{noix:, puis parsemer de noix}.", "Servir avec le pain, grillé si tu as un grille-pain."] }
+      { "with": [], "time": 6, "steps": ["Couper [la betterave|concombre=le concombre] en dés.", "Les assaisonner d'huile et de vinaigre.", "Ajouter le cottage cheese et poivrer, puis parsemer de noix.", "Servir avec le pain, grillé si tu as un grille-pain."] }
     ],
     "plate": ["betterave", "concombre", "fromage_frais", "noix", "herbes"]
   },
@@ -799,9 +799,9 @@
   {
     "id": "penne_ricotta_epinards", "name": "Penne ricotta, épinards et citron",
     "ingredients": { "penne": 90, "ricotta": 100, "epinards": 150, "ail": 1, "citron": 0.25, "noix": 10 },
-    "optional": ["ail", "citron", "noix"],
+    "optional": ["ail", "noix"],
     "methods": [
-      { "with": ["plaques"], "time": 18, "steps": ["Cuire les penne dans de l'eau salée et garder un peu d'eau de cuisson.", "Chauffer les épinards surgelés{ail: avec l'ail haché}, 8 min.", "Ajouter la ricotta{citron:, le citron} et un peu d'eau de cuisson.", "Mélanger aux pâtes égouttées, poivrer{noix: et parsemer de noix}."] }
+      { "with": ["plaques"], "time": 18, "steps": ["Cuire les penne dans de l'eau salée et garder un peu d'eau de cuisson.", "Chauffer les épinards surgelés{ail: avec l'ail haché}, 8 min.", "Ajouter la ricotta, le citron et un peu d'eau de cuisson.", "Mélanger aux pâtes égouttées, poivrer{noix: et parsemer de noix}."] }
     ],
     "plate": ["penne", "epinards", "fromage_frais", "noix"]
   },
@@ -916,9 +916,9 @@
   {
     "id": "fromage_blanc_kiwi_noix", "name": "Fromage blanc, kiwi et noix", "slot": "petit_dejeuner",
     "ingredients": { "fromage_blanc": 250, "kiwi": 2, "flocons_avoine": 20, "noix": 12, "miel": 8 },
-    "optional": ["noix", "miel"],
+    "optional": ["miel"],
     "methods": [
-      { "with": [], "time": 5, "steps": ["Éplucher et couper le kiwi.", "Verser le fromage blanc dans un bol.", "Ajouter [le kiwi|les flocons|noix=les noix concassées|miel=le miel]."] }
+      { "with": [], "time": 5, "steps": ["Éplucher et couper le kiwi.", "Verser le fromage blanc dans un bol.", "Ajouter [le kiwi|les flocons|les noix concassées|miel=le miel]."] }
     ],
     "plate": ["bol:skyr", "avoine", "kiwi", "noix", "filet:miel"]
   },
@@ -933,9 +933,8 @@
   {
     "id": "tartines_ricotta_poire", "name": "Tartines ricotta, poire et miel", "slot": "petit_dejeuner",
     "ingredients": { "pain_de_mie": 3, "ricotta": 80, "poire": 1, "miel": 8 },
-    "optional": ["miel"],
     "methods": [
-      { "with": [], "time": 5, "steps": ["Griller le pain si tu as un grille-pain.", "Le tartiner de ricotta.", "Ajouter la poire en fines tranches{miel: et le miel}."] }
+      { "with": [], "time": 5, "steps": ["Griller le pain si tu as un grille-pain.", "Le tartiner de ricotta.", "Ajouter la poire en fines tranches et le miel."] }
     ],
     "plate": ["toast", "fromage_frais", "poire", "filet:miel"]
   },
@@ -1042,8 +1041,7 @@
   {
     "id": "fromage_blanc_compote", "name": "Fromage blanc, compote et amandes", "slot": "collation",
     "ingredients": { "fromage_blanc": 200, "compote": 100, "amandes": 10 },
-    "optional": ["amandes"],
-    "methods": [{ "with": [], "time": 2, "steps": ["Verser le fromage blanc dans un bol.", "Ajouter la compote{amandes: et les amandes}."] }],
+    "methods": [{ "with": [], "time": 2, "steps": ["Verser le fromage blanc dans un bol.", "Ajouter la compote et les amandes."] }],
     "plate": ["bol:skyr", "sauce:pomme", "amandes"]
   },
   {

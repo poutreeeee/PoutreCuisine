@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { slotOf } from '../data/options.js'
-import { recipeOf } from '../utils/catalog.js'
+import { ingredientById, recipeOf } from '../utils/catalog.js'
 import { menuTarget } from '../utils/coach.js'
-import { formatInteger, formatPlatePrice } from '../utils/format.js'
+import { formatInteger, formatPlatePrice, listNames } from '../utils/format.js'
 import { dayMacros } from '../utils/planner.js'
 import { isCalm, Switch } from './Controls.jsx'
 import Plate from './Plate.jsx'
@@ -11,6 +11,7 @@ import Plate from './Plate.jsx'
 function Meal({ id, meal, kitchen, showMacros, notice, onOpen, onReplace }) {
   const { name } = recipeOf(meal.recipeId)
   const { cents, macros } = kitchen.plateOf(meal)
+  const conflicts = kitchen.conflictsOf(meal.recipeId).map((id) => ingredientById.get(id).name)
   return (
     <li className="relative flex min-h-50 items-center border-t border-trait first:border-0 lg:min-h-64 lg:first:border-t">
       <div className="absolute -right-16 w-[min(62%,17rem)] lg:right-0 lg:w-56">
@@ -41,6 +42,7 @@ function Meal({ id, meal, kitchen, showMacros, notice, onOpen, onReplace }) {
           )}
           <span className="whitespace-nowrap">{kitchen.methodOf(meal).time} min</span>, <span className="whitespace-nowrap">{formatPlatePrice(cents)}</span>
         </p>
+        {conflicts.length > 0 && <p className="mt-2 text-sm font-semibold text-pretty text-alerte">Tu évites : {listNames(conflicts)}</p>}
         <button
           type="button"
           aria-label={`Changer ${name}`}
@@ -88,6 +90,8 @@ export default function Menu({ plan, kitchen, day, setDay, showMacros, onShowMac
   }, [])
 
   useEffect(() => {
+    // Jour changé d'ailleurs que d'ici : la page suit.
+    if (heading.current === null && Math.round(pagesRef.current.scrollLeft / pagesRef.current.clientWidth) !== day) slideTo(day, 'instant')
     // Centre le jour choisi dans la bande, sans faire défiler la page.
     const strip = stripRef.current
     const pill = strip.children[day]
@@ -146,7 +150,7 @@ export default function Menu({ plan, kitchen, day, setDay, showMacros, onShowMac
             {/* Les jours voisins sont prêts avant le geste, les autres attendent leur tour. */}
             {Math.abs(d - day) <= 1 && (
               <>
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 pt-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 pt-2 lg:pb-3">
                   <h2 className="font-display text-3xl font-extrabold">Jour {d + 1}</h2>
                   {target && <DayTotal macros={dayMacros(plan.meals, d, kitchen)} target={target} />}
                 </div>

@@ -80,8 +80,10 @@ export default function App() {
 
   const needs = useMemo(() => needsFrom(nutrition, profile), [nutrition, profile])
   const extrasCents = extras.reduce((sum, e) => sum + (e.cents ?? 0), 0)
-  // Un plan garde les goûts et les appareils avec lesquels il a été composé.
-  const { storeId, avoid, equipment } = view === 'plan' ? plan : prefs
+  // Un plan garde le magasin, les appareils et les goûts avec lesquels il a été composé. Un aliment écarté
+  // depuis compte aussi : ce peut être une allergie.
+  const { storeId, equipment } = view === 'plan' ? plan : prefs
+  const avoid = useMemo(() => (view === 'plan' ? [...new Set([...plan.avoid, ...prefs.avoid])] : prefs.avoid), [view, plan, prefs.avoid])
   const kitchen = useMemo(
     () => createKitchen({ storeId, customPrices, pantry, avoid, equipment }),
     [storeId, customPrices, pantry, avoid, equipment],
@@ -102,14 +104,18 @@ export default function App() {
     busy.current = true
     setComposing(true)
     const request = { ...prefs, needs: prefs.mode === 'coach' ? needs : null }
-    const result = await compose({
-      ...searchOptions(request),
-      days: request.days,
-      people: request.people,
-      kitchen: { storeId, avoid, equipment, customPrices, pantry },
-    })
-    busy.current = false
-    setComposing(false)
+    let result
+    try {
+      result = await compose({
+        ...searchOptions(request),
+        days: request.days,
+        people: request.people,
+        kitchen: { storeId, avoid, equipment, customPrices, pantry },
+      })
+    } finally {
+      busy.current = false
+      setComposing(false)
+    }
     if (result.status === 'empty') return
     setPlan({ ...request, meals: result.meals, minCost: result.minCost ?? null, rejected: [] })
     // Les articles ajoutés à la main restent dans la liste, avec leur case.
@@ -222,8 +228,8 @@ export default function App() {
           needs={prefs.mode === 'coach' ? needs : null}
           slots={prefs.slots}
           people={prefs.people}
+          vegetarian={prefs.filters.includes('vegetarien')}
         />
-        <TimerPill className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20" />
       </div>
     ),
     bilan: () => (
@@ -254,6 +260,8 @@ export default function App() {
       <div key={view} ref={screenRef} tabIndex={-1} className={`outline-none ${firstView.current ? '' : 'animate-voile'}`}>
         {screens[view]()}
       </div>
+      {/* Le plan pose le minuteur au-dessus de ses onglets ; ailleurs, le bas de l'écran est pris par les boutons. */}
+      {view !== 'plan' && <TimerPill className="fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-20" />}
     </TimerProvider>
   )
 }

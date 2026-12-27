@@ -3,12 +3,10 @@ import { Minus, Plus } from 'lucide-react'
 import { PORTIONS } from '../data/options.js'
 import { useAwake, useTimer } from '../hooks/useTimer.jsx'
 import { ingredientById, methodName, recipeOf } from '../utils/catalog.js'
-import { formatInteger, formatPlatePrice, formatQty, plural } from '../utils/format.js'
+import { formatInteger, formatPlatePrice, formatQty, listNames, plural } from '../utils/format.js'
 import { FOCUS_RING, Rolling, StepButton, Stepper } from './Controls.jsx'
 import Plate from './Plate.jsx'
 import TimerPill from './TimerPill.jsx'
-
-const lower = (name) => name.charAt(0).toLowerCase() + name.slice(1)
 
 /** Un des deux réglages de l'assiette : « − 40 + ». */
 function Dial({ label, value, unit, less, more }) {
@@ -77,7 +75,9 @@ export default function RecipeSheet({ meal, context, note, kitchen, onChange, ch
   const { lines, macros, cents } = kitchen.plateOf(meal)
   const isShared = meal.portions > 1
   const all = kitchen.linesOf(meal)
-  const without = kitchen.withoutOf(meal.recipeId).map((id) => lower(ingredientById.get(id).name))
+  const namesOf = (ids) => listNames(ids.map((id) => ingredientById.get(id).name))
+  const without = kitchen.withoutOf(meal.recipeId)
+  const conflicts = kitchen.conflictsOf(meal.recipeId)
   const move = (key, way) => {
     const next = kitchen.step(meal, key, way)
     return next && (() => onChange(next))
@@ -94,7 +94,8 @@ export default function RecipeSheet({ meal, context, note, kitchen, onChange, ch
         <span>{method.time} min</span>
         <span>{formatPlatePrice(cents)}</span>
       </p>
-      {without.length > 0 && <p className="mt-2 text-basilic">Adapté à tes goûts : sans {without.join(', ')}.</p>}
+      {conflicts.length > 0 && <p className="mt-2 font-semibold text-alerte">Ce plat contient ce que tu évites : {namesOf(conflicts)}.</p>}
+      {without.length > 0 && <p className="mt-2 text-basilic">Adapté à tes goûts : sans {namesOf(without)}.</p>}
       {note && <p className="mt-2 text-pretty text-doux">{note}</p>}
 
       <section aria-label="Ton assiette" className="mt-6 flex flex-wrap gap-x-4 gap-y-5 border-y border-trait py-4">
