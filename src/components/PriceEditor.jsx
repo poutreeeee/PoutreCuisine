@@ -21,12 +21,12 @@ export default function PriceEditor({ label, cents, optional = false, onSave, on
   }
 
   return (
-    <form onSubmit={submit} onKeyDown={(e) => e.key === 'Escape' && onCancel()} className="mb-3 rounded-lg bg-fond p-3">
+    <form onSubmit={submit} onKeyDown={(e) => e.key === 'Escape' && onCancel()} className="mb-3 rounded-2xl bg-creux p-4">
       <label htmlFor={inputId} className="mb-1.5 block text-sm font-medium">
         {label}
       </label>
       <div className="flex gap-2">
-        <div className="flex min-w-0 flex-1 items-center rounded-lg border-2 border-trait bg-white px-3 focus-within:border-basilic">
+        <div className="flex min-w-0 flex-1 items-center rounded-xl bg-fond px-3 focus-within:outline-3 focus-within:outline-basilic">
           <input
             id={inputId}
             type="text"
@@ -45,7 +45,7 @@ export default function PriceEditor({ label, cents, optional = false, onSave, on
           />
           <span aria-hidden="true">€</span>
         </div>
-        <button type="submit" className="min-h-12 rounded-lg bg-basilic px-4 font-semibold text-white active:bg-encre">
+        <button type="submit" className="touche min-h-12 rounded-xl bg-basilic px-4 font-semibold text-white">
           Enregistrer
         </button>
       </div>

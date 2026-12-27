@@ -1,10 +1,10 @@
 import ingredients from '../data/ingredients.json'
-import { SIZE, SLOTS, slotOf } from '../data/options.js'
-import { ingredientById, recipeById, sumMacros } from './catalog.js'
+import { SLOTS, slotOf } from '../data/options.js'
+import { ingredientById, recipeOf, recipes, sumMacros } from './catalog.js'
 import { slotShares } from './coach.js'
 
-// Un repas du plan est { day, slot, recipeId, portions, size } :
-// `portions` compte les convives, `size` la taille de l'assiette de l'utilisateur (1 = ordinaire).
+// Un repas du plan est { day, slot, recipeId, portions, size, protein } : `portions` compte les convives ;
+// `size` et `protein` règlent l'assiette de l'utilisateur (voir plateOf), les autres en ont une ordinaire.
 
 // La marge absorbe les erreurs de virgule flottante (0,1 + 0,2 > 0,3).
 const packsNeeded = (qty, size) => Math.ceil(qty / size - 1e-9)
@@ -35,21 +35,20 @@ export function buildCart(meals, kitchen) {
 export const cartCost = (meals, kitchen) => buildCart(meals, kitchen).total
 
 /** Prix de ce qui est mangé pendant un repas, tous convives compris. */
-const eatenCents = ({ recipeId, portions, size }, kitchen) =>
-  kitchen.plateOf(recipeId, size).cents + kitchen.plateOf(recipeId).cents * (portions - 1)
+const eatenCents = (meal, kitchen) =>
+  kitchen.plateOf(meal).cents + kitchen.plateOf({ recipeId: meal.recipeId }).cents * (meal.portions - 1)
 
 export function summarize(meals, kitchen) {
   const { items, stock, total } = buildCart(meals, kitchen)
-  const portions = meals.reduce((sum, m) => sum + m.portions, 0)
+  const plates = meals.reduce((sum, m) => sum + m.portions, 0)
   const eaten = meals.reduce((sum, meal) => sum + eatenCents(meal, kitchen), 0)
   const separate = meals.reduce((sum, meal) => sum + cartCost([meal], kitchen), 0)
   return {
     items,
     stock,
     total,
-    portions,
-    // Même calcul que le prix affiché sur chaque recette : la moyenne tombe juste avec les cartes.
-    perPortion: Math.round(eaten / portions),
+    // Même calcul que le prix affiché sur chaque plat : la moyenne tombe juste avec eux.
+    perPlate: Math.round(eaten / plates),
     // Le reste du ticket paie la fin des paquets, qui servira plus tard.
     leftovers: Math.max(0, total - eaten),
     // Ce que coûteraient les mêmes repas si on faisait les courses recette par recette.
@@ -59,23 +58,26 @@ export function summarize(meals, kitchen) {
 
 /** Ce que mange l'utilisateur chaque jour. */
 export const dayMacros = (meals, day, kitchen) =>
-  sumMacros(meals.filter((m) => m.day === day).map((m) => ({ macros: kitchen.plateOf(m.recipeId, m.size).macros })))
+  sumMacros(meals.filter((m) => m.day === day).map((m) => ({ macros: kitchen.plateOf(m).macros })))
 
 /** Fois où une recette peut servir : deux pour un plat (on cuisine en double), trois au petit-déjeuner et en collation. */
 const repeatLimit = (kind, poolSize, count) => Math.max(kind === 'repas' ? 2 : 3, Math.ceil(count / poolSize))
-// Coût d'un plat qui revient : assez pour l'éviter, sauf si le budget est serré.
-const REPEAT_POINTS = 6
+// Coût d'un plat qui revient : assez pour l'éviter, sauf si le budget est serré. Le matin, ça gêne moins.
+const REPEAT_POINTS = { repas: 6, petit_dejeuner: 2, collation: 2 }
 
 const COMFORT = { day: 0.03, kcal: 0.1, protein: 0.15 }
 const ingredientIndex = new Map(ingredients.map((ingredient, i) => [ingredient.id, i]))
 const packSizes = ingredients.map((i) => i.pack.size)
-const recipeIndex = new Map([...recipeById.keys()].map((id, i) => [id, i]))
-const SIZES = Array.from({ length: (SIZE.max - SIZE.min) / SIZE.step + 1 }, (_, i) => SIZE.min + i * SIZE.step)
+const recipeIndex = new Map(recipes.map(({ id }, i) => [id, i]))
 const MAIN_PROTEINS = ['viande', 'poisson', 'porc']
+const ORDINARY = { size: 1, protein: 1 }
+// Assiettes essayées avec le coach, en parts des calories et des protéines du repas : celle qui tombe
+// juste, puis d'autres un peu à côté, pour qu'un repas rattrape l'autre ou que le budget tienne.
+const VARIANTS = [[1, 1], [0.88, 1], [1.12, 1], [1, 0.85], [1, 1.15], [0.8, 0.8], [1.2, 1.2]]
 
 /** L'aliment qui donne son caractère au plat, pour ne pas servir deux fois du poulet le même jour. */
 const baseOf = (recipeId) =>
-  recipeById.get(recipeId).lines.find(({ id }) => MAIN_PROTEINS.includes(ingredientById.get(id).family))?.id ?? null
+  recipeOf(recipeId).lines.find(({ id }) => MAIN_PROTEINS.includes(ingredientById.get(id).family))?.id ?? null
 
 const pick = (list, random) => list[Math.floor(random() * list.length)]
 
@@ -99,28 +101,36 @@ export const isCovered = ({ kcal, protein }, target) =>
   kcal <= target.kcal * (1 + COMFORT.kcal) &&
   protein >= target.protein * (1 - COMFORT.protein)
 
+/** Ce que chaque repas choisi doit apporter à l'utilisateur : { moment: { kcal, protein } }. */
+export function slotTargets(needs, slots) {
+  return Object.fromEntries(
+    Object.entries(slotShares(slots)).map(([slot, share]) => [slot, { kcal: needs.kcal * share, protein: needs.protein * share }]),
+  )
+}
+
+const sumTargets = (targets) =>
+  Object.values(targets).reduce((sum, t) => ({ kcal: sum.kcal + t.kcal, protein: sum.protein + t.protein }), { kcal: 0, protein: 0 })
+
 /**
  * Le plan en cours de composition. Chaque échange met à jour le panier, les journées et
  * les répétitions sans tout recalculer, pour en essayer des milliers en un instant.
  */
-function createDraft({ positions, people, kitchen, needs, slots, bundles, taste }) {
+function createDraft({ positions, people, kitchen, targets, taste }) {
   const prices = ingredients.map((i) => kitchen.costOf(i.id))
   const quantities = new Float64Array(ingredients.length)
-  const shares = slotShares(slots)
-  const covered = positions.filter((p) => p.day === 0).reduce((sum, p) => sum + shares[p.slot], 0)
-  const target = needs && { kcal: needs.kcal * covered, protein: needs.protein * covered }
+  const target = targets && sumTargets(targets)
   const dayCount = positions.at(-1).day + 1
   const days = Array.from({ length: dayCount }, () => ({ kcal: 0, protein: 0, fat: 0 }))
   const dayScore = new Float64Array(dayCount)
-  const used = new Int16Array(recipeById.size)
+  const used = new Int16Array(recipes.length)
   const picks = positions.map(() => null)
   const mains = positions.map((p, i) => ({ ...p, i })).filter((p) => p.kind === 'repas')
   const rivals = positions.map((p, i) =>
     p.kind === 'repas' ? mains.filter((o) => o.i !== i && Math.abs(o.day - p.day) <= 1).map((o) => ({ i: o.i, sameDay: o.day === p.day })) : [],
   )
 
-  // `nutrition` : écart aux besoins ; `variety` : répétitions, envies et tailles d'assiette.
-  const draft = { total: 0, eaten: 0, nutrition: 0, variety: 0, picks, used, days, target, shares }
+  // `nutrition` : écart des journées aux besoins ; `variety` : répétitions, envies et assiettes à côté de leur part.
+  const draft = { total: 0, eaten: 0, nutrition: 0, variety: 0, picks, used }
 
   /** Le même plat deux fois le même jour ou deux jours de suite, ou la même viande midi et soir. */
   const clash = (i) => {
@@ -135,16 +145,19 @@ function createDraft({ positions, people, kitchen, needs, slots, bundles, taste 
     return points
   }
   const own = (i) => {
-    const { r, size, kcal } = picks[i]
-    const wanted = target ? needs.kcal * shares[positions[i].slot] : 0
-    const slotGap = target ? Math.max(0, Math.abs(kcal - wanted) / wanted - 0.25) * 3 : 0
-    return taste[r] + slotGap + 0.4 * Math.abs(size - 1)
+    const { r, kcal, protein, plate } = picks[i]
+    if (!target) return taste[r]
+    const wanted = targets[positions[i].slot]
+    const kcalGap = Math.abs(kcal / wanted.kcal - 1)
+    const proteinGap = Math.max(0, 1 - protein / wanted.protein)
+    // Trois œufs dans une pâte à crêpes pour un : le compte y est, mais ce n'est plus le même plat.
+    const twist = Math.max(plate.protein / plate.size, plate.size / plate.protein)
+    return taste[r] + 6 * Math.max(0, kcalGap - 0.1) + 8 * Math.max(0, proteinGap - 0.1) + 1.5 * Math.max(0, twist - 1.6)
   }
-  const repeats = (i) => (positions[i].kind === 'repas' ? REPEAT_POINTS * (used[picks[i].r] - 1) : 0)
+  const repeats = (i) => REPEAT_POINTS[positions[i].kind] * (used[picks[i].r] - 1)
 
   const change = (i, sign) => {
     const bundle = picks[i]
-    const day = positions[i].day
     for (let k = 0; k < bundle.ids.length; k++) {
       const id = bundle.ids[k]
       if (prices[id] === 0) continue
@@ -156,7 +169,7 @@ function createDraft({ positions, people, kitchen, needs, slots, bundles, taste 
     draft.eaten += sign * bundle.eaten
     used[bundle.r] += sign
     if (target) {
-      const macros = days[day]
+      const macros = days[positions[i].day]
       macros.kcal += sign * bundle.kcal
       macros.protein += sign * bundle.protein
       macros.fat += sign * bundle.fat
@@ -180,42 +193,32 @@ function createDraft({ positions, people, kitchen, needs, slots, bundles, taste 
     rescoreDay(positions[i].day)
   }
   draft.isCovered = () => !target || days.every((day) => isCovered(day, target))
-  draft.toMeals = () =>
-    picks.map(({ id, size }, i) => ({ day: positions[i].day, slot: positions[i].slot, recipeId: id, portions: people, size }))
-  /** Taille d'assiette qui approche le mieux les calories de ce repas. */
-  draft.fit = (recipeId, slot) => {
-    const sizes = bundles.get(recipeId)
-    if (!target) return sizes[0]
-    const wanted = needs.kcal * shares[slot]
-    return sizes.reduce((a, b) => (Math.abs(b.kcal - wanted) < Math.abs(a.kcal - wanted) ? b : a))
-  }
+  draft.toMeals = () => picks.map(({ id, plate }, i) => ({ day: positions[i].day, slot: positions[i].slot, recipeId: id, portions: people, ...plate }))
   return draft
 }
 
-/** Une recette dans chaque taille d'assiette, prête à être posée dans le brouillon. */
-function toBundles(recipeId, people, kitchen, sizes) {
-  return sizes.map((size, s) => {
-    const lines = kitchen.linesOf({ recipeId, portions: people, size })
-    const { kcal, protein, fat } = kitchen.plateOf(recipeId, size).macros
-    return {
-      id: recipeId,
-      r: recipeIndex.get(recipeId),
-      s,
-      size,
-      base: baseOf(recipeId),
-      ids: lines.map((l) => ingredientIndex.get(l.id)),
-      qty: lines.map((l) => l.qty),
-      eaten: eatenCents({ recipeId, portions: people, size }, kitchen),
-      kcal,
-      protein,
-      fat,
-    }
-  })
+/** Une recette dans une assiette donnée ({ size, protein }), prête à être posée dans le brouillon. */
+function toBundle(recipeId, plate, people, kitchen) {
+  const meal = { recipeId, portions: people, ...plate }
+  const lines = kitchen.linesOf(meal)
+  const { kcal, protein, fat } = kitchen.plateOf(meal).macros
+  return {
+    id: recipeId,
+    r: recipeIndex.get(recipeId),
+    plate,
+    base: baseOf(recipeId),
+    ids: lines.map((l) => ingredientIndex.get(l.id)),
+    qty: lines.map((l) => l.qty),
+    eaten: eatenCents(meal, kitchen),
+    kcal,
+    protein,
+    fat,
+  }
 }
 
 /**
  * Compose un menu sur `days` jours pour les repas `slots`, sans dépasser `budget` (centimes).
- * Avec `needs` (calories et protéines par jour), chaque journée vise aussi ces besoins.
+ * Avec `needs` (calories et protéines par jour), chaque assiette est réglée sur la part de son repas.
  *
  * On part d'un tirage au hasard, puis on essaie des milliers d'échanges en acceptant de moins
  * en moins ceux qui dégradent le menu (recuit simulé), avant de finir par les seuls échanges utiles.
@@ -234,23 +237,36 @@ export function composeMenu({ days, slots, people = 1, budget, kitchen, filters 
     limits[kind] = repeatLimit(kind, pools[kind].length, positions.filter((p) => p.kind === kind).length)
   }
 
-  const ids = [...new Set(Object.values(pools).flat())]
-  const bundles = new Map(ids.map((id) => [id, toBundles(id, people, kitchen, needs ? SIZES : [1])]))
-  // L'envie du moment : elle change à chaque tirage, pour que les menus varient.
-  const taste = new Float64Array(recipeById.size)
-  for (const id of ids) {
-    const { macros, cents } = kitchen.plateOf(id)
+  const targets = needs && slotTargets(needs, slots)
+  const known = new Map()
+  /** Les assiettes possibles d'une recette à ce moment de la journée ; la mieux réglée d'abord. */
+  const platesOf = (id, slot) => {
+    const key = targets ? `${slot} ${id}` : id
+    if (!known.has(key)) {
+      const { kcal, protein } = targets?.[slot] ?? {}
+      const plates = targets ? VARIANTS.map(([k, p]) => kitchen.fit(id, { kcal: kcal * k, protein: protein * p })) : [ORDINARY]
+      const distinct = plates.filter((a, i) => plates.findIndex((b) => b.size === a.size && b.protein === a.protein) === i)
+      known.set(key, distinct.map((plate) => toBundle(id, plate, people, kitchen)))
+    }
+    return known.get(key)
+  }
+
+  // L'envie du moment : elle change à chaque tirage, pour que les menus varient. Ce qui attend au frigo passe devant.
+  const taste = new Float64Array(recipes.length)
+  for (const id of new Set(Object.values(pools).flat())) {
+    const { macros, cents } = kitchen.plateOf({ recipeId: id })
     const proteinPerEuro = macros.protein / Math.max(0.2, cents / 100)
-    taste[recipeIndex.get(id)] = random() * 4 - (filters.includes('proteine') ? Math.min(3, proteinPerEuro / 10) : 0)
+    taste[recipeIndex.get(id)] =
+      random() * 4 - (filters.includes('proteine') ? Math.min(3, proteinPerEuro / 10) : 0) - 1.2 * Math.min(3, kitchen.freshOf(id))
   }
 
   const search = (energyOf, tasty) => {
-    const draft = createDraft({ positions, people, kitchen, needs, slots, bundles, taste: tasty ? taste : new Float64Array(taste.length) })
+    const draft = createDraft({ positions, people, kitchen, targets, taste: tasty ? taste : new Float64Array(taste.length) })
     const candidates = (i) => {
       const { kind } = positions[i]
       return pools[kind].filter((id) => draft.used[recipeIndex.get(id)] < limits[kind])
     }
-    positions.forEach((p, i) => draft.set(i, draft.fit(pick(candidates(i), random), p.slot)))
+    positions.forEach((p, i) => draft.set(i, platesOf(pick(candidates(i), random), p.slot)[0]))
 
     let energy = energyOf(draft)
     let best = { energy, picks: [...draft.picks] }
@@ -262,17 +278,17 @@ export function composeMenu({ days, slots, people = 1, budget, kitchen, filters 
       const { kind, slot } = positions[i]
       const move = random()
       let undo
-      if (needs && move < 0.3) {
-        const next = bundles.get(before.id)[before.s + (random() < 0.5 ? -1 : 1)]
-        if (!next) continue
+      if (needs && move < 0.25) {
+        const next = pick(platesOf(before.id, slot), random)
+        if (next === before) continue
         draft.set(i, next)
         undo = () => draft.set(i, before)
-      } else if (move < 0.4) {
+      } else if (move < 0.35) {
         const j = Math.floor(random() * positions.length)
         const other = draft.picks[j]
         if (positions[j].kind !== kind || other.r === before.r) continue
-        draft.set(i, other)
-        draft.set(j, before)
+        draft.set(i, platesOf(other.id, slot)[0])
+        draft.set(j, platesOf(before.id, positions[j].slot)[0])
         undo = () => {
           draft.set(i, before)
           draft.set(j, other)
@@ -280,9 +296,8 @@ export function composeMenu({ days, slots, people = 1, budget, kitchen, filters 
       } else {
         const id = pick(pools[kind], random)
         if (id === before.id || draft.used[recipeIndex.get(id)] >= limits[kind]) continue
-        const fitted = draft.fit(id, slot)
-        const nudged = bundles.get(id)[fitted.s + Math.floor(random() * 3) - 1] ?? fitted
-        draft.set(i, nudged)
+        const plates = platesOf(id, slot)
+        draft.set(i, random() < 0.6 ? plates[0] : pick(plates, random))
         undo = () => draft.set(i, before)
       }
       const next = energyOf(draft)
@@ -301,7 +316,7 @@ export function composeMenu({ days, slots, people = 1, budget, kitchen, filters 
       improved = false
       for (let i = 0; i < positions.length; i++) {
         let kept = draft.picks[i]
-        const options = [kept.id, ...candidates(i).filter((id) => id !== kept.id)].flatMap((id) => bundles.get(id))
+        const options = [kept.id, ...candidates(i).filter((id) => id !== kept.id)].flatMap((id) => platesOf(id, positions[i].slot))
         for (const option of options) {
           draft.set(i, option)
           const next = energyOf(draft)
@@ -335,6 +350,20 @@ export function composeMenu({ days, slots, people = 1, budget, kitchen, filters 
 }
 
 /**
+ * L'assiette à servir pour ce plat à ce repas : réglée sur ce que les autres repas du jour laissent
+ * à manger, sans trop s'éloigner de la part de ce repas. Sans coach, l'assiette ordinaire.
+ */
+export function plateFor({ recipeId, day, slot, others, needs, slots, kitchen }) {
+  if (!needs) return ORDINARY
+  const targets = slotTargets(needs, slots)
+  const all = sumTargets(targets)
+  const rest = dayMacros(others, day, kitchen)
+  const own = targets[slot]
+  const share = (key) => Math.min(own[key] * 1.35, Math.max(own[key] * 0.7, all[key] - rest[key]))
+  return kitchen.fit(recipeId, { kcal: share('kcal'), protein: share('protein') })
+}
+
+/**
  * Remplace un seul repas, en gardant le jour, le moment et le nombre de convives.
  * status : 'ok' | 'over' (le plan dépassait déjà le budget : alternative la moins chère)
  *          | 'none' (rien ne tient dans le budget) | 'exhausted' (aucune autre recette possible)
@@ -349,30 +378,19 @@ export function replaceMeal({ meals, index, budget, kitchen, filters = [], rejec
   const candidates = pool.filter((id) => id !== current.recipeId && timesUsed(id) < limit)
   if (candidates.length === 0) return { status: 'exhausted', meals }
 
-  // L'assiette de remplacement comble ce que les autres repas du jour laissent à manger.
-  const target = needs && { kcal: 0, protein: 0 }
-  let rest = null
-  if (needs) {
-    const shares = slotShares(slots)
-    const covered = Object.values(shares).reduce((sum, share) => sum + share, 0)
-    target.kcal = needs.kcal * covered
-    target.protein = needs.protein * covered
-    rest = dayMacros(meals.filter((m) => m !== current), current.day, kitchen)
-  }
-  const gapOf = (id, size) => {
-    const { kcal, protein, fat } = kitchen.plateOf(id, size).macros
-    return dayPenalty({ kcal: rest.kcal + kcal, protein: rest.protein + protein, fat: rest.fat + fat }, target)
-  }
+  const others = meals.filter((m) => m !== current)
+  const target = needs && sumTargets(slotTargets(needs, slots))
+  const rest = needs && dayMacros(others, current.day, kitchen)
 
   const options = candidates.map((id) => {
-    const size = needs ? SIZES.reduce((a, b) => (gapOf(id, b) < gapOf(id, a) ? b : a)) : 1
-    const next = meals.map((meal, i) => (i === index ? { ...meal, recipeId: id, size, method: undefined } : meal))
+    const plate = plateFor({ recipeId: id, day: current.day, slot: current.slot, others, needs, slots, kitchen })
+    const next = meals.map((meal, i) => (i === index ? { ...meal, recipeId: id, ...plate, method: undefined } : meal))
     const repeated = timesUsed(id) > 0 && kind === 'repas'
     return {
       id,
       meals: next,
       total: cartCost(next, kitchen),
-      gap: needs ? gapOf(id, size) : 0,
+      gap: needs ? dayPenalty(sumMacros([{ macros: rest }, { macros: kitchen.plateOf({ recipeId: id, ...plate }).macros }]), target) : 0,
       // Jamais vues d'abord, puis les plus anciennes écartées ; un plat déjà au menu en dernier.
       wait: (repeated ? 1000 : 0) + (rejected.lastIndexOf(id) + 1),
     }

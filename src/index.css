@@ -3,21 +3,87 @@
 @theme {
   --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
 
-  --color-fond: #f1f5f3;
+  /* Page blanche : la couleur vient des assiettes. Le vert est pour les actions, le jaune pour les prix
+     (et pour l'accent du bilan, sur fond vert foncé). */
+  --color-fond: #ffffff;
+  --color-creux: #f1f4f2;
   --color-encre: #14231d;
-  --color-doux: #54655d;
-  --color-trait: #d5dfda;
+  --color-doux: #5a6a62;
+  --color-trait: #e2e8e5;
   --color-foret: #0e3b26;
   --color-basilic: #15683f;
-  --color-basilic-clair: #dcece3;
+  --color-basilic-clair: #e4f0e9;
   --color-etiquette: #ffd83b;
   --color-alerte: #b3261e;
   --color-alerte-clair: #fbe9e7;
 
-  /* Protéines, glucides, lipides ; et les moments de la journée. */
+  /* Protéines, glucides, lipides. */
   --color-tomate: #d9472b;
   --color-mais: #f0b400;
   --color-prune: #6b4a8f;
+
+  /* Arrivée franche puis douce, partout la même. */
+  --ease-pose: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-apparait: apparait 260ms var(--ease-pose) backwards;
+  --animate-monte: monte 420ms var(--ease-pose) backwards;
+  --animate-descend: descend 180ms ease-in forwards;
+  --animate-voile: voile 220ms ease-out backwards;
+  --animate-devoile: voile 180ms ease-in reverse forwards;
+  --animate-roule: roule 620ms var(--ease-pose) backwards;
+  --animate-glisse: glisse 320ms var(--ease-pose) backwards;
+  --animate-attend: attend 1.1s ease-in-out infinite;
+}
+
+/* Rien d'autre que transform et opacity : le téléphone les anime sans recalculer la page. */
+@keyframes apparait {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes monte {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes descend {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes voile {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes roule {
+  from {
+    transform: translateX(70%) rotate(150deg);
+  }
+}
+/* --sens : 1 vers la question suivante, -1 vers la précédente. */
+@keyframes glisse {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--sens) * 80px));
+  }
+}
+@keyframes attend {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+@keyframes passe {
+  from {
+    transform: translateX(22%) rotate(75deg);
+  }
+  to {
+    transform: translateX(-22%) rotate(-75deg);
+  }
 }
 
 @layer base {
@@ -48,6 +114,51 @@
   .sur-foret :focus-visible {
     @apply outline-etiquette;
   }
+
+  :root[data-calme] *,
+  :root[data-calme] ::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Réponse immédiate sous le doigt. */
+@utility touche {
+  transition: transform 180ms var(--ease-pose);
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+/* Contenu qui s'ouvre et se referme ; fermé, il est aussi caché aux lecteurs d'écran. */
+@utility tiroir {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    grid-template-rows 260ms var(--ease-pose),
+    opacity 200ms,
+    visibility 260ms;
+
+  & > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+  &[data-open='true'] {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+/* En changeant de jour, les assiettes roulent avec le doigt. */
+@utility passe {
+  @supports (animation-timeline: view(inline)) {
+    animation: passe linear both;
+    animation-timeline: --jour;
+  }
 }
 
 /* Curseur du budget : gros bouton facile à attraper au pouce. */
@@ -59,36 +170,33 @@
   cursor: pointer;
 
   &::-webkit-slider-runnable-track {
-    height: 10px;
-    border-radius: 5px;
+    height: 6px;
+    border-radius: 3px;
     background: linear-gradient(to right, var(--color-basilic) var(--fill), var(--color-trait) var(--fill));
   }
   &::-moz-range-track {
-    height: 10px;
-    border-radius: 5px;
+    height: 6px;
+    border-radius: 3px;
     background: linear-gradient(to right, var(--color-basilic) var(--fill), var(--color-trait) var(--fill));
   }
   &::-webkit-slider-thumb {
     appearance: none;
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
     margin-top: -11px;
     border-radius: 50%;
-    border: 5px solid white;
     background: var(--color-basilic);
-    box-shadow: 0 2px 8px rgb(20 35 29 / 0.35);
-    transition: transform 160ms cubic-bezier(0.34, 1.7, 0.6, 1);
+    transition: transform 180ms var(--ease-pose);
   }
   &:active::-webkit-slider-thumb {
     transform: scale(1.2);
   }
   &::-moz-range-thumb {
-    width: 22px;
-    height: 22px;
+    width: 28px;
+    height: 28px;
+    border: 0;
     border-radius: 50%;
-    border: 5px solid white;
     background: var(--color-basilic);
-    box-shadow: 0 2px 8px rgb(20 35 29 / 0.35);
   }
 }
 
@@ -103,24 +211,9 @@
 /* Trait qui se tire sur un article coché, une ligne après l'autre. */
 @utility barre {
   background: linear-gradient(currentColor, currentColor) no-repeat 0 58% / 0 2px;
-  transition: background-size 280ms ease-out;
+  transition: background-size 240ms ease-out;
 
   &[data-on='true'] {
     background-size: 100% 2px;
-  }
-  :root[data-calme] & {
-    transition: none;
-  }
-}
-
-@utility tourne {
-  :root:not([data-calme]) & {
-    animation: tourne 90s linear infinite;
-  }
-}
-
-@keyframes tourne {
-  to {
-    transform: rotate(1turn);
   }
 }

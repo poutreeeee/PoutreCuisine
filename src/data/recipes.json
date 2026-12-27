@@ -39,7 +39,7 @@
     "ingredients": { "penne": 80, "lentilles": 60, "tomates_concassees": 200, "carotte": 80, "oignon": 0.5, "huile_olive": 8, "emmental": 20, "herbes": 1 },
     "optional": ["oignon", "herbes"],
     "methods": [
-      { "with": ["plaques"], "time": 35, "steps": ["Faire revenir [oignon=l'oignon|la carotte] en petits dés dans l'huile, 5 min.", "Ajouter [les lentilles|les tomates|herbes=les herbes|25 cl d'eau par portion], mijoter 25 min.", "Cuire les penne dans de l'eau salée.", "Mélanger et parsemer d'emmental."] }
+      { "with": ["plaques"], "time": 35, "steps": ["Faire revenir [oignon=l'oignon|la carotte] en petits dés dans l'huile, 5 min.", "Ajouter [les lentilles|les tomates|herbes=les herbes|25 cl d'eau par personne], mijoter 25 min.", "Cuire les penne dans de l'eau salée.", "Mélanger et parsemer d'emmental."] }
     ],
     "plate": ["penne", "sauce:tomate", "lentilles_grains", "carotte", "rape"]
   },
@@ -103,7 +103,7 @@
     "ingredients": { "lentilles": 90, "lait_coco": 80, "tomates_concassees": 100, "riz": 40, "oignon": 0.5, "ail": 1, "curry": 3, "huile_tournesol": 5 },
     "optional": ["oignon", "ail"],
     "methods": [
-      { "with": ["plaques"], "time": 35, "steps": ["Faire revenir [oignon=l'oignon|ail=l'ail|le curry] dans l'huile, 3 min.", "Ajouter les lentilles, les tomates et 30 cl d'eau par portion, couvrir 25 min.", "Verser le lait de coco, saler et cuire encore 5 min.", "Servir avec le riz, cuit à part pendant ce temps."] }
+      { "with": ["plaques"], "time": 35, "steps": ["Faire revenir [oignon=l'oignon|ail=l'ail|le curry] dans l'huile, 3 min.", "Ajouter les lentilles, les tomates et 30 cl d'eau par personne, couvrir 25 min.", "Verser le lait de coco, saler et cuire encore 5 min.", "Servir avec le riz, cuit à part pendant ce temps."] }
     ],
     "plate": ["soupe:curry", "lentilles_grains", "filet:creme", "herbes"]
   },
@@ -235,7 +235,7 @@
     "id": "couscous_legumes", "name": "Couscous de légumes aux pois chiches",
     "ingredients": { "semoule": 80, "pois_chiches": 130, "courgette": 0.5, "carotte": 100, "tomates_concassees": 100, "bouillon": 0.5, "cumin": 2 },
     "methods": [
-      { "with": ["plaques"], "time": 30, "steps": ["Couper la carotte et la courgette en rondelles.", "Cuire la carotte 10 min dans 30 cl d'eau par portion avec le bouillon, le cumin et les tomates.", "Ajouter la courgette et les pois chiches, cuire encore 12 min.", "Verser sur la semoule gonflée à l'eau chaude."] }
+      { "with": ["plaques"], "time": 30, "steps": ["Couper la carotte et la courgette en rondelles.", "Cuire la carotte 10 min dans 30 cl d'eau par personne avec le bouillon, le cumin et les tomates.", "Ajouter la courgette et les pois chiches, cuire encore 12 min.", "Verser sur la semoule gonflée à l'eau chaude."] }
     ],
     "plate": ["semoule", "carotte", "courgette", "pois_chiches", "herbes"]
   },
@@ -338,7 +338,7 @@
     "ingredients": { "lentilles": 80, "carotte": 150, "oignon": 0.5, "bouillon": 0.5, "cumin": 2, "yaourt": 60, "pain_de_mie": 2, "huile_olive": 5 },
     "optional": ["oignon"],
     "methods": [
-      { "with": ["plaques"], "time": 35, "steps": ["Faire revenir [oignon=l'oignon|le cumin] dans l'huile, 3 min.", "Ajouter les lentilles, les carottes en rondelles, le bouillon et 45 cl d'eau par portion.", "Couvrir et cuire 28 min, puis mixer ou écraser.", "Servir avec le yaourt et le pain grillé."] }
+      { "with": ["plaques"], "time": 35, "steps": ["Faire revenir [oignon=l'oignon|le cumin] dans l'huile, 3 min.", "Ajouter les lentilles, les carottes en rondelles, le bouillon et 45 cl d'eau par personne.", "Couvrir et cuire 28 min, puis mixer ou écraser.", "Servir avec le yaourt et le pain grillé."] }
     ],
     "plate": ["soupe:carotte", "filet:creme", "lentilles_grains", "herbes"]
   },
@@ -453,7 +453,7 @@
     "ingredients": { "chipolatas": 2, "lentilles": 80, "carotte": 80, "oignon": 0.5, "bouillon": 0.5, "concentre_tomate": 15, "moutarde": 5 },
     "optional": ["oignon", "moutarde"],
     "methods": [
-      { "with": ["plaques"], "time": 40, "steps": ["Dorer les chipolatas à la poêle{oignon: avec l'oignon émincé}, 6 min.", "Ajouter les lentilles, la carotte en rondelles, le bouillon et le concentré de tomate.", "Couvrir de 35 cl d'eau par portion et laisser mijoter 30 min.", "{moutarde:Servir avec la moutarde.}"] }
+      { "with": ["plaques"], "time": 40, "steps": ["Dorer les chipolatas à la poêle{oignon: avec l'oignon émincé}, 6 min.", "Ajouter les lentilles, la carotte en rondelles, le bouillon et le concentré de tomate.", "Couvrir de 35 cl d'eau par personne et laisser mijoter 30 min.", "{moutarde:Servir avec la moutarde.}"] }
     ],
     "plate": ["lentilles", "carotte", "chipolatas", "herbes"]
   },
@@ -530,9 +530,297 @@
     "id": "soupe_poireaux", "name": "Soupe poireau-pomme de terre et tartines",
     "ingredients": { "poireau": 1, "pomme_de_terre": 200, "carotte": 80, "bouillon": 0.5, "creme": 20, "pain_de_mie": 2, "emmental": 30 },
     "methods": [
-      { "with": ["plaques"], "time": 30, "steps": ["Couper les légumes en morceaux.", "Les cuire 20 min dans 40 cl d'eau par portion avec le bouillon.", "Mixer avec la crème et poivrer.", "Servir avec le pain grillé à l'emmental."] }
+      { "with": ["plaques"], "time": 30, "steps": ["Couper les légumes en morceaux.", "Les cuire 20 min dans 40 cl d'eau par personne avec le bouillon.", "Mixer avec la crème et poivrer.", "Servir avec le pain grillé à l'emmental."] }
     ],
     "plate": ["soupe:poireau", "filet:creme", "poireau", "herbes"]
+  },
+  {
+    "id": "dinde_champignons_polenta", "name": "Dinde aux champignons et polenta",
+    "ingredients": { "dinde": 135, "champignons": 125, "creme": 40, "polenta": 60, "oignon": 0.5, "huile_tournesol": 8 },
+    "optional": ["oignon"],
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Dorer la dinde en lanières dans l'huile, 6 min, puis réserver.", "Cuire les champignons émincés{oignon: et l'oignon haché} dans la même poêle, 6 min.", "Remettre la dinde, ajouter la crème et chauffer 3 min, jusqu'à ce que la viande soit cuite à cœur.", "Verser la polenta en pluie dans 25 cl d'eau par personne bouillante et salée, remuer 3 min ou selon le paquet, et servir."] }
+    ],
+    "plate": ["puree", "sauce:creme", "champignon", "poulet", "herbes"]
+  },
+  {
+    "id": "porc_miel_moutarde", "name": "Filet mignon miel-moutarde",
+    "ingredients": { "porc": 140, "moutarde": 10, "miel": 10, "pomme_de_terre": 250, "haricots_verts": 150, "huile_olive": 8 },
+    "methods": [
+      { "with": ["airfryer", "micro_ondes"], "time": 30, "steps": ["Couper les pommes de terre en dés, les huiler et les cuire à l'airfryer 10 min à 190 °C.", "Couper le porc en médaillons épais et les enrober de moutarde et de miel.", "Les ajouter dans le panier et cuire 12 min à 180 °C, en les retournant à mi-cuisson, jusqu'à ce qu'ils soient cuits à cœur.", "Pendant ce temps, cuire les haricots verts 6 min au micro-ondes à couvert avec un fond d'eau."] },
+      { "with": ["four", "micro_ondes"], "time": 45, "steps": ["Préchauffer le four à 200 °C.", "Couper les pommes de terre en dés, les huiler et les cuire 15 min sur une plaque.", "Ajouter le porc entier enrobé de moutarde et de miel, puis cuire encore 20 min, jusqu'à ce qu'il soit cuit à cœur.", "Cuire les haricots verts 6 min au micro-ondes à couvert avec un fond d'eau.", "Laisser reposer le porc 5 min avant de le trancher."] }
+    ],
+    "plate": ["haricots_verts", "pdt", "porc", "herbes"]
+  },
+  {
+    "id": "porc_caramel_brocoli", "name": "Porc au caramel, riz et brocoli",
+    "ingredients": { "porc": 130, "miel": 15, "sauce_soja": 15, "ail": 1, "riz": 70, "brocoli": 150, "huile_tournesol": 8 },
+    "optional": ["ail"],
+    "methods": [
+      { "with": ["plaques"], "time": 25, "steps": ["Cuire le riz, avec le brocoli en bouquets ajouté les 7 dernières minutes.", "Dorer le porc en petits dés dans l'huile à feu vif, 6 min.", "Ajouter [ail=l'ail haché|le miel|la sauce soja] et un fond d'eau.", "Laisser réduire 4 min en remuant, jusqu'à ce que la sauce nappe la viande cuite à cœur.", "Servir avec le riz et le brocoli égouttés."] }
+    ],
+    "plate": ["riz", "brocoli", "porc", "filet:miel"]
+  },
+  {
+    "id": "porc_saute_chou", "name": "Sauté de porc au chou et nouilles",
+    "ingredients": { "porc": 125, "chou": 180, "carotte": 70, "nouilles": 70, "sauce_soja": 15, "huile_tournesol": 8 },
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Émincer finement le chou et la carotte.", "Dorer le porc en fines lanières dans l'huile, 5 min, jusqu'à ce qu'il soit cuit à cœur, puis réserver.", "Sauter le chou et la carotte à feu vif, 6 min.", "Cuire les nouilles selon le paquet et les égoutter.", "Tout mélanger avec la sauce soja, 1 min à feu vif."] }
+    ],
+    "plate": ["nouilles", "chou", "carotte", "porc"]
+  },
+  {
+    "id": "poulet_yassa", "name": "Poulet yassa au citron",
+    "ingredients": { "poulet": 140, "oignon": 1.5, "citron": 0.5, "moutarde": 10, "riz": 70, "huile_tournesol": 10 },
+    "methods": [
+      { "with": ["plaques"], "time": 35, "steps": ["Mélanger le poulet en morceaux avec la moutarde et le jus de citron.", "Cuire les oignons émincés à feu doux dans la moitié de l'huile, 12 min.", "Les réserver, puis dorer le poulet dans le reste d'huile, 5 min.", "Remettre les oignons, ajouter un fond d'eau et couvrir 10 min, jusqu'à ce que le poulet soit blanc à cœur.", "Servir avec le riz, cuit à part pendant ce temps."] }
+    ],
+    "plate": ["riz", "oignon", "poulet", "citron"]
+  },
+  {
+    "id": "salade_cesar_poulet", "name": "Salade César au poulet",
+    "ingredients": { "poulet": 140, "laitue": 0.5, "pain_de_mie": 2, "parmesan": 15, "yaourt": 60, "moutarde": 5, "citron": 0.25, "huile_olive": 8 },
+    "optional": ["citron"],
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Dorer le poulet en lanières dans la moitié de l'huile, 8 min, jusqu'à ce qu'il soit blanc à cœur.", "Couper le pain en dés et le faire croustiller à la poêle avec le reste d'huile.", "Mélanger le yaourt, la moutarde{citron:, le citron} et la moitié du parmesan.", "Assembler la laitue, le poulet et les croûtons, puis ajouter la sauce et le reste du parmesan."] },
+      { "with": ["airfryer"], "time": 18, "steps": ["Huiler le poulet en lanières et le cuire à l'airfryer 10 min à 190 °C, jusqu'à ce qu'il soit blanc à cœur.", "Ajouter le pain en dés et cuire encore 3 min.", "Mélanger le yaourt, la moutarde{citron:, le citron} et la moitié du parmesan.", "Assembler la laitue, le poulet et les croûtons, puis ajouter la sauce et le reste du parmesan."] }
+    ],
+    "plate": ["salade", "poulet", "rape", "filet:creme"]
+  },
+  {
+    "id": "fajitas_dinde", "name": "Fajitas de dinde aux poivrons",
+    "ingredients": { "dinde": 130, "poivron": 0.75, "oignon": 0.5, "tortillas": 2, "paprika": 2, "cumin": 1, "yaourt": 60, "huile_tournesol": 8 },
+    "optional": ["oignon"],
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Enrober la dinde en lanières de paprika et de cumin.", "La dorer dans l'huile, 6 min, jusqu'à ce qu'elle soit cuite à cœur, puis réserver.", "Sauter [le poivron|oignon=l'oignon] en lamelles, 7 min.", "Réchauffer les tortillas et les garnir de dinde, de légumes et de yaourt."] },
+      { "with": ["airfryer"], "time": 18, "steps": ["Mélanger [la dinde en lanières|le poivron en lamelles|oignon=l'oignon émincé] avec l'huile, le paprika et le cumin.", "Cuire à l'airfryer 12 min à 190 °C, en secouant à mi-cuisson.", "Vérifier que la dinde est cuite à cœur.", "Garnir les tortillas avec le tout et le yaourt."] }
+    ],
+    "plate": ["wrap", "poivron", "poulet", "yaourt"]
+  },
+  {
+    "id": "dinde_tikka_quinoa", "name": "Dinde tikka et quinoa",
+    "ingredients": { "dinde": 140, "yaourt": 80, "curry": 3, "quinoa": 65, "concombre": 0.25, "citron": 0.25, "huile_tournesol": 8 },
+    "optional": ["concombre", "citron"],
+    "methods": [
+      { "with": ["plaques"], "time": 20, "steps": ["Rincer le quinoa, le cuire 12 min à l'eau bouillante, puis l'égoutter.", "Enrober la dinde en dés de curry et de la moitié du yaourt.", "La cuire dans l'huile, 8 min, jusqu'à ce qu'elle soit cuite à cœur.", "Servir sur le quinoa avec le reste de yaourt{concombre:, le concombre en dés}{citron:, arrosé de citron}."] },
+      { "with": ["airfryer", "plaques"], "time": 20, "steps": ["Rincer le quinoa, le cuire 12 min à l'eau bouillante, puis l'égoutter.", "Enrober la dinde en dés d'huile, de curry et de la moitié du yaourt.", "La cuire à l'airfryer 12 min à 190 °C, en la retournant à mi-cuisson, jusqu'à ce qu'elle soit cuite à cœur.", "Servir sur le quinoa avec le reste de yaourt{concombre:, le concombre en dés}{citron:, arrosé de citron}."] }
+    ],
+    "plate": ["quinoa", "concombre", "poulet", "yaourt", "citron"]
+  },
+  {
+    "id": "tacos_boeuf", "name": "Tacos de bœuf maison",
+    "ingredients": { "boeuf_hache": 115, "tortillas": 2, "tomate": 1, "laitue": 0.25, "emmental": 20, "cumin": 2, "paprika": 2 },
+    "optional": ["tomate", "laitue"],
+    "methods": [
+      { "with": ["plaques"], "time": 15, "steps": ["Dorer le bœuf à sec en l'émiettant, 7 min, jusqu'à ce qu'il ne soit plus rose.", "Ajouter le cumin, le paprika et un fond d'eau, puis mélanger 2 min.", "Réchauffer les tortillas dans une poêle, 30 secondes par face.", "Garnir [de bœuf|tomate=de tomate en dés|laitue=de laitue|d'emmental] et plier."] }
+    ],
+    "plate": ["wrap", "boeuf", "tomate", "rape"]
+  },
+  {
+    "id": "bibimbap_boeuf", "name": "Bibimbap express au bœuf",
+    "ingredients": { "boeuf_hache": 100, "riz": 65, "carotte": 80, "epinards": 120, "oeuf": 1, "sauce_soja": 15, "huile_tournesol": 6 },
+    "methods": [
+      { "with": ["plaques"], "time": 25, "steps": ["Lancer la cuisson du riz.", "Sauter la carotte en fins bâtonnets dans la moitié de l'huile, 5 min, puis réserver.", "Cuire les épinards surgelés dans la même poêle, 7 min, puis réserver.", "Dorer le bœuf jusqu'à ce qu'il ne soit plus rose et ajouter la sauce soja.", "Cuire l'œuf au plat dans le reste d'huile, puis le poser sur le riz avec le bœuf et les légumes."] }
+    ],
+    "plate": ["riz", "epinards", "carotte", "boeuf", "oeuf"]
+  },
+  {
+    "id": "gratin_chou_fleur_jambon", "name": "Gratin de chou-fleur au jambon",
+    "ingredients": { "chou_fleur": 300, "jambon": 3, "lait": 150, "farine": 12, "beurre": 8, "emmental": 30 },
+    "methods": [
+      { "with": ["plaques", "four"], "time": 40, "steps": ["Préchauffer le four à 210 °C et cuire le chou-fleur surgelé 8 min à l'eau bouillante.", "Faire fondre le beurre, ajouter la farine, puis le lait peu à peu en fouettant jusqu'à épaississement.", "Dans un plat, réunir le chou-fleur bien égoutté et le jambon en morceaux, puis napper de sauce.", "Parsemer d'emmental et gratiner 15 min au four."] },
+      { "with": ["micro_ondes", "airfryer"], "time": 25, "steps": ["Cuire le chou-fleur surgelé 8 min au micro-ondes à couvert, puis bien l'égoutter.", "Fouetter la farine avec le lait, ajouter le beurre et chauffer au micro-ondes 2 à 3 min en fouettant à mi-cuisson, jusqu'à épaississement.", "Réunir le chou-fleur, le jambon en morceaux et la sauce dans un plat qui tient dans l'airfryer.", "Parsemer d'emmental et gratiner à l'airfryer 8 min à 180 °C."] }
+    ],
+    "plate": ["gratin", "chou_fleur", "jambon", "rape"]
+  },
+  {
+    "id": "crepes_jambon_oeuf", "name": "Crêpes jambon, œuf et fromage",
+    "ingredients": { "farine": 60, "lait": 130, "oeuf": 2, "jambon": 2, "emmental": 30, "beurre": 8 },
+    "methods": [
+      { "with": ["plaques"], "time": 25, "steps": ["Fouetter la farine avec la moitié des œufs, puis ajouter le lait peu à peu et saler.", "Cuire de grandes crêpes dans une poêle beurrée, 2 min par face.", "Battre le reste des œufs et les brouiller à la poêle avec un peu de beurre.", "Garnir les crêpes de jambon, d'œufs et d'emmental, plier et chauffer 2 min."] }
+    ],
+    "plate": ["pancakes", "jambon", "brouilles", "rape"]
+  },
+  {
+    "id": "salade_quinoa_maquereau", "name": "Salade quinoa, maquereau et betterave",
+    "ingredients": { "maquereaux": 115, "quinoa": 60, "betterave": 120, "orange": 0.5, "moutarde": 5, "huile_olive": 8, "vinaigre": 5 },
+    "optional": ["orange", "moutarde"],
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Rincer le quinoa, le cuire 12 min à l'eau bouillante, puis le passer sous l'eau froide.", "Couper [la betterave|orange=l'orange] en dés.", "Mélanger [l'huile|le vinaigre|moutarde=la moutarde].", "Réunir avec le quinoa et le maquereau égoutté émietté."] },
+      { "with": ["micro_ondes"], "time": 18, "steps": ["Rincer le quinoa, le couvrir de deux fois son volume d'eau et cuire 12 min au micro-ondes.", "Le passer sous l'eau froide, puis couper [la betterave|orange=l'orange] en dés.", "Mélanger [l'huile|le vinaigre|moutarde=la moutarde].", "Réunir avec le quinoa et le maquereau égoutté émietté."] }
+    ],
+    "plate": ["quinoa", "betterave", "sardines", "orange"]
+  },
+  {
+    "id": "pommes_de_terre_maquereau", "name": "Pommes de terre au maquereau",
+    "ingredients": { "maquereaux": 115, "pomme_de_terre": 250, "betterave": 100, "fromage_blanc": 100, "moutarde": 8 },
+    "methods": [
+      { "with": ["micro_ondes"], "time": 15, "steps": ["Couper les pommes de terre en gros dés et les cuire 9 min au micro-ondes à couvert avec un fond d'eau.", "Mélanger le fromage blanc et la moutarde, saler et poivrer.", "Couper la betterave en dés.", "Napper les pommes de terre de sauce, puis ajouter la betterave et le maquereau égoutté."] },
+      { "with": ["plaques"], "time": 25, "steps": ["Cuire les pommes de terre en dés 15 min à l'eau bouillante salée.", "Mélanger le fromage blanc et la moutarde, saler et poivrer.", "Couper la betterave en dés.", "Napper les pommes de terre de sauce, puis ajouter la betterave et le maquereau égoutté."] }
+    ],
+    "plate": ["pdt", "betterave", "sardines", "yaourt"]
+  },
+  {
+    "id": "poke_thon", "name": "Poke bowl au thon",
+    "ingredients": { "thon": 112, "riz": 70, "concombre": 0.25, "carotte": 60, "avocat": 0.5, "sauce_soja": 15, "miel": 5 },
+    "optional": ["miel", "concombre"],
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Cuire le riz, puis le laisser tiédir.", "Couper [concombre=le concombre|l'avocat] et râper la carotte.", "Mélanger la sauce soja{miel: et le miel}.", "Disposer le riz, le thon égoutté et les légumes dans un bol, puis arroser de sauce."] },
+      { "with": ["micro_ondes"], "time": 18, "steps": ["Couvrir le riz de deux fois son volume d'eau et cuire 12 min au micro-ondes, puis égoutter.", "Couper [concombre=le concombre|l'avocat] et râper la carotte.", "Mélanger la sauce soja{miel: et le miel}.", "Disposer le riz tiédi, le thon égoutté et les légumes dans un bol, puis arroser de sauce."] }
+    ],
+    "plate": ["riz", "concombre", "carotte", "avocat", "thon"]
+  },
+  {
+    "id": "salade_haricots_thon", "name": "Salade mexicaine au thon",
+    "ingredients": { "thon": 112, "haricots_rouges": 125, "mais": 70, "tomate": 1, "citron": 0.5, "huile_olive": 10, "cumin": 1 },
+    "optional": ["citron", "tomate"],
+    "methods": [
+      { "with": [], "time": 8, "steps": ["Rincer et égoutter les haricots et le maïs, puis égoutter le thon.", "{tomate:Couper la tomate en dés.}", "Mélanger [l'huile|le cumin|citron=le jus de citron].", "Tout réunir, poivrer et servir frais."] }
+    ],
+    "plate": ["haricots", "mais", "thon", "tomate", "citron"]
+  },
+  {
+    "id": "poisson_pane_frites", "name": "Poisson pané maison et frites",
+    "ingredients": { "colin": 180, "farine": 15, "oeuf": 1, "flocons_avoine": 25, "pomme_de_terre": 250, "huile_olive": 12, "yaourt": 60, "citron": 0.25 },
+    "optional": ["citron"],
+    "methods": [
+      { "with": ["airfryer"], "time": 40, "steps": ["Couper les pommes de terre en bâtonnets, les huiler avec la moitié de l'huile et les cuire à l'airfryer 20 min à 200 °C.", "Passer le poisson décongelé et séché dans la farine, l'œuf battu, puis les flocons écrasés.", "Retirer les frites, poser le poisson huilé et cuire 12 min à 190 °C en le retournant à mi-cuisson.", "Remettre les frites 2 min et servir avec le yaourt salé{citron: et citronné}."] },
+      { "with": ["four"], "time": 45, "steps": ["Préchauffer le four à 210 °C.", "Huiler les pommes de terre en bâtonnets avec la moitié de l'huile et les cuire 20 min sur une plaque.", "Passer le poisson décongelé et séché dans la farine, l'œuf battu, puis les flocons écrasés.", "L'ajouter sur la plaque avec le reste d'huile et cuire 18 min en retournant à mi-cuisson.", "Servir avec le yaourt salé{citron: et citronné}."] }
+    ],
+    "plate": ["pdt", "nuggets", "yaourt", "citron"]
+  },
+  {
+    "id": "curry_colin_coco", "name": "Curry de colin au lait de coco",
+    "ingredients": { "colin": 170, "lait_coco": 100, "tomates_concassees": 100, "poivron": 0.5, "riz": 65, "curry": 3, "huile_tournesol": 8 },
+    "optional": ["poivron"],
+    "methods": [
+      { "with": ["plaques"], "time": 30, "steps": ["Lancer la cuisson du riz.", "Faire revenir [poivron=le poivron en lamelles|le curry] dans l'huile, 4 min.", "Ajouter les tomates et le lait de coco, puis mijoter 8 min.", "Poser le poisson encore surgelé, couvrir et cuire 12 min.", "Servir avec le riz."] }
+    ],
+    "plate": ["riz", "sauce:curry", "poivron", "colin", "herbes"]
+  },
+  {
+    "id": "penne_saumon_poireau", "name": "Penne au saumon et poireau",
+    "ingredients": { "saumon": 80, "penne": 85, "poireau": 1, "creme": 40, "citron": 0.25, "huile_olive": 5 },
+    "optional": ["citron"],
+    "methods": [
+      { "with": ["plaques"], "time": 25, "steps": ["Émincer et laver le poireau, puis le cuire à couvert dans l'huile, 10 min.", "Poser le saumon encore surgelé sur le poireau avec un fond d'eau et couvrir 12 min.", "Cuire les penne dans de l'eau salée.", "Émietter le saumon, ajouter la crème{citron: et le citron}, puis mélanger aux pâtes égouttées."] }
+    ],
+    "plate": ["penne", "poireau", "saumon", "citron"]
+  },
+  {
+    "id": "soupe_corail_coco", "name": "Soupe corail, carotte et coco",
+    "ingredients": { "lentilles_corail": 80, "carotte": 150, "lait_coco": 70, "oignon": 0.5, "ail": 1, "curry": 3, "huile_tournesol": 5, "pain_de_mie": 2 },
+    "optional": ["oignon", "ail"],
+    "methods": [
+      { "with": ["plaques"], "time": 30, "steps": ["Faire revenir [oignon=l'oignon|ail=l'ail|le curry] dans l'huile, 3 min.", "Ajouter les lentilles rincées, la carotte en rondelles et 40 cl d'eau par personne.", "Couvrir et cuire 20 min, jusqu'à ce que tout soit tendre.", "Mixer avec le lait de coco, saler et servir avec le pain grillé."] }
+    ],
+    "plate": ["soupe:corail", "filet:creme", "carotte", "herbes"]
+  },
+  {
+    "id": "spaghetti_bolo_corail", "name": "Bolognaise de lentilles corail",
+    "ingredients": { "spaghetti": 80, "lentilles_corail": 60, "tomates_concassees": 200, "carotte": 70, "oignon": 0.5, "huile_olive": 8, "emmental": 20, "herbes": 1 },
+    "optional": ["oignon", "herbes"],
+    "methods": [
+      { "with": ["plaques"], "time": 30, "steps": ["Faire revenir [oignon=l'oignon|la carotte] en petits dés dans l'huile, 5 min.", "Ajouter [les lentilles rincées|les tomates|herbes=les herbes|20 cl d'eau par personne], puis mijoter 18 min en remuant.", "Cuire les spaghetti dans de l'eau salée.", "Napper les pâtes de sauce et parsemer d'emmental."] }
+    ],
+    "plate": ["spaghetti", "sauce:corail", "carotte", "rape"]
+  },
+  {
+    "id": "polenta_champignons_oeufs", "name": "Polenta crémeuse, champignons et œufs",
+    "ingredients": { "polenta": 60, "champignons": 200, "oeuf": 2, "lait": 150, "emmental": 25, "ail": 1, "huile_olive": 8 },
+    "optional": ["ail"],
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Dorer les champignons émincés dans l'huile{ail: avec l'ail haché}, 8 min.", "Porter à ébullition le lait avec 15 cl d'eau par personne et saler.", "Verser la polenta en pluie, remuer 3 min ou selon le paquet, puis ajouter l'emmental.", "Cuire les œufs au plat dans la poêle des champignons poussés sur le côté, 4 min.", "Servir le tout sur la polenta."] }
+    ],
+    "plate": ["puree", "champignon", "oeuf", "herbes"]
+  },
+  {
+    "id": "bowl_quinoa_potiron", "name": "Bowl quinoa, butternut et feta",
+    "ingredients": { "quinoa": 65, "potiron": 220, "pois_chiches": 100, "feta": 40, "paprika": 2, "huile_olive": 10 },
+    "methods": [
+      { "with": ["airfryer", "plaques"], "time": 30, "steps": ["Éplucher la courge, la couper en petits dés et les enrober d'huile et de paprika.", "Cuire à l'airfryer 12 min à 190 °C, ajouter les pois chiches rincés et cuire encore 8 min.", "Pendant ce temps, rincer le quinoa et le cuire 12 min à l'eau bouillante.", "Réunir le tout et émietter la feta."] },
+      { "with": ["four", "plaques"], "time": 45, "steps": ["Préchauffer le four à 200 °C.", "Éplucher la courge, la couper en petits dés, les enrober d'huile et de paprika et les cuire 20 min.", "Ajouter les pois chiches rincés et cuire encore 10 min.", "Rincer le quinoa et le cuire 12 min à l'eau bouillante.", "Réunir le tout et émietter la feta."] }
+    ],
+    "plate": ["quinoa", "potiron", "pois_chiches", "feta", "herbes"]
+  },
+  {
+    "id": "veloute_butternut_tartines", "name": "Velouté butternut, tartines ricotta",
+    "ingredients": { "potiron": 300, "oignon": 0.5, "bouillon": 0.5, "pain_de_mie": 3, "ricotta": 90, "noix": 15 },
+    "optional": ["oignon", "noix"],
+    "methods": [
+      { "with": ["plaques"], "time": 35, "steps": ["Éplucher et couper en dés [la courge|oignon=l'oignon].", "Cuire 20 min dans 25 cl d'eau par personne avec le bouillon.", "Mixer finement et poivrer.", "Griller le pain, le tartiner de ricotta{noix: et de noix concassées} et servir avec la soupe."] }
+    ],
+    "plate": ["soupe:potiron", "filet:creme", "fromage_frais", "herbes"]
+  },
+  {
+    "id": "salade_betterave_chevre", "name": "Salade betterave, chèvre et noix",
+    "ingredients": { "quinoa": 60, "betterave": 150, "chevre": 60, "noix": 20, "pomme": 0.5, "huile_olive": 8, "vinaigre": 5 },
+    "optional": ["pomme", "noix"],
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Rincer le quinoa, le cuire 12 min à l'eau bouillante, puis le passer sous l'eau froide.", "Couper [la betterave|le chèvre|pomme=la pomme] en morceaux.", "Mélanger avec le quinoa, l'huile et le vinaigre.", "Poivrer{noix: et parsemer de noix concassées}."] }
+    ],
+    "plate": ["quinoa", "betterave", "chevre", "noix", "herbes"]
+  },
+  {
+    "id": "gratin_macaronis_brocoli", "name": "Gratin de pâtes au brocoli",
+    "ingredients": { "penne": 80, "brocoli": 150, "lait": 180, "farine": 10, "beurre": 8, "emmental": 45 },
+    "methods": [
+      { "with": ["plaques", "four"], "time": 35, "steps": ["Préchauffer le four à 210 °C.", "Cuire les penne dans de l'eau salée avec le brocoli en petits bouquets, en les gardant fermes.", "Faire fondre le beurre, ajouter la farine, puis le lait peu à peu en fouettant jusqu'à épaississement.", "Mélanger le tout avec la moitié de l'emmental, verser dans un plat et couvrir du reste.", "Gratiner 12 min au four."] },
+      { "with": ["plaques", "airfryer"], "time": 30, "steps": ["Cuire les penne dans de l'eau salée avec le brocoli en petits bouquets, en les gardant fermes.", "Faire fondre le beurre, ajouter la farine, puis le lait peu à peu en fouettant jusqu'à épaississement.", "Mélanger le tout avec la moitié de l'emmental dans un plat qui tient dans l'airfryer, puis couvrir du reste.", "Gratiner à l'airfryer 8 min à 180 °C."] }
+    ],
+    "plate": ["gratin", "penne", "brocoli", "rape"]
+  },
+  {
+    "id": "assiette_cottage_betterave", "name": "Assiette cottage, betterave et noix",
+    "ingredients": { "cottage": 200, "betterave": 150, "noix": 15, "pain_de_mie": 3, "concombre": 0.25, "huile_olive": 5, "vinaigre": 5 },
+    "optional": ["noix", "concombre"],
+    "methods": [
+      { "with": [], "time": 6, "steps": ["Couper [la betterave|concombre=le concombre] en dés.", "Les assaisonner d'huile et de vinaigre.", "Ajouter le cottage cheese et poivrer{noix:, puis parsemer de noix}.", "Servir avec le pain, grillé si tu as un grille-pain."] }
+    ],
+    "plate": ["betterave", "concombre", "fromage_frais", "noix", "herbes"]
+  },
+  {
+    "id": "curry_tofu_potiron", "name": "Curry de tofu et butternut",
+    "ingredients": { "tofu": 180, "potiron": 200, "lait_coco": 100, "riz": 55, "curry": 3, "oignon": 0.5, "huile_tournesol": 8 },
+    "optional": ["oignon"],
+    "methods": [
+      { "with": ["plaques"], "time": 30, "steps": ["Dorer le tofu en dés dans la moitié de l'huile, 6 min, puis réserver.", "Faire revenir [oignon=l'oignon|le curry] dans le reste d'huile, 2 min.", "Ajouter la courge épluchée en petits dés, le lait de coco et un fond d'eau, puis couvrir 15 min.", "Remettre le tofu 3 min et servir avec le riz, cuit à part pendant ce temps."] }
+    ],
+    "plate": ["riz", "sauce:curry", "potiron", "tofu", "herbes"]
+  },
+  {
+    "id": "okonomiyaki", "name": "Okonomiyaki au chou",
+    "ingredients": { "chou": 180, "carotte": 50, "farine": 50, "oeuf": 2, "sauce_soja": 10, "yaourt": 40, "huile_tournesol": 10 },
+    "methods": [
+      { "with": ["plaques"], "time": 25, "steps": ["Émincer très finement le chou et râper la carotte.", "Mélanger la farine, les œufs et un peu d'eau, puis ajouter les légumes.", "Verser en galette épaisse dans la poêle huilée et cuire à couvert à feu moyen, 7 min.", "Retourner à l'aide d'une assiette et cuire encore 6 min.", "Napper de sauce soja mélangée au yaourt."] }
+    ],
+    "plate": ["omelette", "chou", "carotte", "filet:creme"]
+  },
+  {
+    "id": "penne_ricotta_epinards", "name": "Penne ricotta, épinards et citron",
+    "ingredients": { "penne": 90, "ricotta": 100, "epinards": 150, "ail": 1, "citron": 0.25, "noix": 10 },
+    "optional": ["ail", "citron", "noix"],
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Cuire les penne dans de l'eau salée et garder un peu d'eau de cuisson.", "Chauffer les épinards surgelés{ail: avec l'ail haché}, 8 min.", "Ajouter la ricotta{citron:, le citron} et un peu d'eau de cuisson.", "Mélanger aux pâtes égouttées, poivrer{noix: et parsemer de noix}."] }
+    ],
+    "plate": ["penne", "epinards", "fromage_frais", "noix"]
+  },
+  {
+    "id": "oeufs_cocotte_epinards", "name": "Œufs cocotte aux épinards",
+    "ingredients": { "oeuf": 2, "epinards": 200, "ricotta": 70, "emmental": 20, "pain_de_mie": 2 },
+    "methods": [
+      { "with": ["micro_ondes"], "time": 12, "steps": ["Chauffer les épinards surgelés au micro-ondes 5 min, puis les presser pour retirer l'eau.", "Les mélanger à la ricotta dans un grand bol, saler et poivrer.", "Creuser un puits par œuf, y casser les œufs, piquer chaque jaune et parsemer d'emmental.", "Couvrir et cuire au micro-ondes 2 min, puis par 20 secondes jusqu'à ce que le blanc soit pris.", "Servir avec le pain."] },
+      { "with": ["airfryer", "micro_ondes"], "time": 18, "steps": ["Chauffer les épinards surgelés au micro-ondes 5 min, puis les presser pour retirer l'eau.", "Les mélanger à la ricotta dans un petit plat qui tient dans l'airfryer, saler et poivrer.", "Creuser un puits par œuf, y casser les œufs et parsemer d'emmental.", "Cuire à l'airfryer 9 min à 170 °C, jusqu'à ce que le blanc soit pris.", "Servir avec le pain."] }
+    ],
+    "plate": ["epinards", "fromage_frais", "oeuf", "rape"]
+  },
+  {
+    "id": "nouilles_cacahuete_oeufs", "name": "Nouilles cacahuète, chou et œufs",
+    "ingredients": { "nouilles": 75, "chou": 150, "carotte": 60, "oeuf": 2, "beurre_cacahuete": 20, "sauce_soja": 15, "huile_tournesol": 5 },
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Cuire les œufs 7 min dans l'eau bouillante, puis les passer sous l'eau froide.", "Sauter le chou et la carotte émincés dans l'huile, 7 min.", "Cuire les nouilles selon le paquet et les égoutter.", "Délayer le beurre de cacahuète avec la sauce soja et un peu d'eau chaude.", "Mélanger nouilles, légumes et sauce, puis ajouter les œufs coupés en deux."] }
+    ],
+    "plate": ["nouilles", "chou", "carotte", "oeuf_dur", "filet:cacahuete"]
   },
 
   {
@@ -625,6 +913,75 @@
     ],
     "plate": ["pancakes", "amandes", "banane"]
   },
+  {
+    "id": "fromage_blanc_kiwi_noix", "name": "Fromage blanc, kiwi et noix", "slot": "petit_dejeuner",
+    "ingredients": { "fromage_blanc": 250, "kiwi": 2, "flocons_avoine": 20, "noix": 12, "miel": 8 },
+    "optional": ["noix", "miel"],
+    "methods": [
+      { "with": [], "time": 5, "steps": ["Éplucher et couper le kiwi.", "Verser le fromage blanc dans un bol.", "Ajouter [le kiwi|les flocons|noix=les noix concassées|miel=le miel]."] }
+    ],
+    "plate": ["bol:skyr", "avoine", "kiwi", "noix", "filet:miel"]
+  },
+  {
+    "id": "crepes_compote", "name": "Crêpes à la compote", "slot": "petit_dejeuner",
+    "ingredients": { "farine": 60, "oeuf": 1, "lait": 150, "compote": 100, "beurre": 5 },
+    "methods": [
+      { "with": ["plaques"], "time": 18, "steps": ["Fouetter la farine avec l'œuf, puis ajouter le lait peu à peu.", "Faire fondre le beurre dans la poêle et en verser une partie dans la pâte.", "Cuire des crêpes fines, 1 à 2 min par face.", "Garnir de compote et rouler."] }
+    ],
+    "plate": ["pancakes", "sauce:pomme", "herbes"]
+  },
+  {
+    "id": "tartines_ricotta_poire", "name": "Tartines ricotta, poire et miel", "slot": "petit_dejeuner",
+    "ingredients": { "pain_de_mie": 3, "ricotta": 80, "poire": 1, "miel": 8 },
+    "optional": ["miel"],
+    "methods": [
+      { "with": [], "time": 5, "steps": ["Griller le pain si tu as un grille-pain.", "Le tartiner de ricotta.", "Ajouter la poire en fines tranches{miel: et le miel}."] }
+    ],
+    "plate": ["toast", "fromage_frais", "poire", "filet:miel"]
+  },
+  {
+    "id": "toasts_cottage_oeuf", "name": "Toasts cottage et œuf", "slot": "petit_dejeuner",
+    "ingredients": { "pain_de_mie": 2, "cottage": 120, "oeuf": 1, "tomate": 1 },
+    "optional": ["tomate"],
+    "methods": [
+      { "with": ["plaques"], "time": 12, "steps": ["Cuire l'œuf 9 min dans l'eau bouillante, puis le passer sous l'eau froide.", "Griller le pain et le tartiner de cottage cheese.", "Ajouter l'œuf écalé en rondelles{tomate: et la tomate}, puis poivrer."] }
+    ],
+    "plate": ["toast", "fromage_frais", "oeuf_dur", "tomate"]
+  },
+  {
+    "id": "porridge_chocolat_poire", "name": "Porridge chocolat et poire", "slot": "petit_dejeuner",
+    "ingredients": { "flocons_avoine": 50, "lait": 220, "chocolat": 15, "poire": 1 },
+    "methods": [
+      { "with": ["plaques"], "time": 8, "steps": ["Chauffer les flocons et le lait à feu doux, 5 min, en remuant.", "Hors du feu, faire fondre le chocolat dedans.", "Ajouter la poire en dés."] },
+      { "with": ["micro_ondes"], "time": 6, "steps": ["Mélanger les flocons et le lait dans un grand bol.", "Cuire 2 min 30 au micro-ondes en remuant à mi-cuisson.", "Faire fondre le chocolat dedans et ajouter la poire en dés."] }
+    ],
+    "plate": ["bol:chocolat", "avoine", "poire", "chocolat"]
+  },
+  {
+    "id": "smoothie_banane_orange", "name": "Smoothie banane-orange", "slot": "petit_dejeuner",
+    "ingredients": { "banane": 1, "orange": 1, "fromage_blanc": 150, "lait": 100, "flocons_avoine": 30 },
+    "methods": [
+      { "with": [], "time": 5, "steps": ["Peler la banane et l'orange, puis les couper en morceaux.", "Mixer avec le fromage blanc, le lait et les flocons.", "Boire bien frais."] }
+    ],
+    "plate": ["bol:corail", "orange", "banane", "avoine"]
+  },
+  {
+    "id": "galettes_cacahuete_kiwi", "name": "Galettes de riz cacahuète-kiwi", "slot": "petit_dejeuner",
+    "ingredients": { "galettes_riz": 4, "beurre_cacahuete": 20, "kiwi": 2 },
+    "methods": [
+      { "with": [], "time": 4, "steps": ["Tartiner les galettes de beurre de cacahuète.", "Éplucher et couper le kiwi en rondelles.", "Les poser sur les galettes et servir aussitôt."] }
+    ],
+    "plate": ["galettes", "kiwi", "filet:cacahuete"]
+  },
+  {
+    "id": "bowlcake_chocolat", "name": "Bowlcake au chocolat", "slot": "petit_dejeuner",
+    "ingredients": { "flocons_avoine": 40, "oeuf": 1, "fromage_blanc": 100, "chocolat": 15 },
+    "methods": [
+      { "with": ["micro_ondes"], "time": 6, "steps": ["Mélanger les flocons, l'œuf et la moitié du fromage blanc dans un grand bol.", "Enfoncer le chocolat en morceaux au centre.", "Cuire 2 min au micro-ondes, jusqu'à ce que le dessus soit pris.", "Servir avec le reste du fromage blanc."] },
+      { "with": ["airfryer"], "time": 16, "steps": ["Mélanger les flocons, l'œuf et la moitié du fromage blanc dans un petit moule.", "Enfoncer le chocolat en morceaux au centre.", "Cuire à l'airfryer 12 min à 170 °C.", "Servir avec le reste du fromage blanc."] }
+    ],
+    "plate": ["pancakes", "chocolat", "yaourt"]
+  },
 
   {
     "id": "skyr_miel", "name": "Skyr au miel", "slot": "collation",
@@ -681,5 +1038,58 @@
       { "with": ["airfryer"], "time": 14, "steps": ["Couper la pomme en quartiers, la cuire à l'airfryer 10 min à 180 °C.", "Servir sur le yaourt avec le miel."] }
     ],
     "plate": ["bol:skyr", "pomme", "filet:miel"]
+  },
+  {
+    "id": "fromage_blanc_compote", "name": "Fromage blanc, compote et amandes", "slot": "collation",
+    "ingredients": { "fromage_blanc": 200, "compote": 100, "amandes": 10 },
+    "optional": ["amandes"],
+    "methods": [{ "with": [], "time": 2, "steps": ["Verser le fromage blanc dans un bol.", "Ajouter la compote{amandes: et les amandes}."] }],
+    "plate": ["bol:skyr", "sauce:pomme", "amandes"]
+  },
+  {
+    "id": "galettes_cottage_concombre", "name": "Galettes de riz cottage-concombre", "slot": "collation",
+    "ingredients": { "galettes_riz": 3, "cottage": 100, "concombre": 0.25 },
+    "methods": [{ "with": [], "time": 4, "steps": ["Couper le concombre en fines rondelles.", "Tartiner les galettes de cottage cheese.", "Ajouter le concombre, poivrer et manger aussitôt."] }],
+    "plate": ["galettes", "fromage_frais", "concombre"]
+  },
+  {
+    "id": "orange_chocolat", "name": "Orange et carrés de chocolat", "slot": "collation",
+    "ingredients": { "orange": 1, "chocolat": 20 },
+    "methods": [{ "with": [], "time": 3, "steps": ["Peler l'orange et la séparer en quartiers.", "La manger avec le chocolat."] }],
+    "plate": ["orange", "chocolat", "herbes"]
+  },
+  {
+    "id": "poire_noix", "name": "Poire et noix", "slot": "collation",
+    "ingredients": { "poire": 1, "noix": 20 },
+    "methods": [{ "with": [], "time": 2, "steps": ["Laver la poire et la couper en quartiers.", "La manger avec les noix."] }],
+    "plate": ["poire", "noix", "herbes"]
+  },
+  {
+    "id": "galettes_chocolat_banane", "name": "Galettes de riz choco-banane", "slot": "collation",
+    "ingredients": { "galettes_riz": 2, "chocolat": 15, "banane": 0.5 },
+    "methods": [{ "with": ["micro_ondes"], "time": 4, "steps": ["Faire fondre le chocolat au micro-ondes, 30 secondes à la fois, en remuant.", "L'étaler sur les galettes.", "Ajouter la banane en rondelles."] }],
+    "plate": ["galettes", "banane", "filet:chocolat"]
+  },
+  {
+    "id": "skyr_kiwi_orange", "name": "Skyr, kiwi et orange", "slot": "collation",
+    "ingredients": { "skyr": 150, "kiwi": 1, "orange": 0.5 },
+    "methods": [{ "with": [], "time": 4, "steps": ["Éplucher le kiwi et l'orange, puis les couper en morceaux.", "Les poser sur le skyr."] }],
+    "plate": ["bol:skyr", "kiwi", "orange"]
+  },
+  {
+    "id": "houmous_betterave", "name": "Houmous de betterave et galettes", "slot": "collation",
+    "ingredients": { "betterave": 80, "pois_chiches": 70, "citron": 0.25, "huile_olive": 5, "galettes_riz": 2 },
+    "optional": ["citron"],
+    "methods": [{ "with": [], "time": 8, "steps": ["Écraser finement à la fourchette ou mixer [la betterave|les pois chiches rincés|l'huile|citron=le jus de citron].", "Saler, poivrer et ajouter un peu d'eau si besoin.", "Étaler sur les galettes au moment de manger."] }],
+    "plate": ["galettes", "houmous", "betterave"]
+  },
+  {
+    "id": "chocolat_chaud", "name": "Chocolat chaud maison", "slot": "collation",
+    "ingredients": { "lait": 250, "chocolat": 20 },
+    "methods": [
+      { "with": ["micro_ondes"], "time": 4, "steps": ["Chauffer le lait dans une grande tasse au micro-ondes, 1 min 30.", "Ajouter le chocolat en morceaux et fouetter jusqu'à ce qu'il soit fondu."] },
+      { "with": ["plaques"], "time": 6, "steps": ["Chauffer le lait à feu doux sans le faire bouillir.", "Ajouter le chocolat en morceaux et fouetter jusqu'à ce qu'il soit fondu."] }
+    ],
+    "plate": ["bol:chocolat", "chocolat", "herbes"]
   }
 ]

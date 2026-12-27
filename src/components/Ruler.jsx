@@ -1,8 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Minus, Plus } from 'lucide-react'
-import { motion, useReducedMotionConfig } from 'motion/react'
 import { formatInteger } from '../utils/format.js'
-import { Rolling, snap } from './Controls.jsx'
+import { isCalm, Rolling } from './Controls.jsx'
 
 const GAP = 12
 
@@ -17,7 +16,6 @@ export default function Ruler({ label, unit, limits, step = 1, major = 10, value
   const scrolled = useRef(null)
   // Position visée par un déplacement automatique : on ne lit pas la règle en chemin.
   const heading = useRef(null)
-  const still = useReducedMotionConfig()
   const count = Math.round((limits.max - limits.min) / step) + 1
   const indexOf = (v) => Math.round((v - limits.min) / step)
   const clamp = (v) => Math.min(limits.max, Math.max(limits.min, v))
@@ -26,7 +24,7 @@ export default function Ruler({ label, unit, limits, step = 1, major = 10, value
     const left = index * GAP
     if (Math.abs(trackRef.current.scrollLeft - left) < 1) return
     heading.current = left
-    trackRef.current.scrollTo({ left, behavior: still ? 'auto' : 'smooth' })
+    trackRef.current.scrollTo({ left, behavior: isCalm() ? 'instant' : 'smooth' })
   }
 
   useLayoutEffect(() => {
@@ -60,16 +58,14 @@ export default function Ruler({ label, unit, limits, step = 1, major = 10, value
   }
 
   const button = (text, by, Icon) => (
-    <motion.button
+    <button
       type="button"
       aria-label={text}
-      whileTap={{ scale: 0.86 }}
-      transition={snap}
       onClick={() => nudge(by)}
-      className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white/12 text-white"
+      className="touche flex size-12 shrink-0 items-center justify-center rounded-full bg-white/12 text-white"
     >
       <Icon size={22} strokeWidth={2.5} aria-hidden="true" />
-    </motion.button>
+    </button>
   )
 
   return (

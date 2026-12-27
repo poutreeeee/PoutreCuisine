@@ -3,6 +3,8 @@ const numberFormat = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }
 const integerFormat = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 
 export const formatEuros = (cents) => euroFormat.format(cents / 100)
+/** Prix d'une assiette. Rien à payer : tous ses ingrédients sont déjà à la maison. */
+export const formatPlatePrice = (cents) => (cents === 0 ? 'tu as déjà tout' : formatEuros(cents))
 export const formatInteger = (n) => integerFormat.format(n)
 
 /** « 1 repas », « 3 recettes » : `repas` est déjà invariable. */
@@ -18,14 +20,6 @@ function formatCount(qty) {
   const fraction = FRACTIONS[qty - whole]
   if (!fraction) return numberFormat.format(qty)
   return whole > 0 ? `${whole}${NBSP}${fraction}` : fraction
-}
-
-/** Taille d'une assiette : « 1 portion ½ », « 2 portions ». */
-export function formatSize(size) {
-  const whole = Math.floor(size)
-  const fraction = FRACTIONS[size - whole] ?? ''
-  if (whole === 0) return fraction === '½' ? `½${NBSP}portion` : `${fraction}${NBSP}de portion`
-  return [plural(whole, 'portion'), fraction].join(NBSP).trim()
 }
 
 export function formatQty(qty, unit) {

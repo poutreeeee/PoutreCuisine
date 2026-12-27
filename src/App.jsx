@@ -1,13 +1,17 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react'
+import { ArrowLeft } from 'lucide-react'
 import Bilan from './components/Bilan.jsx'
-import Composing from './components/Composing.jsx'
+import Fridge from './components/Fridge.jsx'
 import Home from './components/Home.jsx'
-import Results from './components/Results.jsx'
+import Results, { TABS } from './components/Results.jsx'
+import TimerPill from './components/TimerPill.jsx'
 import { usePersistentState } from './hooks/usePersistentState.js'
+import { useReducedMotion } from './hooks/useReducedMotion.js'
+import { TimerProvider } from './hooks/useTimer.jsx'
 import { useView } from './hooks/useView.js'
 import { createKitchen, estimatedPrice } from './utils/catalog.js'
-import { composeMenu, replaceMeal } from './utils/planner.js'
+import { compose, prepareCompose } from './utils/compose.js'
+import { plateFor, replaceMeal } from './utils/planner.js'
 import {
   DEFAULT_NUTRITION,
   DEFAULT_PREFS,
@@ -21,11 +25,6 @@ import {
   revivePrices,
   reviveProfile,
 } from './utils/saved.js'
-
-/** Le calcul prend moins d'une seconde : on laisse le temps de voir le menu se composer. */
-const SHOW_MS = 1700
-
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export default function App() {
   // La semaine en cours, effacée par « Réinitialiser la semaine ».
@@ -44,7 +43,7 @@ export default function App() {
   // Réponses au bilan du coach, ou null tant qu'il n'a pas été fait.
   const [profile, setProfile] = usePersistentState('profile', null, reviveProfile)
 
-  const [tab, setTab] = usePersistentState('tab', 'meals', (t) => (t === 'meals' || t === 'list' ? t : undefined))
+  const [tab, setTab] = usePersistentState('tab', 'meals', (id) => (TABS.some((t) => t.id === id) ? id : undefined))
   // Jour affiché dans le menu, compté depuis 0.
   const [day, setDay] = usePersistentState('day', 0, (v) => (Number.isInteger(v) && v >= 0 ? v : undefined))
   const [lastView, setLastView] = usePersistentState('view', 'home')
@@ -56,17 +55,24 @@ export default function App() {
   // Animations : le réglage de l'appareil, sauf si on en a choisi un autre ici (true ou false).
   const [motionChoice, setMotionChoice] = usePersistentState('motion', null, (v) => (typeof v === 'boolean' ? v : undefined))
   const deviceIsCalm = useReducedMotion()
-  const calm = motionChoice === null ? Boolean(deviceIsCalm) : !motionChoice
+  const calm = motionChoice === null ? deviceIsCalm : !motionChoice
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute('data-calme', calm)
   }, [calm])
 
   // Rouvrir l'app au magasin doit retomber directement sur la liste.
   useEffect(() => setLastView(view), [view, setLastView])
+  // Le calcul se prépare pendant qu'on règle son menu.
+  useEffect(() => {
+    if (view === 'home') prepareCompose()
+  }, [view])
 
   // Nouvel écran : le clavier et les lecteurs d'écran repartent du haut. Le bilan s'en charge, question par question.
   const screenRef = useRef(null)
   const shownView = useRef(view)
+  // Rien n'apparaît en fondu au lancement : l'app doit être là tout de suite.
+  const firstView = useRef(view)
+  if (view !== firstView.current) firstView.current = null
   useEffect(() => {
     if (shownView.current !== view && view !== 'bilan') screenRef.current.focus({ preventScroll: true })
     shownView.current = view
@@ -75,12 +81,10 @@ export default function App() {
   const needs = useMemo(() => needsFrom(nutrition, profile), [nutrition, profile])
   const extrasCents = extras.reduce((sum, e) => sum + (e.cents ?? 0), 0)
   // Un plan garde les goûts et les appareils avec lesquels il a été composé.
-  const planStoreId = plan?.storeId ?? prefs.storeId
-  const planAvoid = plan?.avoid
-  const planEquipment = plan?.equipment
-  const planKitchen = useMemo(
-    () => createKitchen({ storeId: planStoreId, customPrices, pantry, avoid: planAvoid, equipment: planEquipment }),
-    [planStoreId, customPrices, pantry, planAvoid, planEquipment],
+  const { storeId, avoid, equipment } = view === 'plan' ? plan : prefs
+  const kitchen = useMemo(
+    () => createKitchen({ storeId, customPrices, pantry, avoid, equipment }),
+    [storeId, customPrices, pantry, avoid, equipment],
   )
 
   /** Critères communs à la composition et au remplacement d'un repas. */
@@ -96,20 +100,14 @@ export default function App() {
   const handleGenerate = async () => {
     if (busy.current) return
     busy.current = true
-    setComposing(!calm)
+    setComposing(true)
     const request = { ...prefs, needs: prefs.mode === 'coach' ? needs : null }
-    // Laisse l'écran d'attente s'ouvrir avant le calcul, qui occupe le téléphone un instant.
-    const [result] = await Promise.all([
-      wait(calm ? 0 : 550).then(() =>
-        composeMenu({
-          ...searchOptions(request),
-          days: request.days,
-          people: request.people,
-          kitchen: createKitchen({ ...request, customPrices, pantry }),
-        }),
-      ),
-      wait(calm ? 0 : SHOW_MS),
-    ])
+    const result = await compose({
+      ...searchOptions(request),
+      days: request.days,
+      people: request.people,
+      kitchen: { storeId, avoid, equipment, customPrices, pantry },
+    })
     busy.current = false
     setComposing(false)
     if (result.status === 'empty') return
@@ -123,7 +121,7 @@ export default function App() {
 
   /** Renvoie le résultat de replaceMeal pour que l'écran puisse l'annoncer. */
   const handleReplace = (index) => {
-    const result = replaceMeal({ ...searchOptions(plan), meals: plan.meals, rejected: plan.rejected, index, kitchen: planKitchen })
+    const result = replaceMeal({ ...searchOptions(plan), meals: plan.meals, rejected: plan.rejected, index, kitchen })
     if (result.meals === plan.meals) return result
     const replaced = plan.meals[index].recipeId
     const rejected = [...plan.rejected.filter((id) => id !== replaced), replaced]
@@ -131,14 +129,23 @@ export default function App() {
     return result
   }
 
-  // Le panier minimum calculé à la composition ne vaut plus rien si les prix, le stock ou les portions changent.
+  // Le panier minimum calculé à la composition ne vaut plus rien si les prix, le stock ou les assiettes changent.
   const changePlan = (changes) => setPlan((current) => current && { ...current, ...changes, minCost: null })
 
   const handleMeal = (index, changes) => {
     const meals = plan.meals.map((meal, i) => (i === index ? { ...meal, ...changes } : meal))
-    // Changer de façon de cuisiner ne change rien aux courses.
-    if ('method' in changes) setPlan({ ...plan, meals })
+    // Changer seulement de façon de cuisiner ne change rien aux courses.
+    if (Object.keys(changes).join() === 'method') setPlan({ ...plan, meals })
     else changePlan({ meals })
+  }
+
+  /** Met un plat du frigo à la place d'un repas. Une assiette que l'on n'a pas réglée prend la taille de ce repas. */
+  const handlePlace = (index, { adjusted, ...meal }) => {
+    const { day, slot } = plan.meals[index]
+    const others = plan.meals.filter((_, i) => i !== index)
+    const plate = adjusted ? {} : plateFor({ recipeId: meal.recipeId, day, slot, others, needs: plan.needs, slots: plan.slots, kitchen })
+    handleMeal(index, { method: undefined, ...meal, ...plate })
+    setDay(day)
   }
 
   const toggleStock = (id) => {
@@ -148,10 +155,10 @@ export default function App() {
 
   /** `cents` à null, ou égal à l'estimation : pas de prix corrigé pour cet ingrédient. */
   const handlePrice = (id, cents) => {
-    const isEstimate = cents === null || cents === estimatedPrice(id, planStoreId)
+    const isEstimate = cents === null || cents === estimatedPrice(id, storeId)
     setCustomPrices((current) => {
-      const { [id]: _, ...others } = current[planStoreId] ?? {}
-      return { ...current, [planStoreId]: isEstimate ? others : { ...others, [id]: cents } }
+      const { [id]: _, ...others } = current[storeId] ?? {}
+      return { ...current, [storeId]: isEstimate ? others : { ...others, [id]: cents } }
     })
     changePlan()
   }
@@ -173,7 +180,8 @@ export default function App() {
     plan: () => (
       <Results
         plan={plan}
-        kitchen={planKitchen}
+        kitchen={kitchen}
+        pantry={pantry}
         extras={extras}
         checked={checked}
         setChecked={setChecked}
@@ -184,6 +192,7 @@ export default function App() {
         nutrition={nutrition}
         setNutrition={setNutrition}
         onMeal={handleMeal}
+        onPlace={handlePlace}
         onReplace={handleReplace}
         onReset={handleReset}
         onBack={back}
@@ -200,6 +209,23 @@ export default function App() {
         onRemoveExtra={(id) => setExtras((current) => current.filter((e) => e.id !== id))}
       />
     ),
+    frigo: () => (
+      <div className="mx-auto max-w-xl px-5 pt-[max(0.25rem,env(safe-area-inset-top))] pb-24 lg:max-w-5xl">
+        <button type="button" onClick={back} className="mb-3 -ml-2 flex min-h-12 items-center gap-1.5 rounded-lg px-2 font-semibold text-basilic">
+          <ArrowLeft size={20} aria-hidden="true" />
+          Accueil
+        </button>
+        <Fridge
+          pantry={pantry}
+          onStock={toggleStock}
+          kitchen={kitchen}
+          needs={prefs.mode === 'coach' ? needs : null}
+          slots={prefs.slots}
+          people={prefs.people}
+        />
+        <TimerPill className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20" />
+      </div>
+    ),
     bilan: () => (
       <Bilan step={step} profile={profile} nutrition={nutrition} onStep={(n) => open('bilan', n)} onBack={back} onDone={handleBilan} />
     ),
@@ -211,11 +237,12 @@ export default function App() {
         needs={needs}
         extrasCents={extrasCents}
         pantry={pantry}
+        composing={composing}
         animated={!calm}
         onAnimated={setMotionChoice}
         deviceIsCalm={deviceIsCalm}
-        onStock={toggleStock}
         onBilan={() => open('bilan', 0)}
+        onFridge={() => open('frigo')}
         onGenerate={handleGenerate}
         onResume={() => open('plan')}
       />
@@ -223,11 +250,10 @@ export default function App() {
   }
 
   return (
-    <MotionConfig reducedMotion={calm ? 'always' : 'never'}>
-      <motion.div key={view} ref={screenRef} tabIndex={-1} className="outline-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
+    <TimerProvider>
+      <div key={view} ref={screenRef} tabIndex={-1} className={`outline-none ${firstView.current ? '' : 'animate-voile'}`}>
         {screens[view]()}
-      </motion.div>
-      <AnimatePresence>{composing && <Composing mode={prefs.mode} />}</AnimatePresence>
-    </MotionConfig>
+      </div>
+    </TimerProvider>
   )
 }

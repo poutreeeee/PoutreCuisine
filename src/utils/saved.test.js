@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { recipeById } from './catalog.js'
+import { recipeOf } from './catalog.js'
 import {
   DEFAULT_NUTRITION,
   DEFAULT_PREFS,
@@ -34,7 +34,7 @@ describe('plans sauvegardés', () => {
       'nouilles_tofu', 'salade_lentilles_feta', 'salade_pois_chiches', 'salade_nicoise', 'saumon_brocoli', 'colin_epinards',
       'saucisses_lentilles', 'hachis_parmentier', 'soupe_poireaux',
     ]
-    expect(first.filter((id) => !recipeById.has(id))).toEqual([])
+    expect(first.filter((id) => !recipeOf(id))).toEqual([])
   })
 
   it('répartit sur des jours un plan enregistré comme une simple suite de repas', () => {
@@ -57,6 +57,8 @@ describe('plans sauvegardés', () => {
   it('relit un plan actuel tel quel et refuse un plan abîmé', () => {
     expect(revivePlan(plan)).toEqual(plan)
     const [meal] = plan.meals
+    const tuned = { ...plan, meals: [{ ...meal, protein: 1.8 }, { ...meal, day: 0, recipeId: 'maison:poelee:riz+poulet+courgette+huile_olive' }] }
+    expect(revivePlan(tuned)).toEqual(tuned)
     for (const bad of [
       null,
       'texte',
@@ -67,6 +69,8 @@ describe('plans sauvegardés', () => {
       { ...plan, meals: [{ ...meal, day: 2 }] },
       { ...plan, meals: [{ ...meal, slot: 'collation' }] },
       { ...plan, meals: [{ ...meal, size: 9 }] },
+      { ...plan, meals: [{ ...meal, protein: 0 }] },
+      { ...plan, meals: [{ ...meal, recipeId: 'maison:poelee:riz+cailloux' }] },
       { ...old, rejected: [] },
     ]) {
       expect(revivePlan(bad)).toBeUndefined()

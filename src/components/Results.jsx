@@ -1,85 +1,73 @@
-import { useMemo, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
-import { ShoppingBasket, Utensils } from 'lucide-react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { RefreshCw, Refrigerator, ShoppingBasket, Utensils } from 'lucide-react'
+import { slotOf } from '../data/options.js'
 import { usePersistentState } from '../hooks/usePersistentState.js'
-import { recipeById } from '../utils/catalog.js'
-import { formatEuros } from '../utils/format.js'
+import { recipeOf } from '../utils/catalog.js'
 import { summarize } from '../utils/planner.js'
 import { toLines, totalCost } from '../utils/shopping.js'
-import { glide, Sheet } from './Controls.jsx'
+import { Sheet } from './Controls.jsx'
+import Fridge from './Fridge.jsx'
 import Menu from './Menu.jsx'
 import RecipeSheet from './RecipeSheet.jsx'
 import ResetWeek from './ResetWeek.jsx'
 import ShoppingList from './ShoppingList.jsx'
 import Summary from './Summary.jsx'
+import TimerPill from './TimerPill.jsx'
 
 const REFUSALS = {
-  none: 'Aucune autre recette ne tient dans le budget. Augmente-le ou remplace un autre repas.',
+  none: 'Aucune autre recette ne tient dans le budget. Augmente-le ou change un autre repas.',
   exhausted: 'Aucune autre recette possible avec tes choix.',
 }
 
-const TABS = [
+export const TABS = [
   { id: 'meals', label: 'Menu', icon: Utensils },
   { id: 'list', label: 'Courses', icon: ShoppingBasket },
+  { id: 'fridge', label: 'Frigo', icon: Refrigerator },
 ]
 
-/** Barre du bas : les deux onglets et le total, toujours sous le pouce. */
-function Dock({ tab, setTab, done, count, total, over }) {
+/** Barre du bas : les trois onglets, toujours sous le pouce. */
+function Dock({ tab, setTab, left }) {
   const onKey = (event) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
-    const other = tab === 'meals' ? 'list' : 'meals'
-    setTab(other)
-    document.getElementById(`tab-${other}`).focus()
+    const way = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
+    if (!way) return
+    const next = TABS[(TABS.findIndex((t) => t.id === tab) + way + TABS.length) % TABS.length].id
+    setTab(next)
+    document.getElementById(`tab-${next}`).focus()
   }
   return (
-    <motion.div
-      initial={{ y: 110 }}
-      animate={{ y: 0 }}
-      transition={{ ...glide, delay: 0.25 }}
-      className="sur-foret fixed inset-x-0 bottom-0 z-20 mx-auto w-[min(26rem,calc(100%-1.5rem))] pb-[max(0.75rem,env(safe-area-inset-bottom))]"
-    >
-      <div className="flex items-center gap-1 rounded-[1.4rem] bg-foret p-1.5 text-white shadow-[0_10px_30px_rgb(14_59_38_/_0.35)]">
-        <div role="tablist" aria-label="Résultat" onKeyDown={onKey} className="grid flex-1 grid-cols-[2fr_3fr] gap-1">
-          {TABS.map(({ id, label, icon: Icon }) => {
-            const on = tab === id
-            return (
-              <button
-                key={id}
-                id={`tab-${id}`}
-                type="button"
-                role="tab"
-                aria-selected={on}
-                aria-controls="tab-panel"
-                tabIndex={on ? 0 : -1}
-                onClick={() => setTab(id)}
-                className={`relative flex min-h-13 items-center justify-center gap-2 rounded-2xl px-2 font-semibold transition-colors ${on ? 'text-encre' : 'text-white'}`}
-              >
-                {on && <motion.span layoutId="onglet" transition={glide} className="absolute inset-0 bg-etiquette" style={{ borderRadius: 16 }} />}
-                <Icon size={20} strokeWidth={2.4} aria-hidden="true" className="relative shrink-0 max-[359px]:hidden" />
-                <span className="relative">
-                  {label}
-                  {id === 'list' && (
-                    <span className="ml-1.5 text-sm font-medium tabular-nums">
-                      {done}/{count}
-                    </span>
-                  )}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-        {/* Déjà annoncé plus haut aux lecteurs d'écran. */}
-        <span aria-hidden="true" className={`px-2.5 font-display font-bold tabular-nums ${over ? 'text-[#ffb4a8]' : ''}`}>
-          {formatEuros(total)}
-        </span>
+    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-trait bg-fond pb-[env(safe-area-inset-bottom)]">
+      <div role="tablist" aria-label="Résultat" onKeyDown={onKey} className="mx-auto grid max-w-xl grid-cols-3">
+        {TABS.map(({ id, label, icon: Icon }) => {
+          const on = tab === id
+          return (
+            <button
+              key={id}
+              id={`tab-${id}`}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              aria-controls="tab-panel"
+              tabIndex={on ? 0 : -1}
+              onClick={() => setTab(id)}
+              className={`touche flex min-h-16 flex-col items-center justify-center gap-1 text-sm transition-colors focus-visible:-outline-offset-3 ${on ? 'font-semibold text-basilic' : 'text-doux'}`}
+            >
+              <Icon size={23} strokeWidth={on ? 2.5 : 2} aria-hidden="true" />
+              <span>
+                {label}
+                {id === 'list' && left > 0 && <span className="tabular-nums"> ({left})</span>}
+              </span>
+            </button>
+          )
+        })}
       </div>
-    </motion.div>
+    </div>
   )
 }
 
 export default function Results({
   plan,
   kitchen,
+  pantry,
   extras,
   checked,
   setChecked,
@@ -90,6 +78,7 @@ export default function Results({
   nutrition,
   setNutrition,
   onMeal,
+  onPlace,
   onReplace,
   onReset,
   onBack,
@@ -103,15 +92,28 @@ export default function Results({
   const budget = Math.round(plan.budget * 100)
   const total = totalCost(lines)
 
+  // Chaque onglet retrouve l'endroit où on l'avait laissé.
+  const scrolls = useRef({})
+  const shownTab = useRef(tab)
+  const changeTab = (next) => {
+    scrolls.current[tab] = window.scrollY
+    setTab(next)
+  }
+  useLayoutEffect(() => {
+    if (shownTab.current === tab) return
+    shownTab.current = tab
+    window.scrollTo(0, scrolls.current[tab] ?? 0)
+  }, [tab])
+
   // Repas ouvert en grand : son rang dans le plan.
   const [openIndex, setOpenIndex] = useState(null)
-  // Dernier remplacement demandé : { index, text, warning, … }. Il ne vaut que tant que rien d'autre ne change.
+  // Dernier changement demandé : { index, text, warning, … }. Il ne vaut que tant que rien d'autre ne change.
   const [lastNotice, setNotice] = useState(null)
   const isCurrent = lastNotice?.meals === plan.meals && lastNotice.budget === plan.budget && lastNotice.kitchen === kitchen
   const notice = isCurrent ? lastNotice : null
   const replace = (index) => {
     const { status, meals } = onReplace(index)
-    const done = `Remplacé par ${recipeById.get(meals[index].recipeId).name}`
+    const done = `Remplacé par ${recipeOf(meals[index].recipeId).name}`
     setNotice({
       index,
       meals,
@@ -124,81 +126,89 @@ export default function Results({
 
   // Une case cochée pour 1 paquet se décoche si un nouveau repas en demande 2.
   const isChecked = ({ id, packs }) => checked[id] >= packs
-  const doneCount = lines.filter(isChecked).length
   const openMeal = plan.meals[openIndex]
+  const again = openMeal ? [...new Set(plan.meals.filter((m) => m.recipeId === openMeal.recipeId && m.day !== openMeal.day).map((m) => m.day + 1))] : []
 
-  return (
-    <div className="mx-auto max-w-6xl lg:grid lg:grid-cols-[5fr_7fr] lg:gap-8 lg:px-8">
-      <div>
-        <Summary
-          summary={summary}
+  const panels = {
+    meals: () => (
+      <Menu
+        plan={plan}
+        kitchen={kitchen}
+        day={Math.min(day, plan.days - 1)}
+        setDay={setDay}
+        showMacros={nutrition.show}
+        onShowMacros={(show) => setNutrition((current) => ({ ...current, show }))}
+        notice={notice}
+        onOpen={setOpenIndex}
+        onReplace={replace}
+      />
+    ),
+    list: () => (
+      <ShoppingList
+        plan={plan}
+        kitchen={kitchen}
+        lines={lines}
+        stock={summary.stock}
+        isChecked={isChecked}
+        hideChecked={hideChecked}
+        setHideChecked={setHideChecked}
+        onToggle={(line) => setChecked(({ [line.id]: _, ...rest }) => (isChecked(line) ? rest : { ...rest, [line.id]: line.packs }))}
+        {...listActions}
+      />
+    ),
+    fridge: () => (
+      <div className="pt-[max(1.5rem,env(safe-area-inset-top))]">
+        <Fridge
+          pantry={pantry}
+          onStock={listActions.onStock}
+          kitchen={kitchen}
+          needs={plan.needs}
+          slots={plan.slots}
+          people={plan.people}
           plan={plan}
-          budget={budget}
-          total={total}
-          extrasCents={total - summary.total}
-          onBack={onBack}
-          onBudget={onBudget}
+          onPlace={(index, meal) => {
+            onPlace(index, meal)
+            changeTab('meals')
+          }}
         />
       </div>
+    ),
+  }
 
-      <div
-        id="tab-panel"
-        role="tabpanel"
-        aria-labelledby={`tab-${tab}`}
-        className="min-w-0 px-5 pt-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:px-0 lg:pt-6"
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={tab} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={glide}>
-            {tab === 'meals' ? (
-              <Menu
-                plan={plan}
-                kitchen={kitchen}
-                day={Math.min(day, plan.days - 1)}
-                setDay={setDay}
-                showMacros={nutrition.show}
-                onShowMacros={(show) => setNutrition((current) => ({ ...current, show }))}
-                notice={notice}
-                onOpen={setOpenIndex}
-                onReplace={replace}
-              />
-            ) : (
-              <ShoppingList
-                plan={plan}
-                kitchen={kitchen}
-                lines={lines}
-                stock={summary.stock}
-                isChecked={isChecked}
-                hideChecked={hideChecked}
-                setHideChecked={setHideChecked}
-                onToggle={(line) =>
-                  setChecked(({ [line.id]: _, ...rest }) => (isChecked(line) ? rest : { ...rest, [line.id]: line.packs }))
-                }
-                {...listActions}
-              />
-            )}
-            <ResetWeek onReset={onReset} />
-          </motion.div>
-        </AnimatePresence>
+  return (
+    <div className="mx-auto max-w-xl px-5 pb-[calc(9rem+env(safe-area-inset-bottom))] lg:max-w-5xl">
+      {tab !== 'fridge' && (
+        <Summary summary={summary} plan={plan} budget={budget} total={total} extrasCents={total - summary.total} onBack={onBack} onBudget={onBudget} />
+      )}
+      <div key={tab} id="tab-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="animate-apparait">
+        {panels[tab]()}
       </div>
+      {tab !== 'fridge' && <ResetWeek onReset={onReset} />}
 
-      <Dock tab={tab} setTab={setTab} done={doneCount} count={lines.length} total={total} over={total > budget} />
+      <TimerPill className="fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20" />
+      <Dock tab={tab} setTab={changeTab} left={lines.filter((line) => !isChecked(line)).length} />
 
-      <Sheet
-        open={openMeal !== undefined}
-        onClose={() => setOpenIndex(null)}
-        openerId={`repas-${openIndex}`}
-        label={openMeal ? recipeById.get(openMeal.recipeId).name : 'Recette'}
-      >
+      <Sheet open={openMeal !== undefined} onClose={() => setOpenIndex(null)} openerId={`repas-${openIndex}`} label={openMeal ? recipeOf(openMeal.recipeId).name : 'Recette'}>
         {openMeal && (
           <RecipeSheet
-            key={openIndex}
             meal={openMeal}
-            plan={plan}
+            context={`Jour ${openMeal.day + 1}, ${slotOf(openMeal.slot).name.toLowerCase()}`}
+            note={again.length > 0 ? `Aussi prévu le jour ${again.join(', ')} : cuisine tout en une fois si ça t'arrange.` : null}
             kitchen={kitchen}
-            notice={notice?.index === openIndex ? notice : null}
             onChange={(changes) => onMeal(openIndex, changes)}
-            onReplace={() => replace(openIndex)}
-          />
+          >
+            <button
+              type="button"
+              onClick={() => replace(openIndex)}
+              className="touche mt-9 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-basilic-clair text-lg font-semibold text-basilic"
+            >
+              <RefreshCw size={19} strokeWidth={2.4} aria-hidden="true" />
+              Changer de plat
+            </button>
+            <p role="status" className={notice?.warning && notice.index === openIndex ? 'mt-3 text-sm text-alerte' : 'sr-only'}>
+              {notice?.index === openIndex && notice.text}
+            </p>
+          </RecipeSheet>
         )}
       </Sheet>
     </div>

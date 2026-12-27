@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest'
 import ingredients from '../data/ingredients.json'
 import { AISLES, EQUIPMENT, FAMILIES, FILTERS, SLOTS, STAPLES, STORES } from '../data/options.js'
 import { layerNames } from '../components/food.jsx'
-import { createKitchen, expandAvoid, methodName, recipeById, recipes, writeStep } from './catalog.js'
+import { createKitchen, expandAvoid, ingredientById, methodName, recipeOf, recipes, writeStep } from './catalog.js'
 import { menuTarget } from './coach.js'
-import { buildCart, cartCost, composeMenu, dayMacros, isCovered, replaceMeal, summarize } from './planner.js'
+import { improvise, usable } from './improvise.js'
+import { buildCart, cartCost, composeMenu, dayMacros, isCovered, replaceMeal, slotTargets, summarize } from './planner.js'
 import { seeded } from './random.js'
 
 const kitchenOf = (storeId, extra = {}) => createKitchen({ storeId, ...extra })
@@ -12,7 +13,8 @@ const lidl = kitchenOf('lidl')
 const MAINS = ['dejeuner', 'diner']
 const EVERYTHING = SLOTS.map((s) => s.id)
 
-const meal = (recipeId, portions = 1, size = 1) => ({ day: 0, slot: 'dejeuner', recipeId, portions, size })
+const meal = (recipeId, portions = 1, size = 1, protein = size) => ({ day: 0, slot: 'dejeuner', recipeId, portions, size, protein })
+const plate = (recipeId, size, protein) => lidl.plateOf({ recipeId, size, protein })
 const toMeals = (ids, portions = 1) => ids.map((id) => meal(id, portions))
 const cost = (ids, kitchen = lidl, portions = 1) => cartCost(toMeals(ids, portions), kitchen)
 const line = (items, id) => items.find((i) => i.ingredient.id === id)
@@ -22,7 +24,7 @@ const mostRepeated = (ids) => Math.max(...ids.map((id) => ids.filter((x) => x ==
 describe('données', () => {
   it('a des identifiants uniques et des ingrédients complets', () => {
     expect(new Set(ingredients.map((i) => i.id)).size).toBe(ingredients.length)
-    expect(recipeById.size).toBe(recipes.length)
+    expect(new Set(recipes.map((r) => r.id)).size).toBe(recipes.length)
     for (const i of ingredients) {
       expect(AISLES, i.id).toContain(i.aisle)
       expect(i.pack.size, i.id).toBeGreaterThan(0)
@@ -90,23 +92,77 @@ describe('données', () => {
 describe('cuisine', () => {
   it('calcule les macros pour 100 g ou à l’unité selon l’ingrédient', () => {
     // 3 tranches de pain, 1 avocat, 2 œufs, 1 tomate, ¼ citron.
-    expect(lidl.plateOf('toast_avocat_oeuf').macros.kcal).toBeCloseTo(3 * 68 + 230 + 2 * 72 + 22 + 0.25 * 15)
+    expect(plate('toast_avocat_oeuf').macros.kcal).toBeCloseTo(3 * 68 + 230 + 2 * 72 + 22 + 0.25 * 15)
     // 100 g de spaghetti, 70 g de lardons, 50 ml de crème, 1 œuf, 20 g de parmesan.
-    expect(lidl.plateOf('spaghetti_carbonara').macros.protein).toBeCloseTo(12 + 0.7 * 16 + 0.5 * 2.4 + 6.3 + 0.2 * 35)
+    expect(plate('spaghetti_carbonara').macros.protein).toBeCloseTo(12 + 0.7 * 16 + 0.5 * 2.4 + 6.3 + 0.2 * 35)
   })
 
   it('agrandit une assiette sans couper les œufs ni les tranches', () => {
-    const { lines } = lidl.plateOf('riz_cantonais', 1.25)
+    const { lines } = plate('riz_cantonais', 1.25)
     const qty = (id) => lines.find((l) => l.id === id).qty
     expect([qty('riz'), qty('oeuf'), qty('jambon'), qty('sauce_soja')]).toEqual([100, 3, 3, 13])
     for (const { id } of recipes) {
-      for (const size of [0.5, 0.75, 1.5, 2]) {
-        for (const l of lidl.plateOf(id, size).lines) expect(l.qty, `${id} ${l.id}`).toBeGreaterThan(0)
+      for (const [size, protein] of [[0.5, 0.5], [0.5, 3], [1.5, 0.75], [2.5, 2.5]]) {
+        for (const l of plate(id, size, protein).lines) {
+          expect(l.qty, `${id} ${l.id}`).toBeGreaterThan(0)
+          if (['oeuf', 'jambon', 'pain_de_mie', 'tortillas', 'galettes_riz'].includes(l.id)) expect(l.qty % 1, `${id} ${l.id}`).toBe(0)
+        }
       }
     }
   })
 
-  it('ajoute une portion ordinaire par convive à l’assiette de l’utilisateur', () => {
+  it('règle à part la source de protéines et l’accompagnement, sans réduire les légumes', () => {
+    const qty = (lines, id) => lines.find((l) => l.id === id).qty
+    const more = plate('poulet_paprika_riz', 0.6, 1.5).lines
+    expect([qty(more, 'poulet'), qty(more, 'riz'), qty(more, 'haricots_verts')]).toEqual([225, 40, 200])
+    // Jamais une assiette absurde, même poussée au maximum.
+    for (const { id } of recipes) {
+      for (const l of plate(id, 2.5, 2.5).lines) {
+        const { family } = ingredientById.get(l.id)
+        if (['viande', 'porc'].includes(family) && l.id !== 'chipolatas') expect(l.qty, `${id} ${l.id}`).toBeLessThanOrEqual(270)
+        if (l.id === 'oeuf') expect(l.qty, id).toBeLessThanOrEqual(5)
+      }
+    }
+  })
+
+  it('sert une assiette à 40 g de protéines quand il en faut 40 g', () => {
+    const wanted = { kcal: 700, protein: 40 }
+    const off = lidl.pool('repas').filter((id) => {
+      const { macros } = lidl.plateOf({ recipeId: id, ...lidl.fit(id, wanted) })
+      return Math.abs(macros.protein - 40) > 4 || Math.abs(macros.kcal - 700) > 70
+    })
+    // Quelques plats végétariens n'y arrivent pas : le planificateur les évite.
+    expect(off.length / lidl.pool('repas').length, off.join()).toBeLessThan(0.2)
+    const { macros } = lidl.plateOf({ recipeId: 'poulet_paprika_riz', ...lidl.fit('poulet_paprika_riz', wanted) })
+    expect(Math.abs(macros.protein - 40)).toBeLessThanOrEqual(2)
+  })
+
+  it('avance de 5 g de protéines ou de 50 kcal à la fois, et s’arrête aux limites', () => {
+    let current = meal('poulet_paprika_riz')
+    const before = lidl.plateOf(current).macros
+    current = { ...current, ...lidl.step(current, 'protein', 1) }
+    const after = lidl.plateOf(current).macros
+    expect(after.protein - before.protein).toBeGreaterThan(0)
+    expect(after.protein - before.protein).toBeLessThan(8)
+    for (const { id } of recipes) {
+      for (const key of ['protein', 'kcal']) {
+        for (const way of [1, -1]) {
+          let m = meal(id)
+          let last = lidl.plateOf(m).macros[key]
+          let turns = 0
+          for (let next = lidl.step(m, key, way); next; next = lidl.step(m, key, way)) {
+            m = { ...m, ...next }
+            const value = lidl.plateOf(m).macros[key]
+            expect(way * (value - last), `${id} ${key}`).toBeGreaterThan(0)
+            last = value
+            expect(++turns, `${id} ${key}`).toBeLessThan(60)
+          }
+        }
+      }
+    }
+  })
+
+  it('ajoute une assiette ordinaire par convive à celle de l’utilisateur', () => {
     const lines = lidl.linesOf(meal('riz_cantonais', 3, 1.5))
     expect(lines.find((l) => l.id === 'riz').qty).toBe(120 + 2 * 80)
   })
@@ -134,7 +190,7 @@ describe('cuisine', () => {
     const pool = kitchen.pool('repas')
     const banned = expandAvoid(['oignon', 'champignons', 'famille:poisson'])
     for (const id of pool) {
-      for (const l of kitchen.plateOf(id).lines) expect(banned.has(l.id), `${id} ${l.id}`).toBe(false)
+      for (const l of kitchen.plateOf({ recipeId: id }).lines) expect(banned.has(l.id), `${id} ${l.id}`).toBe(false)
     }
     expect(pool).toContain('spaghetti_bolognaise')
     expect(kitchen.withoutOf('spaghetti_bolognaise')).toEqual(['oignon'])
@@ -163,7 +219,7 @@ describe('cuisine', () => {
       const subsets = r.optional.reduce((sets, id) => [...sets, ...sets.map((s) => [...s, id])], [[]])
       for (const avoid of subsets) {
         const kitchen = kitchenOf('lidl', { avoid })
-        const { layers } = kitchen.plateOf(r.id)
+        const layers = kitchen.layersOf(r.id)
         expect(layers.length, r.id).toBeGreaterThan(0)
         for (const id of avoid) expect(layers.join(' '), `${r.id} sans ${id}`).not.toMatch(new RegExp(`\\b${id.replace(/s$/, '')}s?\\b(?!:)`))
         for (const method of r.methods) {
@@ -185,7 +241,7 @@ describe('cuisine', () => {
       for (const method of r.methods) {
         const full = plain(lidl.stepsOf(method).join(' '))
         const short = plain(kitchen.stepsOf(method).join(' '))
-        for (const { id } of kitchen.plateOf(r.id).lines) {
+        for (const { id } of kitchen.plateOf({ recipeId: r.id }).lines) {
           const stem = id.split('_')[0].slice(0, 5).replace(/s$/, '')
           if (full.includes(stem)) expect(short, `${r.id} : ${id}`).toContain(stem)
         }
@@ -197,8 +253,9 @@ describe('cuisine', () => {
     for (const r of recipes) {
       for (const { id, qty } of r.lines) {
         if (id !== 'pomme' && id !== 'tomate' && id !== 'avocat') continue
-        const half = lidl.plateOf(r.id, 0.5).lines.find((l) => l.id === id)
-        expect(half.qty, `${r.id} ${id}`).toBeCloseTo(Math.max(0.25, Math.round(qty * 2) / 4))
+        const half = plate(r.id, 0.5).lines.find((l) => l.id === id)
+        // Un légume ne diminue pas avec l'assiette ; un fruit, si.
+        expect(half.qty, `${r.id} ${id}`).toBeCloseTo(id === 'tomate' ? qty : Math.max(0.25, Math.round(qty * 2) / 4))
       }
     }
   })
@@ -217,12 +274,12 @@ describe('cuisine', () => {
     const meat = ingredients.filter((i) => ['porc', 'viande', 'poisson'].includes(i.family)).map((i) => i.id)
     for (const { kind } of SLOTS) {
       for (const id of lidl.pool(kind, ['vegetarien'])) {
-        expect(recipeById.get(id).lines.filter((l) => meat.includes(l.id)), id).toEqual([])
+        expect(recipeOf(id).lines.filter((l) => meat.includes(l.id)), id).toEqual([])
       }
       for (const id of lidl.pool(kind, ['rapide'])) expect(lidl.methodsOf(id)[0].time, id).toBeLessThan(20)
       for (const { id } of FILTERS) expect(lidl.pool(kind, [id]).length, `${kind} ${id}`).toBeGreaterThanOrEqual(3)
     }
-    for (const id of lidl.pool('repas', ['proteine'])) expect(lidl.plateOf(id).macros.protein, id).toBeGreaterThanOrEqual(30)
+    for (const id of lidl.pool('repas', ['proteine'])) expect(plate(id).macros.protein, id).toBeGreaterThanOrEqual(30)
   })
 })
 
@@ -246,12 +303,11 @@ describe('panier', () => {
 
   it('donne un prix moyen qui tombe juste avec le prix affiché sur chaque carte', () => {
     const ids = ['spaghetti_bolognaise', 'penne_thon_tomate', 'chili_sin_carne']
-    const cards = ids.map((id) => lidl.plateOf(id).cents)
+    const cards = ids.map((id) => plate(id).cents)
     for (const portions of [1, 4]) {
       const s = summarize(toMeals(ids, portions), lidl)
-      expect(s.perPortion).toBe(Math.round((cards[0] + cards[1] + cards[2]) / 3))
+      expect(s.perPlate).toBe(Math.round((cards[0] + cards[1] + cards[2]) / 3))
       expect(s.leftovers).toBe(s.total - portions * (cards[0] + cards[1] + cards[2]))
-      expect(s.portions).toBe(3 * portions)
       expect(s.total).toBe(s.items.reduce((sum, i) => sum + i.cost, 0))
       expect(s.savings).toBe(ids.reduce((sum, id) => sum + cost([id], lidl, portions), 0) - s.total)
     }
@@ -291,7 +347,7 @@ describe('composeMenu', () => {
           for (const m of plan.meals) {
             const { kind } = SLOTS.find((s) => s.id === m.slot)
             expect(kitchen.pool(kind, filters)).toContain(m.recipeId)
-            expect([m.portions, m.size]).toEqual([people, 1])
+            expect([m.portions, m.size, m.protein]).toEqual([people, 1, 1])
           }
           const total = cartCost(plan.meals, kitchen)
           if (plan.status === 'ok') {
@@ -349,7 +405,7 @@ describe('composeMenu', () => {
     const kitchen = kitchenOf('lidl', { pantry: ingredients.map((i) => i.id) })
     const plan = composeMenu({ days: 7, slots: EVERYTHING, budget: 500, kitchen, random: seeded(2) })
     expect(plan.status).toBe('ok')
-    expect(summarize(plan.meals, kitchen)).toMatchObject({ total: 0, savings: 0, perPortion: 0, items: [] })
+    expect(summarize(plan.meals, kitchen)).toMatchObject({ total: 0, savings: 0, perPlate: 0, items: [] })
   })
 
   it('dit quel repas n’a plus aucune recette', () => {
@@ -386,10 +442,88 @@ describe('menu du coach', () => {
     for (let day = 0; day < 5; day++) expect(isCovered(dayMacros(plan.meals, day, lidl), target)).toBe(true)
   })
 
-  it('n’agrandit que l’assiette de l’utilisateur', () => {
+  it('ne règle que l’assiette de l’utilisateur', () => {
     const plan = composeMenu({ days: 3, slots: MAINS, people: 3, budget: 9000, kitchen: lidl, needs, random: seeded(4) })
     expect(plan.meals.every((m) => m.portions === 3)).toBe(true)
     expect(plan.meals.some((m) => m.size !== 1)).toBe(true)
+  })
+
+  it('règle chaque assiette sur la part de son repas, pas seulement la journée', () => {
+    const targets = slotTargets(needs, EVERYTHING)
+    const gaps = [1, 2, 3].flatMap((seed) =>
+      composeMenu({ days: 7, slots: EVERYTHING, budget: 9000, kitchen: lidl, needs, random: seeded(seed) }).meals.map((m) => {
+        const { kcal, protein } = lidl.plateOf(m).macros
+        return { ...m, kcal: Math.abs(kcal / targets[m.slot].kcal - 1), protein: 1 - protein / targets[m.slot].protein }
+      }),
+    )
+    const mains = gaps.filter((g) => MAINS.includes(g.slot))
+    expect(mains.filter((g) => g.kcal < 0.2 && g.protein < 0.2).length / mains.length).toBeGreaterThan(0.85)
+  })
+})
+
+describe('plats improvisés', () => {
+  const plain = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').replaceAll('œ', 'oe').toLowerCase()
+  const names = { tomates_concassees: 'tomate', boeuf_hache: 'boeuf', potiron: 'butternut', legumes_wok: 'legumes', chou_fleur: 'chou-fleur', haricots_rouges: 'haricots rouges', pomme_de_terre: 'terre' }
+  const random = seeded(12)
+  const stocks = [usable, ...Array.from({ length: 200 }, () => usable.filter(() => random() < 0.3))]
+  const dishes = [...new Set(stocks.flatMap((stock, turn) => improvise(stock, { turn, perModel: 5 })))]
+
+  it('ne se sert que de ce qu’on a', () => {
+    expect(improvise([])).toEqual([])
+    expect(improvise(['riz', 'poulet', 'huile_olive'])).toEqual([])
+    expect(improvise(['riz', 'poulet', 'huile_olive', 'courgette'])).toEqual(['maison:poelee:riz+poulet+courgette+huile_olive'])
+    for (const [turn, stock] of stocks.entries()) {
+      for (const id of improvise(stock, { turn })) {
+        for (const l of recipeOf(id).lines) expect(stock, id).toContain(l.id)
+      }
+    }
+    for (const id of usable) expect(ingredientById.has(id), id).toBe(true)
+  })
+
+  it('écrit de vraies recettes, complètes et retrouvables par leur identifiant', () => {
+    expect(dishes.length).toBeGreaterThan(300)
+    for (const id of dishes) {
+      const r = recipeOf(id)
+      expect(r.id).toBe(id)
+      expect(r.name.length, r.name).toBeLessThan(75)
+      expect(new Set(r.lines.map((l) => l.id)).size, id).toBe(r.lines.length)
+      for (const layer of r.plate) expect(layerNames, `${id} → ${layer}`).toContain(layer.split(':')[0])
+      const { kcal } = plate(id).macros
+      expect(kcal, r.name).toBeGreaterThan(180)
+      expect(kcal, r.name).toBeLessThan(1000)
+      const [method] = r.methods
+      for (const step of method.steps) expect(step, id).toMatch(/^[A-ZÉÀ](?!.*(  |undefined|null|%|\[)).*[^\s,.]\.$/)
+      const text = plain(method.steps.join(' '))
+      for (const l of r.lines) {
+        const word = names[l.id] ?? l.id.replaceAll('_', ' ').replace(/^(huile|flocons|pain|lentilles|sauce).*/, '$1').slice(0, 9).replace(/s$/, '')
+        expect(text, `${id} : ${l.id}`).toContain(word)
+      }
+    }
+  })
+
+  it('refuse un identifiant inconnu ou bricolé', () => {
+    for (const id of ['maison', 'maison:poelee', 'maison:poelee:riz', 'maison:constructor:riz', 'maison:poelee:poulet+riz+courgette+huile_olive', 'maison:poelee:riz+riz+poulet+courgette+huile_olive', 'inconnue', null]) {
+      expect(recipeOf(id), id).toBeUndefined()
+    }
+  })
+
+  it('se règle et s’achète comme les autres plats', () => {
+    const id = 'maison:poelee:riz+poulet+courgette+huile_olive'
+    const { macros } = lidl.plateOf({ recipeId: id, ...lidl.fit(id, { kcal: 700, protein: 45 }) })
+    expect(Math.abs(macros.protein - 45)).toBeLessThanOrEqual(3)
+    expect(buildCart([meal(id, 2)], lidl).items).toHaveLength(4)
+    const kitchen = kitchenOf('lidl', { pantry: ['riz', 'poulet', 'huile_olive'] })
+    expect(kitchen.missingOf(id)).toEqual(['courgette'])
+  })
+
+  it('passe devant ce qui attend au frigo quand on compose un menu', () => {
+    const pantry = ['courgette', 'feta', 'oeuf', 'tomate']
+    const uses = (kitchen) =>
+      [1, 2, 3, 4].reduce((sum, seed) => {
+        const { meals } = composeMenu({ days: 5, slots: MAINS, budget: 8000, kitchen, random: seeded(seed) })
+        return sum + meals.flatMap((m) => recipeOf(m.recipeId).lines).filter((l) => pantry.includes(l.id)).length
+      }, 0)
+    expect(uses(kitchenOf('lidl', { pantry }))).toBeGreaterThan(uses(lidl) * 1.3)
   })
 })
 

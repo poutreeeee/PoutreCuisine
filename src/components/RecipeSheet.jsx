@@ -1,152 +1,187 @@
 import { useEffect, useId, useRef } from 'react'
-import { motion } from 'motion/react'
-import { Clock, RefreshCw } from 'lucide-react'
-import { PORTIONS, SIZE, slotOf } from '../data/options.js'
-import { ingredientById, methodName, recipeById } from '../utils/catalog.js'
-import { formatInteger, formatQty, formatSize, plural } from '../utils/format.js'
-import { MACRO_LOOK } from './Bilan.jsx'
-import { glide, snap, Stepper } from './Controls.jsx'
+import { Minus, Plus } from 'lucide-react'
+import { PORTIONS } from '../data/options.js'
+import { useAwake, useTimer } from '../hooks/useTimer.jsx'
+import { ingredientById, methodName, recipeOf } from '../utils/catalog.js'
+import { formatInteger, formatPlatePrice, formatQty, plural } from '../utils/format.js'
+import { FOCUS_RING, Rolling, StepButton, Stepper } from './Controls.jsx'
 import Plate from './Plate.jsx'
-import Price from './Price.jsx'
+import TimerPill from './TimerPill.jsx'
 
 const lower = (name) => name.charAt(0).toLowerCase() + name.slice(1)
 
-/** La recette en grand : façons de cuisiner, quantités et étapes. */
-export default function RecipeSheet({ meal, plan, kitchen, notice, onChange, onReplace }) {
+/** Un des deux réglages de l'assiette : « − 40 + ». */
+function Dial({ label, value, unit, less, more }) {
+  return (
+    <div className="min-w-[9.4rem] flex-1">
+      <div className="flex items-center justify-between">
+        <StepButton label={`Moins de ${label}`} icon={Minus} atLimit={!less} onClick={less} />
+        <output className="font-display text-2xl leading-none font-bold">
+          <span className="sr-only">
+            {value} {unit}
+          </span>
+          <Rolling text={formatInteger(value)} />
+        </output>
+        <StepButton label={`Plus de ${label}`} icon={Plus} atLimit={!more} onClick={more} />
+      </div>
+      <p aria-hidden="true" className="mt-1 text-center text-sm text-doux">
+        {unit}
+      </p>
+    </div>
+  )
+}
+
+const DURATION = /(\d+)(?: à (\d+))? min(?: (\d+))?(?!\w)/
+
+/** Une étape, dont la durée lance un minuteur quand on la touche. */
+function Step({ text, label }) {
+  const { start } = useTimer()
+  const match = text.match(DURATION)
+  if (!match) return text
+  const [words, from, to, extra] = match
+  return (
+    <>
+      {text.slice(0, match.index)}
+      <button
+        type="button"
+        aria-label={`Lancer un minuteur de ${words}`}
+        onClick={() => start(Number(to ?? from) * 60 + Number(extra ?? 0), label)}
+        className="-my-2 rounded py-2 font-semibold whitespace-nowrap text-basilic underline decoration-basilic/40 decoration-2 underline-offset-4"
+      >
+        {words}
+      </button>
+      {text.slice(match.index + words.length)}
+    </>
+  )
+}
+
+/**
+ * Un plat en grand : son assiette réglable, les quantités et les étapes.
+ * `meal` suffit (recette et réglages) ; `context` dit quand il est prévu, `children` ce qu'on peut en faire.
+ */
+export default function RecipeSheet({ meal, context, note, kitchen, onChange, children }) {
   const methodGroup = useId()
   const top = useRef(null)
+  const shownId = useRef(meal.recipeId)
+  useAwake()
   // Plat remplacé : on remonte voir la nouvelle assiette.
   useEffect(() => {
+    if (shownId.current === meal.recipeId) return
+    shownId.current = meal.recipeId
     top.current.scrollIntoView({ block: 'end' })
   }, [meal.recipeId])
-  const recipe = recipeById.get(meal.recipeId)
+
+  const recipe = recipeOf(meal.recipeId)
   const methods = kitchen.methodsOf(meal.recipeId)
   const method = kitchen.methodOf(meal)
-  const { cents, macros, layers } = kitchen.plateOf(meal.recipeId, meal.size)
+  const { lines, macros, cents } = kitchen.plateOf(meal)
+  const isShared = meal.portions > 1
+  const all = kitchen.linesOf(meal)
   const without = kitchen.withoutOf(meal.recipeId).map((id) => lower(ingredientById.get(id).name))
-  const isCoach = plan.needs !== null
-  const again = [...new Set(plan.meals.filter((m) => m.recipeId === meal.recipeId && m.day !== meal.day).map((m) => m.day + 1))]
+  const move = (key, way) => {
+    const next = kitchen.step(meal, key, way)
+    return next && (() => onChange(next))
+  }
 
   return (
     <div>
-      <div ref={top} className="mx-auto w-[min(72%,18rem)] pt-1">
-        <Plate key={meal.recipeId} recipeId={meal.recipeId} layers={layers} drop delay={0.18} className="w-full" />
+      <div ref={top} className="-mt-3 -mr-14 -mb-6 ml-[24%] sm:ml-[45%]">
+        <Plate key={meal.recipeId} recipeId={meal.recipeId} layers={kitchen.layersOf(meal.recipeId)} className="w-full animate-roule" />
       </div>
-      <h2 className="mt-5 font-display text-3xl leading-[1.08] font-extrabold text-balance">{recipe.name}</h2>
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Price cents={cents} />
-        <span className="text-doux">
-          Jour {meal.day + 1}, {lower(slotOf(meal.slot).name)}
-        </span>
-        <span className="flex items-center gap-1 text-doux">
-          <Clock size={16} aria-hidden="true" />
-          {method.time} min
-        </span>
-      </div>
-      {without.length > 0 && <p className="mt-2 font-medium text-basilic">Adaptée à tes goûts : sans {without.join(', ')}.</p>}
-      {again.length > 0 && (
-        <p className="mt-2 text-pretty text-doux">
-          Aussi prévu {again.length > 1 ? 'les jours' : 'le jour'} {[again.slice(0, -1).join(', '), again.at(-1)].filter(Boolean).join(' et ')} : cuisine tout
-          en une fois si ça t'arrange.
-        </p>
-      )}
+      <h2 className="relative font-display text-[2rem] leading-[1.04] font-extrabold text-balance">{recipe.name}</h2>
+      <p className="mt-2.5 flex flex-wrap gap-x-4 text-doux">
+        {context && <span>{context}</span>}
+        <span>{method.time} min</span>
+        <span>{formatPlatePrice(cents)}</span>
+      </p>
+      {without.length > 0 && <p className="mt-2 text-basilic">Adapté à tes goûts : sans {without.join(', ')}.</p>}
+      {note && <p className="mt-2 text-pretty text-doux">{note}</p>}
 
-      <dl className="mt-5 grid grid-cols-4 rounded-2xl bg-white py-3 text-center">
-        <div>
-          <dt className="text-xs text-doux">Calories</dt>
-          <dd className="font-display text-lg font-bold tabular-nums">{formatInteger(macros.kcal)}</dd>
-        </div>
-        {MACRO_LOOK.map(({ key, name, color }) => (
-          <div key={key} className="border-l border-trait">
-            <dt className="flex items-center justify-center gap-1 text-xs text-doux">
-              <span aria-hidden="true" className={`size-2 rounded-full ${color}`} />
-              {name}
-            </dt>
-            <dd className="font-display text-lg font-bold tabular-nums">{formatInteger(macros[key])} g</dd>
-          </div>
-        ))}
-      </dl>
+      <section aria-label="Ton assiette" className="mt-6 flex flex-wrap gap-x-4 gap-y-5 border-y border-trait py-4">
+        {kitchen.hasMain(meal.recipeId) && (
+          <Dial label="protéines" value={Math.round(macros.protein)} unit="g de protéines" less={move('protein', -1)} more={move('protein', 1)} />
+        )}
+        <Dial label="calories" value={Math.round(macros.kcal)} unit="kcal" less={move('kcal', -1)} more={move('kcal', 1)} />
+      </section>
+      <p className="mt-2.5 text-sm text-pretty text-doux">
+        {!kitchen.hasMain(meal.recipeId) && `${formatInteger(macros.protein)} g de protéines, `}
+        {formatInteger(macros.carbs)} g de glucides et {formatInteger(macros.fat)} g de lipides. Change un chiffre, les quantités suivent.
+      </p>
 
-      {isCoach && (
-        <div className="mt-3 flex items-center gap-2 rounded-2xl bg-white p-2 pl-4">
-          <span className="mr-auto font-medium">Ton assiette</span>
-          <Stepper value={meal.size} limits={SIZE} less="Une assiette plus petite" more="Une assiette plus grande" onChange={(size) => onChange({ size })}>
-            <span className="inline-block min-w-22 text-center">{formatSize(meal.size)}</span>
-          </Stepper>
-        </div>
-      )}
-      <div className="mt-3 flex items-center gap-2 rounded-2xl bg-white p-2 pl-4">
-        <span className="mr-auto font-medium">{isCoach ? 'À table' : 'Je cuisine'}</span>
-        <Stepper value={meal.portions} limits={PORTIONS} less={isCoach ? 'Une personne de moins' : 'Une portion de moins'} more={isCoach ? 'Une personne de plus' : 'Une portion de plus'} onChange={(portions) => onChange({ portions })}>
-          <span className="inline-block min-w-22 text-center">{plural(meal.portions, isCoach ? 'personne' : 'portion')}</span>
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-x-3">
+        <h3 className="font-display text-xl font-bold">Ingrédients</h3>
+        <Stepper
+          value={meal.portions}
+          limits={PORTIONS}
+          less="Une personne de moins"
+          more="Une personne de plus"
+          onChange={(portions) => onChange({ portions })}
+        >
+          {plural(meal.portions, 'personne')}
         </Stepper>
       </div>
-
-      <h3 className="mt-7 mb-2 font-display text-xl font-bold">Ingrédients</h3>
-      <ul className="divide-y divide-trait rounded-2xl bg-white px-4">
-        {kitchen.linesOf(meal).map(({ id, qty }) => {
-          const { name, unit } = ingredientById.get(id)
-          return (
-            <li key={id} className="flex justify-between gap-3 py-2.5">
-              <span>{name}</span>
-              <span className="shrink-0 font-semibold tabular-nums">{formatQty(qty, unit)}</span>
-            </li>
-          )
-        })}
-      </ul>
-
-      <h3 className="mt-7 mb-2 font-display text-xl font-bold">Préparation</h3>
-      {methods.length > 1 && (
-        <div role="radiogroup" aria-label="Façon de cuisiner" className="mb-4 flex flex-wrap gap-2">
-          {methods.map((m) => {
-            const on = m.key === method.key
+      {/* Une colonne pour son assiette ; une deuxième, pour la casserole, s'il y a du monde à table. */}
+      <table className="mt-1 w-full">
+        <thead className={isShared ? 'text-sm text-doux' : 'sr-only'}>
+          <tr>
+            <th scope="col">
+              <span className="sr-only">Ingrédient</span>
+            </th>
+            <th scope="col" className="pt-2 text-right font-medium">
+              Ton assiette
+            </th>
+            {isShared && (
+              <th scope="col" className="pt-2 pl-4 text-right font-medium">
+                En tout
+              </th>
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {lines.map(({ id, qty }, i) => {
+            const { name, unit } = ingredientById.get(id)
             return (
-              <motion.label key={m.key} whileTap={{ scale: 0.95 }} transition={snap} className="relative">
-                <input type="radio" name={methodGroup} checked={on} onChange={() => onChange({ method: m.key })} className="peer sr-only" />
-                {on && <motion.span layoutId={`${methodGroup}-choix`} transition={glide} className="absolute inset-0 bg-basilic" style={{ borderRadius: 999 }} />}
-                <span
-                  className={`relative flex min-h-11 items-center gap-2 rounded-full border-2 px-4 font-semibold transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-basilic ${
-                    on ? 'border-transparent text-white' : 'border-trait bg-white'
-                  }`}
-                >
-                  {methodName(m)}
-                  <span className={`text-sm font-medium tabular-nums ${on ? 'text-white/85' : 'text-doux'}`}>{m.time} min</span>
-                </span>
-              </motion.label>
+              <tr key={id} className="border-b border-trait last:border-0">
+                <th scope="row" className="py-2.5 text-left font-normal">
+                  {name}
+                </th>
+                <td className={`py-2.5 pl-3 text-right whitespace-nowrap tabular-nums ${isShared ? 'text-doux' : 'font-semibold'}`}>{formatQty(qty, unit)}</td>
+                {isShared && <td className="py-2.5 pl-4 text-right font-semibold whitespace-nowrap tabular-nums">{formatQty(all[i].qty, unit)}</td>}
+              </tr>
             )
           })}
+        </tbody>
+      </table>
+
+      <h3 className="mt-8 mb-3 font-display text-xl font-bold">Préparation</h3>
+      {methods.length > 1 && (
+        <div role="radiogroup" aria-label="Façon de cuisiner" className="mb-5 flex flex-wrap gap-2">
+          {methods.map((m) => (
+            <label key={m.key} className="touche relative">
+              <input type="radio" name={methodGroup} checked={m.key === method.key} onChange={() => onChange({ method: m.key })} className="peer sr-only" />
+              <span className={`flex min-h-11 items-center gap-2 rounded-full bg-creux px-4 font-medium transition-colors peer-checked:bg-basilic peer-checked:text-white ${FOCUS_RING}`}>
+                {methodName(m)}
+                <span className="text-sm tabular-nums opacity-80">{m.time} min</span>
+              </span>
+            </label>
+          ))}
         </div>
       )}
-      <ol key={`${meal.recipeId} ${method.key}`} className="flex flex-col gap-4">
+      <ol key={`${meal.recipeId} ${method.key}`} className="flex animate-apparait flex-col gap-5">
         {kitchen.stepsOf(method).map((step, i) => (
-          <motion.li
-            key={step}
-            initial={{ x: 28, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            transition={{ ...glide, delay: i * 0.06 }}
-            className="flex gap-3.5"
-          >
-            <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-basilic-clair font-display font-bold text-basilic">
+          <li key={step} className="flex gap-4">
+            <span aria-hidden="true" className="w-5 shrink-0 font-display text-2xl leading-none font-bold text-basilic">
               {i + 1}
             </span>
-            <span className="pt-1 text-pretty">{step}</span>
-          </motion.li>
+            <span className="text-pretty">
+              <Step text={step} label={recipe.name} />
+            </span>
+          </li>
         ))}
       </ol>
 
-      <motion.button
-        type="button"
-        whileTap={{ scale: 0.97 }}
-        transition={snap}
-        onClick={onReplace}
-        className="mt-8 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-basilic-clair text-lg font-bold text-basilic"
-      >
-        <RefreshCw size={20} aria-hidden="true" />
-        Remplacer ce plat
-      </motion.button>
-      <p role="status" className={notice?.warning ? 'mt-3 text-sm text-alerte' : 'sr-only'}>
-        {notice?.text}
-      </p>
+      {children}
+      <TimerPill className="sticky bottom-0 mt-4" />
     </div>
   )
 }

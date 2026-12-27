@@ -1,20 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, animate, motion, useReducedMotionConfig } from 'motion/react'
 import { ArrowLeft, Check } from 'lucide-react'
 import { ACTIVITIES, AGE, GOALS, GOAL_KCAL, GOAL_PROTEIN, HEIGHT, SEXES, WEIGHT, goalOf } from '../data/options.js'
 import { withMacros } from '../utils/coach.js'
 import { formatInteger } from '../utils/format.js'
 import { DEFAULT_PROFILE, needsFrom } from '../utils/saved.js'
-import { glide, ProgressBar, Ring, Segmented, snap } from './Controls.jsx'
+import { ProgressBar, Ring, Rolling, Segmented, useDelayed } from './Controls.jsx'
 import Ruler from './Ruler.jsx'
 
 const STEPS = ['objectif', 'toi', 'mesures', 'activite', 'resultat']
-
-const slide = {
-  enter: (way) => ({ x: way * 90, opacity: 0 }),
-  rest: { x: 0, opacity: 1 },
-  leave: (way) => ({ x: way * -90, opacity: 0, transition: { duration: 0.15 } }),
-}
 
 /** Trois silhouettes de courbe : la balance descend, reste, ou monte. */
 const GOAL_LINES = { perdre: 'M4 10C16 10 22 34 44 36', stable: 'M4 23C14 16 20 30 30 23S40 20 44 23', muscle: 'M4 36C18 35 24 12 44 9' }
@@ -22,50 +15,30 @@ const GOAL_LINES = { perdre: 'M4 10C16 10 22 34 44 36', stable: 'M4 23C14 16 20 
 function GoalLine({ id }) {
   return (
     <svg viewBox="0 0 48 46" width={48} height={46} aria-hidden="true" className="shrink-0">
-      <motion.path
-        d={GOAL_LINES[id]}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={5}
-        strokeLinecap="round"
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 0.8, delay: 0.25, ease: 'easeInOut' }}
-      />
+      <path d={GOAL_LINES[id]} fill="none" stroke="currentColor" strokeWidth={5} strokeLinecap="round" />
     </svg>
   )
 }
 
-/** Barres qui battent d'autant plus vite que l'on bouge. */
-function Pulse({ level }) {
-  const still = useReducedMotionConfig()
+/** Plus on bouge, plus il y a de barres. */
+function Level({ level }) {
   return (
     <span aria-hidden="true" className="flex h-9 w-12 shrink-0 items-end justify-center gap-1">
       {[0, 1, 2, 3].map((i) => (
-        <motion.span
-          key={i}
-          className={`h-full w-1.5 origin-bottom rounded-full bg-current ${i <= level ? '' : 'opacity-25'}`}
-          initial={{ scaleY: 0.3 }}
-          animate={{ scaleY: still || i > level ? 0.3 + i * 0.2 : [0.3, 0.55 + i * 0.15, 0.3] }}
-          transition={still || i > level ? { duration: 0 } : { duration: 1.7 - level * 0.35, repeat: Infinity, delay: i * 0.12, ease: 'easeInOut' }}
-        />
+        <span key={i} className={`w-1.5 rounded-full bg-current ${i <= level ? '' : 'opacity-25'}`} style={{ height: `${35 + i * 20}%` }} />
       ))}
     </span>
   )
 }
 
 /** Grande option à choisir ; `onPick` passe à la suite. */
-function BigChoice({ checked, onPick, visual, name, detail, delay }) {
+function BigChoice({ checked, onPick, visual, name, detail }) {
   return (
-    <motion.button
+    <button
       type="button"
       aria-pressed={checked}
       onClick={onPick}
-      initial={{ y: 26, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      whileTap={{ scale: 0.96 }}
-      transition={{ ...glide, delay }}
-      className={`flex min-h-18 w-full items-center gap-4 rounded-2xl px-4 py-3 text-left transition-colors ${checked ? 'bg-etiquette text-encre' : 'bg-white/12 text-white'}`}
+      className={`touche flex min-h-18 w-full items-center gap-4 rounded-2xl px-4 py-3 text-left transition-colors ${checked ? 'bg-etiquette text-encre' : 'bg-white/12 text-white'}`}
     >
       {visual}
       <span className="min-w-0 flex-1">
@@ -73,35 +46,11 @@ function BigChoice({ checked, onPick, visual, name, detail, delay }) {
         {detail && <span className={`block text-sm ${checked ? '' : 'text-white/80'}`}>{detail}</span>}
       </span>
       {checked && <Check size={24} strokeWidth={3} className="shrink-0" aria-hidden="true" />}
-    </motion.button>
+    </button>
   )
 }
 
-/** Nombre qui compte jusqu'à sa valeur. */
-function CountUp({ to }) {
-  const ref = useRef(null)
-  const still = useReducedMotionConfig()
-  useEffect(() => {
-    if (still) {
-      ref.current.textContent = formatInteger(to)
-      return
-    }
-    const run = animate(0, to, {
-      duration: 1.3,
-      ease: [0.2, 0.7, 0.2, 1],
-      onUpdate: (v) => {
-        if (ref.current) ref.current.textContent = formatInteger(Math.round(v / 10) * 10)
-      },
-      onComplete: () => {
-        if (ref.current) ref.current.textContent = formatInteger(to)
-      },
-    })
-    return () => run.stop()
-  }, [to, still])
-  return <span ref={ref}>{formatInteger(to)}</span>
-}
-
-export const MACRO_LOOK = [
+const MACRO_LOOK = [
   { key: 'protein', name: 'Protéines', color: 'bg-tomate', kcal: 4 },
   { key: 'carbs', name: 'Glucides', color: 'bg-mais', kcal: 4 },
   { key: 'fat', name: 'Lipides', color: 'bg-prune', kcal: 9 },
@@ -122,13 +71,17 @@ function Title({ children }) {
 
 function Result({ needs, profile }) {
   const isManual = needs.goal === undefined
+  // Les chiffres partent de zéro et roulent jusqu'au résultat.
+  const shown = useDelayed(true)
+  const kcal = formatInteger(needs.kcal)
   return (
     <div className="text-center">
       <Title>Voilà ce qu'il te faut chaque jour</Title>
       <div className="flex justify-center">
-        <Ring percent={100} size={216} width={20} color="var(--color-etiquette)" track="rgb(255 255 255 / 0.14)">
+        <Ring percent={shown ? 100 : 0} size={216} width={20} color="var(--color-etiquette)" track="rgb(255 255 255 / 0.14)">
           <span className="block font-display text-6xl leading-none font-extrabold tabular-nums">
-            <CountUp to={needs.kcal} />
+            <span className="sr-only">{kcal}</span>
+            <Rolling text={shown ? kcal : kcal.replace(/\d/g, '0')} />
           </span>
           <span className="mt-1 block text-lg text-white/85">kcal</span>
         </Ring>
@@ -194,13 +147,12 @@ export default function Bilan({ step, profile: saved, nutrition, onStep, onBack,
       <>
         <Title>Quel est ton objectif ?</Title>
         <div className="flex flex-col gap-3">
-          {GOALS.map(({ id, name }, i) => (
+          {GOALS.map(({ id, name }) => (
             <BigChoice
               key={id}
               checked={touched && !manual && profile.goal === id}
               name={name}
               visual={<GoalLine id={id} />}
-              delay={0.06 * i}
               onPick={() => {
                 setManual(false)
                 setTouched(true)
@@ -234,7 +186,7 @@ export default function Bilan({ step, profile: saved, nutrition, onStep, onBack,
     toi: () => (
       <>
         <Title>Parle-moi de toi</Title>
-        <Segmented dark label="Sexe, pour estimer ta dépense au repos" options={SEXES} value={profile.sex} onChange={(sex) => update({ sex })} className="mb-10 grid-cols-3" />
+        <Segmented dark label="Sexe, pour estimer ta dépense au repos" options={SEXES} value={profile.sex} onChange={(sex) => update({ sex })} className="mb-10" />
         <Ruler label="Âge" unit="ans" limits={AGE} value={profile.age} onChange={(age) => update({ age })} />
         <p className="mt-6 text-center text-sm text-pretty text-white/75">Le coach s'adresse aux adultes, à partir de 18 ans.</p>
       </>
@@ -258,8 +210,7 @@ export default function Bilan({ step, profile: saved, nutrition, onStep, onBack,
               checked={saved !== null && profile.activity === id}
               name={name}
               detail={detail}
-              visual={<Pulse level={i} />}
-              delay={0.06 * i}
+              visual={<Level level={i} />}
               onPick={() => {
                 update({ activity: id })
                 onStep(4)
@@ -302,23 +253,19 @@ export default function Bilan({ step, profile: saved, nutrition, onStep, onBack,
         </div>
 
         <div className="relative flex flex-1 flex-col justify-center py-7">
-          <AnimatePresence mode="wait" initial={false} custom={way}>
-            <motion.div key={screen} custom={way} variants={slide} initial="enter" animate="rest" exit="leave" transition={{ ...glide, opacity: { duration: 0.16 } }}>
-              {screens[screen]()}
-            </motion.div>
-          </AnimatePresence>
+          <div key={screen} className="animate-glisse" style={{ '--sens': way }}>
+            {screens[screen]()}
+          </div>
         </div>
 
         {hasButton && (
-          <motion.button
+          <button
             type="button"
-            whileTap={{ scale: 0.97 }}
-            transition={snap}
             onClick={isLast ? finish : () => onStep(step + 1)}
-            className="min-h-14 w-full rounded-2xl bg-etiquette text-lg font-bold text-encre"
+            className="touche min-h-14 w-full rounded-2xl bg-etiquette text-lg font-bold text-encre"
           >
             {isLast ? 'Garder ces objectifs' : 'Continuer'}
-          </motion.button>
+          </button>
         )}
       </div>
     </div>

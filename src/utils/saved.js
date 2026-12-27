@@ -14,13 +14,14 @@ import {
   MAX_PRICE_CENTS,
   PEOPLE,
   PORTIONS,
+  PROTEIN,
   SEXES,
   SIZE,
   SLOTS,
   STORES,
   WEIGHT,
 } from '../data/options.js'
-import { ingredientById, recipeById } from './catalog.js'
+import { ingredientById, recipeOf } from './catalog.js'
 import { dailyNeeds, withMacros } from './coach.js'
 
 // Relecture des données sauvegardées. Chaque fonction renvoie une valeur saine,
@@ -89,9 +90,10 @@ export function revivePlan(p) {
     isObject(m) &&
     isCount(m.day, { min: 0, max: plan.days - 1 }) &&
     plan.slots.includes(m.slot) &&
-    recipeById.has(m.recipeId) &&
+    recipeOf(m.recipeId) !== undefined &&
     isCount(m.portions, PORTIONS) &&
-    isBetween(m.size, SIZE)
+    isBetween(m.size, SIZE) &&
+    (m.protein === undefined || isBetween(m.protein, PROTEIN))
   if (!Array.isArray(meals) || meals.length === 0 || !meals.every(isMeal)) return undefined
   const needs = isObject(p.needs) && isCount(p.needs.kcal, GOAL_KCAL) && isBetween(p.needs.protein, GOAL_PROTEIN) ? p.needs : null
   return {
@@ -100,7 +102,7 @@ export function revivePlan(p) {
     needs,
     meals,
     minCost: Number.isFinite(p.minCost) ? p.minCost : null,
-    rejected: known(p.rejected, (id) => recipeById.has(id)) ?? [],
+    rejected: known(p.rejected, (id) => recipeOf(id) !== undefined) ?? [],
   }
 }
 

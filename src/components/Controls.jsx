@@ -1,118 +1,89 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import { Check, ChevronDown, Minus, Plus, X } from 'lucide-react'
 
-const FOCUS_RING =
+export const FOCUS_RING =
   'peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-basilic'
 
-/** Ressorts communs : `snap` pour ce qui suit le doigt, `glide` pour ce qui se déplace. */
-export const snap = { type: 'spring', stiffness: 520, damping: 32 }
-export const glide = { type: 'spring', stiffness: 260, damping: 28 }
+export const isCalm = () => document.documentElement.hasAttribute('data-calme')
 
 /** Case à cocher présentée comme une pastille. `barred` : le choix écarte au lieu de retenir. */
 export function Chip({ checked, onChange, barred = false, children }) {
+  const Icon = barred ? X : Check
   return (
-    <motion.label whileTap={{ scale: 0.94 }} transition={snap} className="relative">
+    <label className="touche relative">
       <input type="checkbox" checked={checked} onChange={onChange} className="peer sr-only" />
       <span
-        className={`flex min-h-11 items-center gap-1.5 rounded-full border-2 border-trait bg-white px-4 font-medium transition-colors peer-checked:text-white ${
-          barred ? 'peer-checked:border-alerte peer-checked:bg-alerte' : 'peer-checked:border-basilic peer-checked:bg-basilic'
+        className={`flex min-h-11 items-center gap-1.5 rounded-full bg-creux px-4 font-medium transition-colors peer-checked:inset-ring-2 ${
+          barred
+            ? 'peer-checked:bg-alerte-clair peer-checked:text-alerte peer-checked:inset-ring-alerte'
+            : 'peer-checked:bg-basilic-clair peer-checked:text-basilic peer-checked:inset-ring-basilic'
         } ${FOCUS_RING}`}
       >
-        <AnimatePresence initial={false}>
-          {checked && (
-            <motion.span
-              aria-hidden="true"
-              initial={{ width: 0, scale: 0 }}
-              animate={{ width: 18, scale: 1 }}
-              exit={{ width: 0, scale: 0 }}
-              transition={snap}
-              className="-ml-1 flex"
-            >
-              {barred ? <X size={18} strokeWidth={3} className="shrink-0" /> : <Check size={18} strokeWidth={3} className="shrink-0" />}
-            </motion.span>
-          )}
-        </AnimatePresence>
+        {checked && <Icon size={17} strokeWidth={3} aria-hidden="true" className="-ml-1 shrink-0" />}
         {children}
-      </span>
-    </motion.label>
-  )
-}
-
-export function Switch({ checked, onChange, children }) {
-  return (
-    <label className="relative flex min-h-11 items-center justify-between gap-3 font-semibold">
-      {children}
-      <input
-        type="checkbox"
-        role="switch"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="peer sr-only"
-      />
-      <span
-        aria-hidden="true"
-        className={`flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition-colors ${checked ? 'justify-end bg-basilic' : 'bg-doux/50'} ${FOCUS_RING}`}
-      >
-        <motion.span layout transition={snap} className="size-6 rounded-full bg-white" />
       </span>
     </label>
   )
 }
 
-/** Choix unique dont la pastille glisse d'une option à l'autre. options : [{ id, name }] */
+export function Switch({ checked, onChange, children }) {
+  return (
+    <label className="relative flex min-h-12 items-center justify-between gap-3 font-medium">
+      {children}
+      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
+      <span
+        aria-hidden="true"
+        className={`flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition-colors ${checked ? 'bg-basilic' : 'bg-doux/40'} ${FOCUS_RING}`}
+      >
+        <span className={`size-6 rounded-full bg-white transition-transform duration-200 ease-pose ${checked ? 'translate-x-5' : ''}`} />
+      </span>
+    </label>
+  )
+}
+
+/** Choix unique sur une ligne, dont la pastille glisse d'une option à l'autre. options : [{ id, name }] */
 export function Segmented({ label, options, value, onChange, dark = false, className = '' }) {
   const group = useId()
+  const index = options.findIndex(({ id }) => id === value)
   return (
-    <div
-      role="radiogroup"
-      aria-label={label}
-      className={`grid gap-1 rounded-2xl p-1 ${dark ? 'bg-white/12' : 'bg-white'} ${className}`}
-    >
-      {options.map(({ id, name }) => (
-        <label key={id} className="relative">
-          <input
-            type="radio"
-            name={group}
-            checked={value === id}
-            onChange={() => onChange(id)}
-            className="peer sr-only"
-          />
-          {value === id && (
-            <motion.span
-              layoutId={`${group}-pastille`}
-              transition={glide}
-              className={`absolute inset-0 ${dark ? 'bg-etiquette' : 'bg-basilic'}`}
-              style={{ borderRadius: 12 }}
-            />
-          )}
+    <div role="radiogroup" aria-label={label} className={`rounded-2xl p-1 ${dark ? 'bg-white/12' : 'bg-creux'} ${className}`}>
+      <div className="relative grid auto-cols-fr grid-flow-col">
+        {index >= 0 && (
           <span
-            className={`relative flex min-h-12 items-center justify-center rounded-xl px-2 text-center leading-tight font-semibold transition-colors ${
-              value === id ? (dark ? 'text-encre' : 'text-white') : dark ? 'text-white' : 'text-encre'
-            } ${FOCUS_RING} ${dark ? 'peer-focus-visible:outline-white' : ''}`}
-          >
-            {name}
-          </span>
-        </label>
-      ))}
+            aria-hidden="true"
+            className={`absolute inset-y-0 left-0 rounded-xl transition-transform duration-300 ease-pose ${dark ? 'bg-etiquette' : 'bg-basilic'}`}
+            style={{ width: `${100 / options.length}%`, transform: `translateX(${index * 100}%)` }}
+          />
+        )}
+        {options.map(({ id, name }) => (
+          <label key={id} className="relative">
+            <input type="radio" name={group} checked={value === id} onChange={() => onChange(id)} className="peer sr-only" />
+            <span
+              className={`flex min-h-12 items-center justify-center rounded-xl px-1 text-center leading-tight font-semibold transition-colors max-[374px]:text-sm ${
+                value === id ? (dark ? 'text-encre' : 'text-white') : dark ? 'text-white' : 'text-encre'
+              } ${FOCUS_RING} ${dark ? 'peer-focus-visible:outline-white' : ''}`}
+            >
+              {name}
+            </span>
+          </label>
+        ))}
+      </div>
     </div>
   )
 }
 
-function StepButton({ label, icon: Icon, atLimit, onClick }) {
+export function StepButton({ label, icon: Icon, atLimit, onClick }) {
   return (
-    <motion.button
+    <button
       type="button"
       aria-label={label}
       aria-disabled={atLimit}
-      whileTap={atLimit ? undefined : { scale: 0.86 }}
-      transition={snap}
       onClick={atLimit ? undefined : onClick}
-      className={`flex size-11 shrink-0 items-center justify-center rounded-xl transition-colors ${atLimit ? 'text-doux/40' : 'bg-basilic-clair text-basilic'}`}
+      className={`flex size-11 shrink-0 items-center justify-center rounded-full transition-colors ${atLimit ? 'text-doux/40' : 'touche bg-basilic-clair text-basilic'}`}
     >
-      <Icon size={21} strokeWidth={2.5} aria-hidden="true" />
-    </motion.button>
+      <Icon size={20} strokeWidth={2.6} aria-hidden="true" />
+    </button>
   )
 }
 
@@ -120,64 +91,61 @@ function StepButton({ label, icon: Icon, atLimit, onClick }) {
 export function Stepper({ value, limits, onChange, less, more, children }) {
   const step = limits.step ?? 1
   return (
-    <>
+    <div className="flex items-center gap-1.5">
       <StepButton label={less} icon={Minus} atLimit={value <= limits.min} onClick={() => onChange(value - step)} />
-      <output className="font-display font-bold whitespace-nowrap tabular-nums">{children}</output>
+      <output className="min-w-24 text-center font-semibold whitespace-nowrap tabular-nums">{children}</output>
       <StepButton label={more} icon={Plus} atLimit={value >= limits.max} onClick={() => onChange(value + step)} />
-    </>
+    </div>
   )
 }
 
-/** Hauteur qui s'ouvre et se referme en douceur. */
-export function Reveal({ open, children }) {
-  // Le contenu ne déborde (contours de focus, ombres) qu'une fois l'ouverture finie.
-  const [settled, setSettled] = useState(open)
+/** Suit `on` une image plus tard : le navigateur a peint le départ, la transition peut se voir. */
+export function useDelayed(on) {
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    if (!on) return setShown(false)
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setShown(true))
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [on])
+  return shown
+}
+
+/** Contenu qui s'ouvre et se referme en douceur. Il n'est créé qu'à la première ouverture. */
+export function Reveal({ open, id, children }) {
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open && !wasOpen) setWasOpen(true)
+  const shown = useDelayed(open)
   return (
-    <AnimatePresence initial={false} onExitComplete={() => setSettled(false)}>
-      {open && (
-        <motion.div
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: 'auto', opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ ...glide, opacity: { duration: 0.18 } }}
-          onAnimationStart={() => setSettled(false)}
-          onAnimationComplete={() => setSettled(true)}
-          className={settled ? '' : 'overflow-hidden'}
-        >
-          {children}
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <div id={id} data-open={open && shown} className="tiroir">
+      {/* La marge négative laisse la place aux contours de focus. */}
+      <div className="-mx-2 px-2">{wasOpen && children}</div>
+    </div>
   )
 }
 
-/** Bloc repliable. */
-export function Fold({ title, aside, id, children }) {
-  const [open, setOpen] = useState(false)
+/** Ligne de réglage : son nom, sa valeur, et le détail qui s'ouvre dessous. */
+export function Row({ title, value, open, onToggle, id, children }) {
   const panelId = useId()
   return (
-    <section className="rounded-2xl bg-white">
-      <button
-        id={id}
-        type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen(!open)}
-        className="flex min-h-14 w-full items-center gap-2 rounded-2xl px-4 py-2 text-left"
-      >
-        <span className="font-display text-lg font-bold">{title}</span>
-        <span className="ml-auto text-right text-sm text-doux">{aside}</span>
-        <motion.span aria-hidden="true" animate={{ rotate: open ? 180 : 0 }} transition={glide} className="shrink-0 text-doux">
-          <ChevronDown size={20} />
-        </motion.span>
+    <section className="border-t border-trait">
+      <button id={id} type="button" aria-expanded={open} aria-controls={panelId} onClick={onToggle} className="flex min-h-15 w-full items-center gap-3 py-2 text-left">
+        <span className="shrink-0 font-medium">{title}</span>
+        <span className="ml-auto min-w-0 truncate text-right text-doux">{value}</span>
+        <ChevronDown size={19} aria-hidden="true" className={`shrink-0 text-doux transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
-      <div id={panelId}>
-        <Reveal open={open}>
-          <div className="px-4 pb-4">{children}</div>
-        </Reveal>
-      </div>
+      <Reveal id={panelId} open={open}>
+        <div className="pt-1 pb-6">{children}</div>
+      </Reveal>
     </section>
   )
+}
+
+/** Ligne qui s'ouvre toute seule. */
+export function Fold(props) {
+  const [open, setOpen] = useState(false)
+  return <Row {...props} open={open} onToggle={() => setOpen(!open)} />
 }
 
 const DIGITS = Array.from({ length: 10 }, (_, i) => i)
@@ -191,18 +159,13 @@ export function Rolling({ text }) {
         /\d/.test(char) ? (
           // Clé comptée depuis la droite : les unités restent les unités quand un chiffre s'ajoute.
           <span key={chars.length - i} className="h-[1.1em] overflow-hidden">
-            <motion.span
-              initial={false}
-              animate={{ y: `${char * -10}%` }}
-              transition={{ type: 'spring', stiffness: 170, damping: 24 }}
-              className="block"
-            >
+            <span className="block transition-transform duration-500 ease-pose" style={{ transform: `translateY(${char * -10}%)` }}>
               {DIGITS.map((n) => (
                 <span key={n} className="block h-[1.1em]">
                   {n}
                 </span>
               ))}
-            </motion.span>
+            </span>
           </span>
         ) : (
           <span key={chars.length - i} className="whitespace-pre">
@@ -215,23 +178,21 @@ export function Rolling({ text }) {
 }
 
 /** Anneau de progression. Au-delà de 100 %, il est plein. */
-export function Ring({ percent, size = 44, width = 5, color = 'var(--color-basilic)', track = 'var(--color-trait)', children }) {
+export function Ring({ percent, size, width, color, track, children }) {
   const r = (size - width) / 2
+  const circle = { cx: size / 2, cy: size / 2, r, fill: 'none', strokeWidth: width }
   return (
     <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
       <svg viewBox={`0 0 ${size} ${size}`} aria-hidden="true" className="absolute inset-0 -rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={width} />
-        <motion.circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
+        <circle {...circle} stroke={track} />
+        <circle
+          {...circle}
           stroke={color}
-          strokeWidth={width}
           strokeLinecap="round"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: Math.max(0.001, Math.min(1, percent / 100)) }}
-          transition={{ type: 'spring', stiffness: 60, damping: 16 }}
+          pathLength={1}
+          strokeDasharray={1}
+          strokeDashoffset={1 - Math.min(1, percent / 100)}
+          className="transition-[stroke-dashoffset] duration-700 ease-pose"
         />
       </svg>
       <span className="relative">{children}</span>
@@ -239,7 +200,7 @@ export function Ring({ percent, size = 44, width = 5, color = 'var(--color-basil
   )
 }
 
-export function ProgressBar({ label, percent, valueText, color = 'bg-basilic', track = 'bg-trait', className = 'h-2.5' }) {
+export function ProgressBar({ label, percent, valueText, color = 'bg-basilic', track = 'bg-trait', className = 'h-1.5' }) {
   const width = Math.min(percent, 100)
   return (
     <div
@@ -251,24 +212,18 @@ export function ProgressBar({ label, percent, valueText, color = 'bg-basilic', t
       aria-valuetext={valueText}
       className={`overflow-hidden rounded-full ${track} ${className}`}
     >
-      <motion.div
-        initial={{ width: 0 }}
-        animate={{ width: `${width}%` }}
-        transition={{ type: 'spring', stiffness: 90, damping: 18 }}
-        className={`h-full rounded-full transition-colors ${color}`}
-      />
+      <div className={`h-full rounded-full transition-transform duration-500 ease-pose ${color}`} style={{ transform: `translateX(${width - 100}%)` }} />
     </div>
   )
 }
 
-// La sortie est brève : tant qu'elle dure, la page derrière reste inerte.
-const leaving = { duration: 0.2, ease: 'easeIn' }
-const scrim = { hidden: { opacity: 0 }, shown: { opacity: 1 }, gone: { opacity: 0, transition: leaving } }
-const panel = { hidden: { y: '100%' }, shown: { y: 0 }, gone: { y: '100%', transition: leaving } }
+const LEAVE_MS = 180
 
-function SheetBody({ onClose, openerId, label, children }) {
+function SheetBody({ leaving, onClose, openerId, label, children }) {
   const ref = useRef(null)
-  const handle = useDragControls()
+  const panelRef = useRef(null)
+  // Geste en cours sur la poignée : { y, time, moved }.
+  const drag = useRef(null)
 
   useEffect(() => {
     const dialog = ref.current
@@ -279,13 +234,20 @@ function SheetBody({ onClose, openerId, label, children }) {
     }
   }, [])
 
+  const release = (event) => {
+    if (!drag.current) return
+    const { moved, time } = drag.current
+    drag.current = null
+    const speed = moved / Math.max(1, event.timeStamp - time)
+    if (event.type === 'pointerup' && (moved > 130 || (moved > 30 && speed > 0.6))) return onClose()
+    panelRef.current.style.transition = 'transform 260ms var(--ease-pose)'
+    panelRef.current.style.transform = ''
+  }
+
   return (
-    <motion.dialog
+    <dialog
       ref={ref}
       aria-label={label}
-      initial="hidden"
-      animate="shown"
-      exit="gone"
       onCancel={(event) => {
         event.preventDefault()
         onClose()
@@ -294,21 +256,25 @@ function SheetBody({ onClose, openerId, label, children }) {
       onClose={() => !ref.current?.open && onClose()}
       className="m-0 h-dvh max-h-none w-screen max-w-none overflow-clip bg-transparent text-encre backdrop:bg-transparent"
     >
-      <motion.div aria-hidden="true" variants={scrim} transition={{ duration: 0.22 }} onClick={onClose} className="absolute inset-0 bg-encre/60" />
-      <motion.div
-        variants={panel}
-        transition={{ type: 'spring', stiffness: 320, damping: 34 }}
-        drag="y"
-        dragListener={false}
-        dragControls={handle}
-        dragConstraints={{ top: 0, bottom: 0 }}
-        dragElastic={{ top: 0, bottom: 0.9 }}
-        onDragEnd={(_, { offset, velocity }) => (offset.y > 130 || velocity.y > 700) && onClose()}
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[92dvh] max-w-2xl flex-col rounded-t-3xl bg-fond after:absolute after:inset-x-0 after:top-full after:h-40 after:bg-fond"
+      <div aria-hidden="true" onClick={onClose} className={`absolute inset-0 bg-encre/55 ${leaving ? 'animate-devoile' : 'animate-voile'}`} />
+      <div
+        ref={panelRef}
+        className={`absolute inset-x-0 bottom-0 mx-auto flex max-h-[94dvh] max-w-2xl flex-col rounded-t-3xl bg-fond ${leaving ? 'animate-descend' : 'animate-monte'}`}
       >
         <div
-          onPointerDown={(event) => handle.start(event)}
-          className="flex shrink-0 cursor-grab touch-none items-center justify-center rounded-t-3xl pt-2.5 pb-2 active:cursor-grabbing"
+          onPointerDown={(event) => {
+            drag.current = { y: event.clientY, time: event.timeStamp, moved: 0 }
+            panelRef.current.style.transition = 'none'
+            event.currentTarget.setPointerCapture(event.pointerId)
+          }}
+          onPointerMove={(event) => {
+            if (!drag.current) return
+            drag.current.moved = Math.max(0, event.clientY - drag.current.y)
+            panelRef.current.style.transform = `translateY(${drag.current.moved}px)`
+          }}
+          onPointerUp={release}
+          onPointerCancel={release}
+          className="absolute inset-x-0 top-0 z-10 flex h-9 cursor-grab touch-none justify-center rounded-t-3xl bg-linear-to-b from-fond from-55% to-transparent pt-2.5 active:cursor-grabbing"
         >
           <span aria-hidden="true" className="h-1.5 w-11 rounded-full bg-doux/35" />
         </div>
@@ -316,27 +282,31 @@ function SheetBody({ onClose, openerId, label, children }) {
           type="button"
           aria-label="Fermer"
           onClick={onClose}
-          className="absolute top-2 right-2 z-10 flex size-11 items-center justify-center rounded-full bg-white text-encre shadow-sm"
+          className="touche absolute top-3 right-3 z-20 flex size-11 items-center justify-center rounded-full bg-creux text-encre"
         >
           <X size={21} aria-hidden="true" />
         </button>
-        <div className="min-h-0 overflow-y-auto overscroll-contain px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">{children}</div>
-      </motion.div>
-    </motion.dialog>
+        <div className="min-h-0 overflow-x-clip overflow-y-auto overscroll-contain rounded-t-3xl px-5 pt-9 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          {children}
+        </div>
+      </div>
+    </dialog>
   )
 }
 
 /** Fenêtre qui monte du bas de l'écran ; se tire vers le bas pour fermer. `openerId` : l'élément qui reprend le focus. */
-export function Sheet({ open, onClose, openerId, label, children }) {
+export function Sheet({ open, children, ...props }) {
+  const [mounted, setMounted] = useState(open)
+  if (open && !mounted) setMounted(true)
+  // Le contenu reste affiché pendant que la fenêtre descend.
+  const last = useRef(null)
+  if (open) last.current = { children, ...props }
+  useEffect(() => {
+    if (open) return
+    const timer = setTimeout(() => setMounted(false), isCalm() ? 0 : LEAVE_MS)
+    return () => clearTimeout(timer)
+  }, [open])
+  if (!mounted) return null
   // Hors du formulaire de l'accueil : la touche Entrée ne doit pas lancer la composition.
-  return createPortal(
-    <AnimatePresence>
-      {open && (
-        <SheetBody onClose={onClose} openerId={openerId} label={label}>
-          {children}
-        </SheetBody>
-      )}
-    </AnimatePresence>,
-    document.body,
-  )
+  return createPortal(<SheetBody {...last.current} {...(open && props)} leaving={!open} />, document.body)
 }

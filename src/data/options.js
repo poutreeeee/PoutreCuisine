@@ -33,7 +33,7 @@ export const FAMILIES = [
   { id: 'famille:poisson', name: 'Poisson et crevettes', families: ['poisson'] },
   { id: 'famille:oeuf', name: 'Œufs', families: ['oeuf'] },
   { id: 'famille:lait', name: 'Produits laitiers', families: ['lait'] },
-  { id: 'famille:noix', name: 'Cacahuètes et amandes', families: ['noix'] },
+  { id: 'famille:noix', name: 'Cacahuètes, amandes et noix', families: ['noix'] },
 ]
 
 // Ordre du parcours en magasin : les surgelés en dernier.
@@ -49,12 +49,11 @@ export const AISLES = [
   'Surgelés',
 ]
 
-// Ingrédients qu'on a le plus souvent d'avance, proposés en premier dans « Déjà chez moi ».
+// Ingrédients qu'on a le plus souvent chez soi, proposés en premier dans le frigo.
 export const STAPLES = [
-  'riz', 'spaghetti', 'penne', 'semoule', 'lentilles', 'flocons_avoine', 'oeuf', 'lait', 'beurre',
-  'huile_tournesol', 'huile_olive', 'vinaigre', 'moutarde', 'sauce_soja', 'miel',
-  'tomates_concassees', 'concentre_tomate', 'oignon', 'ail', 'pomme_de_terre',
-  'bouillon', 'curry', 'cumin', 'paprika', 'herbes',
+  'oeuf', 'riz', 'penne', 'spaghetti', 'pomme_de_terre', 'oignon', 'ail', 'carotte', 'tomate', 'courgette',
+  'huile_olive', 'huile_tournesol', 'beurre', 'lait', 'emmental', 'jambon', 'poulet', 'thon', 'pain_de_mie',
+  'yaourt', 'moutarde', 'vinaigre',
 ]
 
 export const GOALS = [
@@ -80,7 +79,9 @@ export const BUDGET = { min: 5, sliderMax: 200, max: 999 }
 export const DAYS = { min: 1, max: 14 }
 export const PEOPLE = { min: 1, max: 10 }
 export const PORTIONS = { min: 1, max: 40 }
-export const SIZE = { min: 0.5, max: 2, step: 0.25 }
+// Une assiette ajustée : `size` multiplie l'accompagnement, `protein` la source de protéines.
+export const SIZE = { min: 0.5, max: 2.5, step: 0.05 }
+export const PROTEIN = { min: 0.5, max: 2.5 }
 export const AGE = { min: 18, max: 90 }
 export const HEIGHT = { min: 140, max: 210 }
 export const WEIGHT = { min: 40, max: 180 }

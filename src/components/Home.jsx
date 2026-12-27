@@ -1,36 +1,24 @@
 import { useMemo, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, ChefHat } from 'lucide-react'
-import { BUDGET, EQUIPMENT, FILTERS, PEOPLE, SLOTS, STORES, slotOf, storeName } from '../data/options.js'
-import { createKitchen } from '../utils/catalog.js'
+import { ArrowRight, X } from 'lucide-react'
+import { BUDGET, DAYS, EQUIPMENT, FAMILIES, FILTERS, PEOPLE, SLOTS, STORES, slotOf, storeName } from '../data/options.js'
+import { createKitchen, ingredientById } from '../utils/catalog.js'
 import { menuTarget } from '../utils/coach.js'
 import { formatEuros, formatInteger, plural } from '../utils/format.js'
 import { describePlan } from '../utils/shopping.js'
-import AvoidPicker from './AvoidPicker.jsx'
-import { Chip, Fold, glide, Reveal, Ring, Rolling, Segmented, snap, Stepper, Switch } from './Controls.jsx'
-import { ApplianceIcon } from './icons.jsx'
-import MealGrid from './MealGrid.jsx'
-import PantryPicker from './PantryPicker.jsx'
-import RollingPlates from './RollingPlates.jsx'
+import { Chip, FOCUS_RING, Rolling, Row, Segmented, Stepper, Switch } from './Controls.jsx'
+import IngredientPicker from './IngredientPicker.jsx'
+import Plate from './Plate.jsx'
 
-const SHOWCASE = ['bowl_boulgour_poulet', 'pizza_tortilla', 'salade_nicoise', 'bol_skyr_fruits', 'saumon_brocoli', 'wraps_poulet', 'shakshuka', 'curry_pois_chiches']
+const SHOWCASE = ['bowl_boulgour_poulet', 'pizza_tortilla', 'salade_nicoise', 'saumon_brocoli', 'shakshuka', 'curry_pois_chiches', 'poke_thon']
 const MODES = [
-  { id: 'budget', name: 'Selon mon budget' },
+  { id: 'budget', name: 'Mon budget' },
   { id: 'coach', name: 'Avec le coach' },
 ]
+const dayNumbers = Array.from({ length: DAYS.max }, (_, i) => i + 1)
 const clampBudget = (value) => Math.min(BUDGET.max, Math.max(BUDGET.min, value))
-
-function Field({ title, aside, children }) {
-  return (
-    <section aria-label={title}>
-      <h2 className="flex items-baseline justify-between gap-3 pb-2.5">
-        <span className="font-display text-xl font-bold">{title}</span>
-        {aside && <span className="text-sm text-doux">{aside}</span>}
-      </h2>
-      {children}
-    </section>
-  )
-}
+const lower = (text) => text.charAt(0).toLowerCase() + text.slice(1)
+const listOf = (names) => names.map((name, i) => (i === 0 ? name : lower(name))).join(', ')
+const avoidName = (id) => (FAMILIES.find((f) => f.id === id) ?? ingredientById.get(id)).name
 
 function BudgetField({ budget, extrasCents, onChange }) {
   // Texte en cours de frappe : il peut être vide ou hors limites jusqu'à la validation.
@@ -47,39 +35,42 @@ function BudgetField({ budget, extrasCents, onChange }) {
   const fill = ((sliderValue - BUDGET.min) / (BUDGET.sliderMax - BUDGET.min)) * 100
 
   return (
-    <Field title="Budget total">
-      <label className="flex items-center justify-center rounded-2xl bg-etiquette px-4 py-3 font-display font-extrabold focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-basilic">
-        <span className="sr-only">Budget en euros</span>
-        <span className="relative">
-          {/* Les chiffres roulent, sauf pendant la frappe où le champ reprend sa place. */}
-          <span className={`block text-7xl leading-[1.1] ${draft === null ? '' : 'invisible'}`}>
-            <Rolling text={text || '0'} />
+    <section aria-label="Budget" className="pb-4">
+      <div className="flex items-center justify-between gap-4">
+        <span className="font-medium">Budget</span>
+        <label className="flex items-center rounded-lg bg-etiquette px-3 font-display text-[2.6rem] leading-none font-extrabold focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-basilic">
+          <span className="sr-only">Budget en euros</span>
+          <span className="relative">
+            {/* Les chiffres roulent, sauf pendant la frappe où le champ reprend sa place. */}
+            <span className={draft === null ? '' : 'invisible'}>
+              <Rolling text={text || '0'} />
+            </span>
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              enterKeyHint="done"
+              value={text}
+              onChange={(e) => type(e.target.value)}
+              onFocus={(e) => {
+                setDraft(String(budget))
+                const field = e.target
+                requestAnimationFrame(() => field.select())
+              }}
+              onBlur={() => setDraft(null)}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter') return
+                e.preventDefault()
+                e.currentTarget.blur()
+              }}
+              className={`absolute inset-y-0 -right-1 -left-3 bg-transparent text-right leading-none tabular-nums outline-none ${draft === null ? 'opacity-0' : ''}`}
+            />
           </span>
-          <input
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            enterKeyHint="done"
-            value={text}
-            onChange={(e) => type(e.target.value)}
-            onFocus={(e) => {
-              setDraft(String(budget))
-              const field = e.target
-              requestAnimationFrame(() => field.select())
-            }}
-            onBlur={() => setDraft(null)}
-            onKeyDown={(e) => {
-              if (e.key !== 'Enter') return
-              e.preventDefault()
-              e.currentTarget.blur()
-            }}
-            className={`absolute inset-y-0 -inset-x-6 bg-transparent text-center text-7xl leading-none tabular-nums outline-none ${draft === null ? 'opacity-0' : ''}`}
-          />
-        </span>
-        <span aria-hidden="true" className="self-start pt-1 pl-1 text-4xl">
-          €
-        </span>
-      </label>
+          <span aria-hidden="true" className="pl-0.5 text-2xl">
+            €
+          </span>
+        </label>
+      </div>
       <input
         type="range"
         aria-label="Budget en euros, curseur"
@@ -92,72 +83,96 @@ function BudgetField({ budget, extrasCents, onChange }) {
           onChange(Number(e.target.value))
         }}
         style={{ '--fill': `${fill}%` }}
-        className="slider mt-2 w-full rounded-lg"
+        className="slider mt-1 w-full rounded-lg"
       />
-      <div aria-hidden="true" className="flex justify-between text-sm text-doux">
-        <span>{BUDGET.min} €</span>
-        <span>{BUDGET.sliderMax} €</span>
-      </div>
-      {extrasCents > 0 && (
-        <p className="mt-2 text-sm text-doux">Ce budget paie aussi tes articles hors repas : {formatEuros(extrasCents)}.</p>
-      )}
-    </Field>
+      {extrasCents > 0 && <p className="text-sm text-doux">Il paie aussi tes articles hors repas : {formatEuros(extrasCents)}.</p>}
+    </section>
   )
 }
 
-function CoachCard({ needs, slots, onOpen, onWholeDay }) {
+/** Combien de jours, et quels repas chaque jour. */
+function MealsField({ days, slots, onChange }) {
+  const toggle = (id) => {
+    const next = slots.includes(id) ? slots.filter((s) => s !== id) : [...slots, id]
+    // Il faut au moins un repas par jour.
+    if (next.length > 0) onChange({ slots: SLOTS.map((s) => s.id).filter((s) => next.includes(s)) })
+  }
+  return (
+    <>
+      <fieldset>
+        <legend className="mb-2 text-doux">Combien de jours ?</legend>
+        <div className="grid grid-cols-7 gap-y-1">
+          {dayNumbers.map((n) => (
+            <label key={n} className="touche relative">
+              <input type="radio" name="days" value={n} aria-label={plural(n, 'jour')} checked={days === n} onChange={() => onChange({ days: n })} className="peer sr-only" />
+              <span
+                className={`mx-auto flex size-11 items-center justify-center rounded-full font-display text-lg font-bold tabular-nums transition-colors peer-checked:bg-basilic peer-checked:text-white ${FOCUS_RING}`}
+              >
+                {n}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="mt-5">
+        <legend className="mb-2 text-doux">Quels repas chaque jour ?</legend>
+        <div className="flex flex-wrap gap-2">
+          {SLOTS.map(({ id, name }) => (
+            <Chip key={id} checked={slots.includes(id)} onChange={() => toggle(id)}>
+              {name}
+            </Chip>
+          ))}
+        </div>
+      </fieldset>
+    </>
+  )
+}
+
+function CoachLine({ needs, slots, onOpen, onWholeDay }) {
   if (!needs) {
     return (
-      <div className="rounded-3xl bg-foret p-5 text-white sur-foret">
-        <h2 className="font-display text-2xl leading-tight font-extrabold text-balance">Ton coach compose le menu à ta mesure</h2>
-        <p className="mt-2 text-pretty text-white/85">
-          Donne ta taille, ton poids et ton objectif&nbsp;: il calcule ce qu'il te faut et règle chaque assiette.
-        </p>
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.96 }}
-          transition={snap}
-          onClick={onOpen}
-          className="mt-4 flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-etiquette text-lg font-bold text-encre"
-        >
-          Faire mon bilan
-          <ArrowRight size={20} aria-hidden="true" />
-        </motion.button>
-      </div>
+      <p className="mt-4 text-pretty">
+        Donne ta taille, ton poids et ton objectif : le coach calcule ce qu'il te faut et règle chaque assiette au gramme.
+      </p>
     )
   }
   const { covered } = menuTarget(needs, slots)
   return (
-    <div className="flex items-center gap-4 rounded-3xl bg-foret p-4 text-white sur-foret">
-      <Ring percent={covered * 100} size={84} width={9} color="var(--color-etiquette)" track="rgb(255 255 255 / 0.16)">
-        <span className="block text-center font-display leading-none font-extrabold">
-          {formatInteger(needs.kcal)}
-          <span className="block pt-0.5 text-xs font-medium">kcal</span>
-        </span>
-      </Ring>
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold">{needs.protein} g de protéines par jour</p>
-        <p className="mt-0.5 text-sm text-pretty text-white/85">
-          {covered > 0.99
-            ? 'Tes repas choisis couvrent toute la journée.'
-            : `Tes repas choisis en couvrent ${Math.round(covered * 100)}\u00a0%, le reste se mange à côté.`}
-        </p>
-        <div className="-mb-1 flex flex-wrap gap-x-5">
-          {covered <= 0.99 && (
-            <button type="button" onClick={onWholeDay} className="min-h-11 font-semibold text-etiquette underline underline-offset-4">
-              Prévoir toute la journée
-            </button>
-          )}
-          <button type="button" onClick={onOpen} className="min-h-11 font-semibold text-etiquette underline underline-offset-4">
-            Refaire mon bilan
+    <div className="mt-4">
+      <p className="text-pretty">
+        <strong className="font-semibold">
+          {needs.protein} g de protéines et {formatInteger(needs.kcal)} kcal
+        </strong>{' '}
+        par jour.{' '}
+        {covered <= 0.99 && `Les repas choisis en couvrent ${Math.round(covered * 100)}\u00a0%.`}
+      </p>
+      <div className="flex flex-wrap gap-x-5">
+        <button type="button" onClick={onOpen} className="min-h-11 font-semibold text-basilic">
+          Refaire mon bilan
+        </button>
+        {covered <= 0.99 && (
+          <button type="button" onClick={onWholeDay} className="min-h-11 font-semibold text-basilic">
+            Prévoir toute la journée
           </button>
-        </div>
+        )}
       </div>
     </div>
   )
 }
 
-/** Accueil : tous les choix, puis « Composer ». */
+function Shortcut({ title, detail, onClick }) {
+  return (
+    <button type="button" onClick={onClick} className="touche flex min-h-17 w-full items-center gap-3 rounded-2xl bg-basilic-clair px-4 py-2.5 text-left">
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold text-basilic">{title}</span>
+        <span className="block text-sm text-doux">{detail}</span>
+      </span>
+      <ArrowRight size={20} strokeWidth={2.4} className="shrink-0 text-basilic" aria-hidden="true" />
+    </button>
+  )
+}
+
+/** Accueil : reprendre, cuisiner le frigo, ou composer un nouveau menu. */
 export default function Home({
   prefs,
   setPrefs,
@@ -165,17 +180,23 @@ export default function Home({
   needs,
   extrasCents,
   pantry,
+  composing,
   animated,
   onAnimated,
   deviceIsCalm,
-  onStock,
   onBilan,
+  onFridge,
   onGenerate,
   onResume,
 }) {
   const update = (changes) => setPrefs((current) => ({ ...current, ...changes }))
   const toggleIn = (key, id) =>
     setPrefs((current) => ({ ...current, [key]: current[key].includes(id) ? current[key].filter((x) => x !== id) : [...current[key], id] }))
+  // Un seul réglage ouvert à la fois.
+  const [openRow, setOpenRow] = useState(null)
+  const row = (id) => ({ open: openRow === id, onToggle: () => setOpenRow(openRow === id ? null : id) })
+  const [picking, setPicking] = useState(false)
+  const [showcase] = useState(() => SHOWCASE[new Date().getDate() % SHOWCASE.length])
 
   const isCoach = prefs.mode === 'coach'
   // Le coach règle lui-même les protéines.
@@ -189,6 +210,7 @@ export default function Home({
   const recipeCount = Object.values(pools).reduce((sum, n) => sum + n, 0)
   const emptySlot = SLOTS.find((s) => slots.includes(s.id) && pools[s.kind] === 0)
   const mealCount = prefs.days * slots.length
+  const tastes = [...FILTERS.filter((f) => filters.includes(f.id)).map((f) => f.name), ...(avoid.length > 0 ? [`${avoid.length} à éviter`] : [])]
 
   const submit = (event) => {
     event.preventDefault()
@@ -197,119 +219,81 @@ export default function Home({
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-6xl lg:grid lg:grid-cols-[5fr_7fr] lg:gap-10 lg:px-8">
-      <header className="sur-foret relative overflow-hidden rounded-b-[2rem] bg-foret px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-5 text-white lg:sticky lg:top-6 lg:my-6 lg:flex lg:h-[calc(100dvh-3rem)] lg:flex-col lg:rounded-[2rem] lg:p-8">
-        <p className="relative flex items-center gap-2 font-display font-bold text-etiquette">
-          <ChefHat size={22} aria-hidden="true" />
-          PoutreCuisine
-        </p>
-        <RollingPlates
-          recipeIds={SHOWCASE}
-          className="absolute! top-3 -right-20 w-56 sm:right-4 lg:relative! lg:inset-auto lg:m-auto lg:w-[min(100%,44dvh)]"
-        />
-        <h1 className="relative mt-5 max-w-[5.2em] font-display text-[2.35rem] leading-[1.04] font-extrabold tracking-tight lg:mt-0 lg:max-w-none lg:text-5xl lg:text-balance">
-          On mange quoi cette semaine&nbsp;?
-        </h1>
-        <div className="relative mt-9">
-          <Segmented dark label="Façon de composer" options={MODES} value={prefs.mode} onChange={(mode) => update({ mode })} className="grid-cols-2" />
+    <form onSubmit={submit} className="mx-auto flex min-h-dvh max-w-xl flex-col">
+      <header className="relative overflow-x-clip px-5 pt-[max(1rem,env(safe-area-inset-top))]">
+        <div className="absolute top-1 -right-24 w-64 animate-roule sm:right-0">
+          <Plate recipeId={showcase} className="w-full" />
         </div>
+        <p className="relative font-display font-bold text-basilic">PoutreCuisine</p>
+        <h1 className="relative mt-14 max-w-[5.4em] font-display text-[2.7rem] leading-[0.98] font-extrabold tracking-tight">On mange quoi cette semaine&nbsp;?</h1>
       </header>
 
-      <div className="flex min-w-0 flex-col px-5 lg:px-0 lg:pt-6">
-        {plan && (
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.98 }}
-            transition={snap}
-            onClick={onResume}
-            className="mt-5 flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-basilic-clair px-4 py-2.5 text-left font-medium text-basilic lg:mt-0"
-          >
-            <span>
-              Reprendre mon plan : {describePlan(plan)} chez {storeName(plan.storeId)}
-            </span>
-            <ArrowRight size={20} className="shrink-0" aria-hidden="true" />
-          </motion.button>
-        )}
+      <div className="flex-1 px-5 pt-9 pb-8">
+        <div className="flex flex-col gap-2">
+          {plan && <Shortcut title="Reprendre mon menu" detail={`${describePlan(plan)}, ${storeName(plan.storeId)}`} onClick={onResume} />}
+          <Shortcut
+            title="Cuisiner avec ce que j'ai"
+            detail={pantry.length > 0 ? `${plural(pantry.length, 'ingrédient')} chez toi` : 'Dis-moi ce que tu as dans le frigo et les placards'}
+            onClick={onFridge}
+          />
+        </div>
 
-        <div className="mt-6 flex flex-col gap-8 pb-8">
-          <Reveal open={isCoach}>
-            <CoachCard needs={needs} slots={slots} onOpen={onBilan} onWholeDay={() => update({ slots: SLOTS.map((s) => s.id) })} />
-          </Reveal>
+        <h2 className="mt-10 mb-4 font-display text-2xl font-extrabold">Nouveau menu</h2>
+        <Segmented label="Façon de composer" options={MODES} value={prefs.mode} onChange={(mode) => update({ mode })} />
+        {isCoach && <CoachLine needs={needs} slots={slots} onOpen={onBilan} onWholeDay={() => update({ slots: SLOTS.map((s) => s.id) })} />}
 
-          <Field title="Jours et repas" aside={`${mealCount} repas en tout`}>
-            <MealGrid days={prefs.days} slots={slots} onChange={update} />
-          </Field>
-
+        <div className="mt-6">
           <BudgetField budget={prefs.budget} extrasCents={extrasCents} onChange={(budget) => update({ budget })} />
-
-          <Field title="Personnes à table">
-            <div className="flex items-center justify-between rounded-2xl bg-white p-2">
-              <Stepper
-                value={prefs.people}
-                limits={PEOPLE}
-                less="Une personne de moins"
-                more="Une personne de plus"
-                onChange={(people) => update({ people })}
-              >
-                <span className="text-xl">{plural(prefs.people, 'personne')}</span>
-              </Stepper>
+          <Row title="Repas" value={`${plural(prefs.days, 'jour')}, ${listOf(SLOTS.filter((s) => slots.includes(s.id)).map((s) => lower(s.short)))}`} {...row('repas')}>
+            <MealsField days={prefs.days} slots={slots} onChange={update} />
+          </Row>
+          <div className="flex min-h-15 items-center justify-between gap-3 border-t border-trait">
+            <span className="font-medium">À table</span>
+            <Stepper value={prefs.people} limits={PEOPLE} less="Une personne de moins" more="Une personne de plus" onChange={(people) => update({ people })}>
+              {plural(prefs.people, 'personne')}
+            </Stepper>
+          </div>
+          <Row title="Magasin" value={storeName(storeId)} {...row('magasin')}>
+            <Segmented label="Magasin" options={STORES} value={storeId} onChange={(id) => update({ storeId: id })} />
+          </Row>
+          <Row title="Cuisson" value={equipment.length > 0 ? listOf(EQUIPMENT.filter((e) => equipment.includes(e.id)).map((e) => e.name)) : 'Rien'} {...row('cuire')}>
+            <div className="flex flex-wrap gap-2">
+              {EQUIPMENT.map(({ id, name }) => (
+                <Chip key={id} checked={equipment.includes(id)} onChange={() => toggleIn('equipment', id)}>
+                  {name}
+                </Chip>
+              ))}
             </div>
-            {isCoach && prefs.people > 1 && (
-              <p className="mt-2 text-sm text-pretty text-doux">Le coach règle ton assiette. Les autres reçoivent une portion ordinaire.</p>
-            )}
-          </Field>
-
-          <Field title="Magasin">
-            <Segmented
-              label="Magasin"
-              options={STORES}
-              value={prefs.storeId}
-              onChange={(id) => update({ storeId: id })}
-              className="grid-cols-2 sm:grid-cols-4"
-            />
-          </Field>
-
-          <Field title="Pour cuisiner, j'ai">
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {EQUIPMENT.map(({ id, name }) => {
-                const on = equipment.includes(id)
-                return (
-                  <motion.label key={id} whileTap={{ scale: 0.95 }} transition={snap} className="relative">
-                    <input type="checkbox" checked={on} onChange={() => toggleIn('equipment', id)} className="peer sr-only" />
-                    <span
-                      className={`flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-2xl font-semibold transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-basilic ${
-                        on ? 'bg-basilic text-white' : 'bg-white text-doux'
-                      }`}
-                    >
-                      <ApplianceIcon id={id} on={on} />
-                      {name}
-                    </span>
-                  </motion.label>
-                )
-              })}
+            {equipment.length === 0 && <p className="mt-3 text-doux">Sans rien pour cuire : salades, wraps, bols et tartines.</p>}
+          </Row>
+          <Row title="Mes goûts" value={tastes.length > 0 ? listOf(tastes) : 'Tout me va'} {...row('gouts')}>
+            <div className="flex flex-wrap gap-2">
+              {FILTERS.filter((f) => !isCoach || f.id !== 'proteine').map((filter) => (
+                <Chip key={filter.id} checked={prefs.filters.includes(filter.id)} onChange={() => toggleIn('filters', filter.id)}>
+                  {filter.name}
+                </Chip>
+              ))}
             </div>
-            {equipment.length === 0 && <p className="mt-2 text-sm text-doux">Sans rien pour cuire : salades, wraps, bols et tartines.</p>}
-          </Field>
-
-          <Field title="Mes goûts" aside="Facultatif">
-            <div className="rounded-2xl bg-white p-4">
-              <div className="flex flex-wrap gap-2">
-                {FILTERS.filter((f) => !isCoach || f.id !== 'proteine').map((filter) => (
-                  <Chip key={filter.id} checked={prefs.filters.includes(filter.id)} onChange={() => toggleIn('filters', filter.id)}>
-                    {filter.name}
-                  </Chip>
-                ))}
-              </div>
-              <h3 className="mt-5 mb-2 font-medium">Ce que je n'aime pas</h3>
-              <AvoidPicker avoid={avoid} count={recipeCount} onChange={(next) => update({ avoid: next })} />
+            <h3 className="mt-5 mb-2 text-doux">Ce que je n'aime pas</h3>
+            <div className="flex flex-wrap gap-2">
+              {avoid.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-label={`Ne plus éviter : ${avoidName(id)}`}
+                  onClick={() => toggleIn('avoid', id)}
+                  className="touche flex min-h-11 items-center gap-1.5 rounded-full bg-alerte-clair pr-3 pl-4 font-medium text-alerte"
+                >
+                  {avoidName(id)}
+                  <X size={17} strokeWidth={2.6} aria-hidden="true" />
+                </button>
+              ))}
+              <button id="choisir-a-eviter" type="button" onClick={() => setPicking(true)} className="touche min-h-11 rounded-full px-2 font-semibold text-basilic">
+                {avoid.length > 0 ? 'Ajouter un aliment' : 'Choisir des aliments à éviter'}
+              </button>
             </div>
-          </Field>
-
-          <Fold title="Déjà chez moi" aside={pantry.length > 0 ? plural(pantry.length, 'ingrédient') : 'Facultatif'}>
-            <PantryPicker pantry={pantry} onToggle={onStock} />
-          </Fold>
-
-          <div className="-mt-5 rounded-2xl bg-white px-4 py-1.5">
+          </Row>
+          <div className="border-y border-trait py-1.5">
             <Switch checked={animated} onChange={onAnimated}>
               <span>
                 Animations
@@ -318,45 +302,40 @@ export default function Home({
             </Switch>
           </div>
         </div>
-
-        <div className="sticky bottom-0 z-10 -mx-5 mt-auto border-t border-trait bg-fond px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:mx-0 lg:px-0">
-          <AnimatePresence initial={false}>
-            {emptySlot && (
-              <motion.p
-                role="alert"
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={glide}
-                className="overflow-hidden text-sm font-medium text-pretty text-alerte"
-              >
-                <span className="block pb-2">
-                  Plus aucune recette pour le repas « {emptySlot.short} ». Retire un filtre, un aliment à éviter, ou ajoute un
-                  appareil.
-                </span>
-              </motion.p>
-            )}
-          </AnimatePresence>
-          <motion.button
-            type="submit"
-            aria-disabled={Boolean(emptySlot)}
-            whileTap={emptySlot ? undefined : { scale: 0.97 }}
-            transition={snap}
-            className={`flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl text-lg font-bold ${emptySlot ? 'bg-trait text-doux' : 'bg-basilic text-white'}`}
-          >
-            {isCoach && !needs ? (
-              'Commencer par mon bilan'
-            ) : (
-              <>
-                <span className="sr-only">Composer mes {mealCount} repas</span>
-                <span aria-hidden="true" className="inline-flex items-center gap-1.5">
-                  Composer mes <Rolling text={String(mealCount)} /> repas
-                </span>
-              </>
-            )}
-          </motion.button>
-        </div>
       </div>
+
+      <div className="sticky bottom-0 z-10 bg-fond px-5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        {emptySlot && (
+          <p role="alert" className="animate-apparait pb-2 text-sm font-medium text-pretty text-alerte">
+            Plus aucune recette pour le repas « {emptySlot.short} ». Retire un filtre, un aliment à éviter, ou ajoute un appareil.
+          </p>
+        )}
+        <button
+          type="submit"
+          aria-disabled={Boolean(emptySlot) || composing}
+          className={`touche relative min-h-14 w-full overflow-hidden rounded-2xl text-lg font-semibold ${emptySlot ? 'bg-trait text-doux' : 'bg-basilic text-white'}`}
+        >
+          <span aria-live="polite">
+            {composing ? 'Je compose ton menu' : isCoach && !needs ? 'Commencer par mon bilan' : `Composer mes ${mealCount} repas`}
+          </span>
+          {composing && <span aria-hidden="true" className="absolute bottom-0 left-0 h-1.5 w-1/3 animate-attend rounded-full bg-etiquette" />}
+        </button>
+      </div>
+
+      <IngredientPicker
+        open={picking}
+        onClose={() => setPicking(false)}
+        openerId="choisir-a-eviter"
+        title="Ce que je n'aime pas"
+        intro="Ces aliments ne seront plus proposés. S'ils sont facultatifs dans une recette, ils en sont simplement retirés."
+        placeholder="Champignons, oignon, feta…"
+        chosen={avoid}
+        onToggle={(id) => toggleIn('avoid', id)}
+        barred
+        families={FAMILIES}
+        note="En cas d'allergie, vérifie toujours les étiquettes : un produit du commerce peut contenir autre chose."
+        done={`Garder ${plural(recipeCount, 'recette')}`}
+      />
     </form>
   )
 }

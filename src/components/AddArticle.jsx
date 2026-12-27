@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react'
 import { AISLES } from '../data/options.js'
 import { parsePrice } from '../utils/shopping.js'
 
-const FIELD = 'min-h-12 w-full min-w-0 rounded-lg border-2 border-trait bg-white px-3 text-base'
+const FIELD = 'min-h-12 w-full min-w-0 rounded-xl bg-fond px-3 text-base'
 
 export default function AddArticle({ onAdd }) {
   const [open, setOpen] = useState(false)
@@ -38,7 +38,7 @@ export default function AddArticle({ onAdd }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex min-h-12 w-full items-center gap-2 rounded-2xl bg-white px-4 font-semibold text-basilic"
+        className="flex min-h-15 w-full items-center gap-2 border-t border-trait font-semibold text-basilic"
       >
         <Plus size={20} aria-hidden="true" />
         Ajouter un article
@@ -47,7 +47,7 @@ export default function AddArticle({ onAdd }) {
   }
 
   return (
-    <form onSubmit={submit} aria-label="Ajouter un article" className="rounded-2xl bg-white p-4">
+    <form onSubmit={submit} aria-label="Ajouter un article" className="mb-4 animate-apparait rounded-2xl bg-creux p-4">
       <label className="block">
         <span className="mb-1 block text-sm font-medium">Article</span>
         <input
@@ -90,7 +90,7 @@ export default function AddArticle({ onAdd }) {
         {message?.text}
       </p>
       <div className="mt-3 flex gap-2">
-        <button type="submit" className="min-h-12 flex-1 rounded-xl bg-basilic font-semibold text-white active:bg-encre">
+        <button type="submit" className="min-h-12 flex-1 touche rounded-xl bg-basilic font-semibold text-white">
           Ajouter
         </button>
         <button
