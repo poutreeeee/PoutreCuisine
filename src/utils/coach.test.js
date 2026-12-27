@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACTIVITIES, AGE, GOALS, HEIGHT, SEXES, WEIGHT } from '../data/options.js'
+import { ACTIVITIES, AGE, GOALS, GOAL_KCAL, GOAL_PROTEIN, HEIGHT, SEXES, WEIGHT } from '../data/options.js'
 import { canLose, dailyNeeds, menuTarget, slotShares, withMacros } from './coach.js'
 
 const profile = { sex: 'homme', age: 30, height: 180, weight: 80, activity: 'leger', goal: 'stable' }
@@ -27,7 +27,11 @@ describe('besoins du coach', () => {
               for (const weight of [WEIGHT.min, 75, WEIGHT.max]) {
                 const needs = dailyNeeds({ sex, activity, goal, age, height, weight })
                 const resting = 10 * weight + 6.25 * height - 5 * age + { homme: 5, femme: -161, neutre: -78 }[sex]
-                expect(needs.kcal).toBeGreaterThanOrEqual(Math.max(1200, resting - 5))
+                expect(needs.kcal).toBeGreaterThanOrEqual(Math.min(GOAL_KCAL.max, Math.max(GOAL_KCAL.min, resting - 5)))
+                // Hors de ces bornes, un plan du coach serait refusé à la réouverture.
+                expect(needs.kcal).toBeLessThanOrEqual(GOAL_KCAL.max)
+                expect(needs.protein).toBeGreaterThanOrEqual(GOAL_PROTEIN.min)
+                expect(needs.protein).toBeLessThanOrEqual(GOAL_PROTEIN.max)
                 expect(needs.carbs).toBeGreaterThan(0)
                 expect(Math.abs(4 * needs.protein + 4 * needs.carbs + 9 * needs.fat - needs.kcal)).toBeLessThanOrEqual(12)
               }

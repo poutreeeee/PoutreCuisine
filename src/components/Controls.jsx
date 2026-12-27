@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import { Check, ChevronDown, Minus, Plus, X } from 'lucide-react'
 
@@ -260,8 +261,10 @@ export function ProgressBar({ label, percent, valueText, color = 'bg-basilic', t
   )
 }
 
-const scrim = { hidden: { opacity: 0 }, shown: { opacity: 1 } }
-const panel = { hidden: { y: '100%' }, shown: { y: 0 } }
+// La sortie est brève : tant qu'elle dure, la page derrière reste inerte.
+const leaving = { duration: 0.2, ease: 'easeIn' }
+const scrim = { hidden: { opacity: 0 }, shown: { opacity: 1 }, gone: { opacity: 0, transition: leaving } }
+const panel = { hidden: { y: '100%' }, shown: { y: 0 }, gone: { y: '100%', transition: leaving } }
 
 function SheetBody({ onClose, openerId, label, children }) {
   const ref = useRef(null)
@@ -282,7 +285,7 @@ function SheetBody({ onClose, openerId, label, children }) {
       aria-label={label}
       initial="hidden"
       animate="shown"
-      exit="hidden"
+      exit="gone"
       onCancel={(event) => {
         event.preventDefault()
         onClose()
@@ -325,13 +328,15 @@ function SheetBody({ onClose, openerId, label, children }) {
 
 /** Fenêtre qui monte du bas de l'écran ; se tire vers le bas pour fermer. `openerId` : l'élément qui reprend le focus. */
 export function Sheet({ open, onClose, openerId, label, children }) {
-  return (
+  // Hors du formulaire de l'accueil : la touche Entrée ne doit pas lancer la composition.
+  return createPortal(
     <AnimatePresence>
       {open && (
         <SheetBody onClose={onClose} openerId={openerId} label={label}>
           {children}
         </SheetBody>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   )
 }

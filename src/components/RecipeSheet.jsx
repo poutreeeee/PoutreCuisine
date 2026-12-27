@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { motion } from 'motion/react'
 import { Clock, RefreshCw } from 'lucide-react'
 import { PORTIONS, SIZE, slotOf } from '../data/options.js'
 import { ingredientById, methodName, recipeById } from '../utils/catalog.js'
@@ -22,15 +22,15 @@ export default function RecipeSheet({ meal, plan, kitchen, notice, onChange, onR
   const recipe = recipeById.get(meal.recipeId)
   const methods = kitchen.methodsOf(meal.recipeId)
   const method = kitchen.methodOf(meal)
-  const { cents, macros } = kitchen.plateOf(meal.recipeId, meal.size)
+  const { cents, macros, layers } = kitchen.plateOf(meal.recipeId, meal.size)
   const without = kitchen.withoutOf(meal.recipeId).map((id) => lower(ingredientById.get(id).name))
   const isCoach = plan.needs !== null
-  const again = plan.meals.filter((m) => m !== meal && m.recipeId === meal.recipeId).map((m) => m.day + 1)
+  const again = [...new Set(plan.meals.filter((m) => m.recipeId === meal.recipeId && m.day !== meal.day).map((m) => m.day + 1))]
 
   return (
-    <div key={meal.recipeId}>
+    <div>
       <div ref={top} className="mx-auto w-[min(72%,18rem)] pt-1">
-        <Plate recipeId={meal.recipeId} drop delay={0.18} className="w-full" />
+        <Plate key={meal.recipeId} recipeId={meal.recipeId} layers={layers} drop delay={0.18} className="w-full" />
       </div>
       <h2 className="mt-5 font-display text-3xl leading-[1.08] font-extrabold text-balance">{recipe.name}</h2>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -46,7 +46,8 @@ export default function RecipeSheet({ meal, plan, kitchen, notice, onChange, onR
       {without.length > 0 && <p className="mt-2 font-medium text-basilic">Adaptée à tes goûts : sans {without.join(', ')}.</p>}
       {again.length > 0 && (
         <p className="mt-2 text-pretty text-doux">
-          Aussi prévu le jour {again.join(' et ')} : cuisine-le en double si ça t'arrange.
+          Aussi prévu {again.length > 1 ? 'les jours' : 'le jour'} {[again.slice(0, -1).join(', '), again.at(-1)].filter(Boolean).join(' et ')} : cuisine-le en
+          avance si ça t'arrange.
         </p>
       )}
 
@@ -116,24 +117,22 @@ export default function RecipeSheet({ meal, plan, kitchen, notice, onChange, onR
           })}
         </div>
       )}
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.ol key={method.key} exit={{ opacity: 0, transition: { duration: 0.12 } }} className="flex flex-col gap-4">
-          {method.steps.map((step, i) => (
-            <motion.li
-              key={step}
-              initial={{ x: 28, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ ...glide, delay: i * 0.06 }}
-              className="flex gap-3.5"
-            >
-              <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-basilic-clair font-display font-bold text-basilic">
-                {i + 1}
-              </span>
-              <span className="pt-1 text-pretty">{step}</span>
-            </motion.li>
-          ))}
-        </motion.ol>
-      </AnimatePresence>
+      <ol key={`${meal.recipeId} ${method.key}`} className="flex flex-col gap-4">
+        {kitchen.stepsOf(method).map((step, i) => (
+          <motion.li
+            key={step}
+            initial={{ x: 28, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ ...glide, delay: i * 0.06 }}
+            className="flex gap-3.5"
+          >
+            <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-basilic-clair font-display font-bold text-basilic">
+              {i + 1}
+            </span>
+            <span className="pt-1 text-pretty">{step}</span>
+          </motion.li>
+        ))}
+      </ol>
 
       <motion.button
         type="button"
@@ -145,7 +144,7 @@ export default function RecipeSheet({ meal, plan, kitchen, notice, onChange, onR
         <RefreshCw size={20} aria-hidden="true" />
         Remplacer ce plat
       </motion.button>
-      <p role="status" className={notice?.refused ? 'mt-3 text-sm text-alerte' : 'sr-only'}>
+      <p role="status" className={notice?.warning ? 'mt-3 text-sm text-alerte' : 'sr-only'}>
         {notice?.text}
       </p>
     </div>

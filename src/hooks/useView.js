@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 /**
  * Écrans reliés à l'historique du navigateur : « home », « plan » et « bilan » (question
@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react'
  */
 export function useView(startOnPlan) {
   const [place, setPlace] = useState({ view: startOnPlan ? 'plan' : 'home', step: 0 })
+  // Vrai entre la fermeture du bilan et l'arrivée sur l'écran suivant.
+  const leaving = useRef(false)
 
   useEffect(() => {
     // Sinon le navigateur restaure l'ancien défilement par-dessus le retour en haut de page.
@@ -17,7 +19,10 @@ export function useView(startOnPlan) {
   }, [])
 
   useEffect(() => {
-    const onPopState = (event) => setPlace({ view: event.state?.view ?? 'home', step: event.state?.step ?? 0 })
+    const onPopState = (event) => {
+      leaving.current = false
+      setPlace({ view: event.state?.view ?? 'home', step: event.state?.step ?? 0 })
+    }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
   }, [])
@@ -27,6 +32,9 @@ export function useView(startOnPlan) {
   }, [place.view])
 
   const open = (view, step = 0) => {
+    // Double appui : on y est déjà.
+    const here = window.history.state
+    if (here?.view === view && here.step === step) return
     window.history.pushState({ view, step }, '')
     setPlace({ view, step })
   }
@@ -36,6 +44,11 @@ export function useView(startOnPlan) {
     open,
     back: () => window.history.back(),
     /** Referme le bilan d'un coup, quelle que soit la question en cours. */
-    leaveBilan: () => window.history.go(-(place.step + 1)),
+    leaveBilan: () => {
+      // Un double appui reviendrait deux fois en arrière, jusqu'à quitter l'app.
+      if (leaving.current) return
+      leaving.current = true
+      window.history.go(-(place.step + 1))
+    },
   }
 }

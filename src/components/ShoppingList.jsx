@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useIsPresent } from 'motion/react'
 import { Check, Copy, Pencil, Share2, ShoppingCart } from 'lucide-react'
 import { storeName } from '../data/options.js'
 import { copyText } from '../utils/clipboard.js'
@@ -51,8 +51,10 @@ function CartTrack({ done, count }) {
 
 function Row({ line, checked, isCustom, onToggle, onEdit, editing, children }) {
   const { id, name, packs, cost, qty, ingredient } = line
+  // Une ligne qui sort de la liste ne doit plus réagir.
+  const isPresent = useIsPresent()
   return (
-    <motion.li layout="position" initial={false} exit={{ opacity: 0, x: 60, transition: { duration: 0.2 } }} transition={glide} className="bg-white">
+    <motion.li inert={!isPresent} layout="position" initial={false} exit={{ opacity: 0, x: 60, transition: { duration: 0.2 } }} transition={glide} className="bg-white">
       <div className="flex items-center gap-2">
         <label className="relative flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2">
           <input type="checkbox" data-article checked={checked} onChange={onToggle} className="peer sr-only" />
@@ -159,11 +161,12 @@ export default function ShoppingList({
 
   const toggle = (line, box) => {
     if (!hideChecked) return onToggle(line)
-    const boxes = () => [...listRef.current.querySelectorAll('[data-article]')]
-    const position = boxes().indexOf(box)
+    // Les lignes qui sortent de la liste sont encore là, inertes, le temps de leur animation.
+    const boxes = [...listRef.current.querySelectorAll('[data-article]')].filter((b) => !b.closest('[inert]'))
+    const position = boxes.indexOf(box)
     changeThenFocus(
       () => onToggle(line),
-      () => boxes()[position] ?? boxes().at(-1),
+      () => boxes[position + 1] ?? boxes[position - 1],
     )
   }
 

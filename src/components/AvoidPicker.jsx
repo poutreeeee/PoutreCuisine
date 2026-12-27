@@ -102,7 +102,7 @@ export default function AvoidPicker({ avoid, count, onChange }) {
         {/* L'ombre pleine cache la liste sous le bouton, jusqu'au bord de l'écran. */}
         <div className="sticky bottom-0 -mx-5 mt-5 bg-fond px-5 pt-3 shadow-[0_3rem_0_var(--color-fond)]">
           <button type="button" onClick={() => setOpen(false)} className="min-h-14 w-full rounded-2xl bg-basilic text-lg font-bold text-white">
-            <span className="sr-only">Valider, {plural(count, 'recette')} possibles</span>
+            <span className="sr-only">Valider : {plural(count, 'recette')} au choix</span>
             <span aria-hidden="true" className="inline-flex items-center gap-1.5">
               Garder <Rolling text={String(count)} /> recettes
             </span>

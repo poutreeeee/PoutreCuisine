@@ -1,10 +1,8 @@
-import { ACTIVITIES, SLOTS } from '../data/options.js'
+import { ACTIVITIES, GOAL_KCAL, SLOTS } from '../data/options.js'
 
 // Estimations pour adultes en bonne santé : formule de Mifflin-St Jeor pour la dépense au
 // repos, multipliée par un facteur d'activité. Ce n'est pas un avis médical.
 
-/** Personne ne passe sous ce total, quel que soit l'objectif. */
-const FLOOR_KCAL = 1200
 const SEX_OFFSET = { homme: 5, femme: -161, neutre: -78 }
 const PROTEIN_PER_KG = { perdre: 1.6, stable: 1.2, muscle: 1.6 }
 const FAT_SHARE = 0.3
@@ -23,7 +21,8 @@ export function dailyNeeds(profile) {
   const resting = 10 * weight + 6.25 * height - 5 * age + SEX_OFFSET[sex]
   const spent = resting * ACTIVITIES.find((a) => a.id === activity).factor
   const wanted = { perdre: spent * 0.85, stable: spent, muscle: spent * 1.1 }[goal]
-  const kcal = roundTo(Math.max(wanted, goal === 'perdre' ? resting : 0, FLOOR_KCAL), 10)
+  // Une perte de poids ne descend pas sous la dépense au repos, et tout reste dans les limites de l'app.
+  const kcal = Math.min(GOAL_KCAL.max, roundTo(Math.max(wanted, goal === 'perdre' ? resting : 0, GOAL_KCAL.min), 10))
 
   // Au-delà d'un IMC de 27, le poids en plus ne demande pas autant de protéines.
   const leanWeight = Math.min(weight, 27 * (height / 100) ** 2)

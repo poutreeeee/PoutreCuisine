@@ -105,15 +105,20 @@ export default function Results({
 
   // Repas ouvert en grand : son rang dans le plan.
   const [openIndex, setOpenIndex] = useState(null)
-  // Dernier remplacement demandé : { index, text, refused }
-  const [notice, setNotice] = useState(null)
+  // Dernier remplacement demandé : { index, text, warning, … }. Il ne vaut que tant que rien d'autre ne change.
+  const [lastNotice, setNotice] = useState(null)
+  const isCurrent = lastNotice?.meals === plan.meals && lastNotice.budget === plan.budget && lastNotice.kitchen === kitchen
+  const notice = isCurrent ? lastNotice : null
   const replace = (index) => {
     const { status, meals } = onReplace(index)
-    const refused = status in REFUSALS
+    const done = `Remplacé par ${recipeById.get(meals[index].recipeId).name}`
     setNotice({
       index,
-      refused,
-      text: refused ? REFUSALS[status] : `Remplacé par ${recipeById.get(meals[index].recipeId).name}`,
+      meals,
+      budget: plan.budget,
+      kitchen,
+      warning: status !== 'ok',
+      text: REFUSALS[status] ?? (status === 'over' ? `${done}. C'est l'autre plat le moins cher, mais le total reste au-dessus du budget.` : done),
     })
   }
 
@@ -186,6 +191,7 @@ export default function Results({
       >
         {openMeal && (
           <RecipeSheet
+            key={openIndex}
             meal={openMeal}
             plan={plan}
             kitchen={kitchen}

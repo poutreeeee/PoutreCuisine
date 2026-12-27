@@ -31,7 +31,7 @@ npm run preview  # http://localhost:4173/PoutreCuisine/ (avec le mode hors ligne
 - Le budget porte sur ce panier réel, paquets entiers compris, plus les articles hors repas. Le stock, le sel et le poivre ne sont pas comptés.
 - Le **prix d'un repas** et le **prix moyen par portion** ne comptent que ce qui est mangé. La valeur des paquets entamés est affichée à part (« restent dans tes placards »).
 - « Économisés en partageant les paquets » : différence avec le prix des mêmes repas si on faisait les courses recette par recette.
-- `composeMenu` (`src/utils/planner.js`) part d'un menu au hasard et l'améliore par petits changements : tenir le budget d'abord, puis les besoins de chaque jour, puis la variété. Un plat revient au plus une fois de plus quand le budget est serré.
+- `composeMenu` (`src/utils/planner.js`) part d'un menu au hasard et l'améliore par petits changements : tenir le budget d'abord, puis les besoins de chaque jour, puis la variété. Un plat peut revenir une deuxième fois quand le budget est serré (une troisième au petit-déjeuner et en collation), et plus souvent seulement si tes choix laissent trop peu de recettes.
 - Si le budget est trop bas, l'app affiche le menu le moins cher qu'elle a trouvé.
 
 ## Comment le coach calcule
@@ -43,6 +43,7 @@ npm run preview  # http://localhost:4173/PoutreCuisine/ (avec le mode hors ligne
 - `src/data/ingredients.json` : prix par magasin, rayon, conditionnement (`pack.size` est exprimé dans l'unité `unit`), famille éventuelle (`family`) et valeurs nutritionnelles (`nutrition`, pour 100 g ou 100 ml ; pour **une unité** si l'ingrédient se compte en pièces, tranches, gousses ou cubes).
 - `src/data/recipes.json` :
   - `ingredients` : quantités **pour une portion**, dans l'unité de l'ingrédient ; `optional` : ceux que l'on peut retirer ;
+  - dans les étapes, `[la tomate|oignon=l'oignon]` est une énumération et `{citron: et arroser de citron}` un bout de phrase : ce qui porte le nom d'un ingrédient facultatif disparaît avec lui ;
   - `slot` : `petit_dejeuner` ou `collation` ; sans lui, la recette sert au déjeuner et au dîner ;
   - `methods` : une entrée par façon de cuisiner, avec les appareils nécessaires (`with`), le temps et les étapes ;
   - `plate` : les couches du dessin de l'assiette, de bas en haut. Elles sont définies dans `src/components/food.jsx`.

@@ -55,8 +55,12 @@ const WHOLE = new Set(['oeuf', 'jambon', 'chipolatas', 'pain_de_mie', 'tortillas
 function resize({ id, qty }, size) {
   if (size === 1) return qty
   const wanted = qty * size
+  const { unit, pack } = ingredientById.get(id)
   if (WHOLE.has(id)) return Math.max(1, Math.round(wanted))
-  if (!isMeasured(ingredientById.get(id).unit)) return Math.max(0.25, Math.round(wanted * 4) / 4)
+  // Deux boîtes de 112 g restent deux boîtes : 225 g en demanderaient une troisième.
+  const packs = Math.round(wanted / pack.size) * pack.size
+  if (packs > 0 && Math.abs(packs - wanted) <= 2.5) return packs
+  if (!isMeasured(unit)) return Math.max(0.25, Math.round(wanted * 4) / 4)
   return wanted < 20 ? Math.max(1, Math.round(wanted)) : Math.round(wanted / 5) * 5
 }
 
@@ -67,6 +71,30 @@ export const methodName = (method) => {
   const main = method.with.find((id) => id === 'airfryer' || id === 'four') ?? method.with[0]
   return main ? METHOD_NAMES.get(main) : 'Sans cuisson'
 }
+
+/**
+ * Une étape sans les ingrédients retirés. Dans recipes.json, `[la tomate|oignon=l'oignon]` est une
+ * énumération et `{citron: et arroser de citron}` un bout de phrase : ce qui porte le nom d'un
+ * ingrédient facultatif disparaît avec lui. Renvoie une chaîne vide s'il n'y a plus rien à faire.
+ */
+export function writeStep(step, removed = new Set()) {
+  let isEmpty = false
+  const text = step
+    .replace(/\{(\w+):([^}]*)\}/g, (_, id, part) => (removed.has(id) ? '' : part))
+    .replace(/\[([^\]]*)\]/g, (_, list) => {
+      const items = list
+        .split('|')
+        .map((item) => item.match(/^(?:(\w+)=)?(.*)$/))
+        .filter(([, id]) => !removed.has(id))
+        .map(([, , words]) => words)
+      if (items.length === 0) isEmpty = true
+      return [items.slice(0, -1).join(', '), ...items.slice(-1)].filter(Boolean).join(' et ')
+    })
+  return isEmpty ? '' : text
+}
+
+// Couches du dessin qui ne portent pas le nom de leur ingrédient.
+const LAYER_INGREDIENT = { champignon: 'champignons', 'filet:miel': 'miel' }
 
 /** Ingrédients et familles à éviter → identifiants d'ingrédients. */
 export function expandAvoid(avoid) {
@@ -111,17 +139,18 @@ export function createKitchen({
   const plates = new Map()
   /**
    * Une assiette : `size` vaut 1 pour une portion ordinaire, 1,5 pour une et demie.
-   * `cents` est le prix de ce qui est mangé, pas des paquets entiers.
+   * `cents` est le prix de ce qui est mangé, pas des paquets entiers ; `layers`, le dessin.
    */
   const plateOf = (recipeId, size = 1) => {
     const key = `${recipeId} ${size}`
     if (!plates.has(key)) {
-      const lines = recipeById
-        .get(recipeId)
-        .lines.filter(({ id }) => !avoided.has(id))
+      const recipe = recipeById.get(recipeId)
+      const lines = recipe.lines
+        .filter(({ id }) => !avoided.has(id))
         .map((line) => ({ id: line.id, qty: resize(line, size) }))
       const cents = lines.reduce((sum, { id, qty }) => sum + (qty / ingredientById.get(id).pack.size) * costOf(id), 0)
-      plates.set(key, { lines, macros: macrosOfLines(lines), cents: Math.round(cents) })
+      const layers = recipe.plate.filter((layer) => !avoided.has(LAYER_INGREDIENT[layer] ?? layer))
+      plates.set(key, { lines, layers, macros: macrosOfLines(lines), cents: Math.round(cents) })
     }
     return plates.get(key)
   }
@@ -138,6 +167,8 @@ export function createKitchen({
       const methods = methodsOf(recipeId)
       return methods.find((m) => m.key === method) ?? methods[0]
     },
+    /** Étapes d'une méthode, sans ce qui a été retiré de la recette. */
+    stepsOf: (method) => method.steps.map((step) => writeStep(step, avoided)).filter(Boolean),
     plateOf,
     /** Ingrédients facultatifs retirés de la recette parce qu'il ne les aime pas. */
     withoutOf: (recipeId) => recipeById.get(recipeId).lines.filter(({ id }) => avoided.has(id)).map(({ id }) => id),

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import ingredients from '../data/ingredients.json'
 import { AISLES, EQUIPMENT, FAMILIES, FILTERS, SLOTS, STAPLES, STORES } from '../data/options.js'
 import { layerNames } from '../components/food.jsx'
-import { createKitchen, expandAvoid, methodName, recipeById, recipes } from './catalog.js'
+import { createKitchen, expandAvoid, methodName, recipeById, recipes, writeStep } from './catalog.js'
 import { menuTarget } from './coach.js'
 import { buildCart, cartCost, composeMenu, dayMacros, isCovered, replaceMeal, summarize } from './planner.js'
 import { seeded } from './random.js'
@@ -141,6 +141,51 @@ describe('cuisine', () => {
     expect(pool).toContain('pizza_tortilla')
     expect(pool).not.toContain('omelette_champignons')
     expect(pool).not.toContain('salade_nicoise')
+  })
+
+  it('écrit une étape avec ou sans ses ingrédients facultatifs', () => {
+    const step = "Couper [la tomate|oignon=l'oignon|ail=l'ail]{citron:, puis arroser de citron}."
+    expect(writeStep(step)).toBe("Couper la tomate, l'oignon et l'ail, puis arroser de citron.")
+    expect(writeStep(step, new Set(['ail']))).toBe("Couper la tomate et l'oignon, puis arroser de citron.")
+    expect(writeStep(step, new Set(['oignon', 'ail', 'citron']))).toBe('Couper la tomate.')
+    expect(writeStep("Faire revenir [ail=l'ail], 3 min.", new Set(['ail']))).toBe('')
+    expect(writeStep('{miel:Napper de miel.}', new Set(['miel']))).toBe('')
+  })
+
+  it('ne cite et ne dessine plus un ingrédient retiré, quelle que soit la recette', () => {
+    // « huile d'olive » et « tomates concassées » ne sont pas l'ingrédient retiré.
+    const words = { olives: /les olives/i, tomate: /\btomate\b/i, champignons: /champignon/i, herbes: /\bherbes\b/i }
+    for (const r of recipes) {
+      for (const m of r.methods) {
+        expect(lidl.stepsOf(m).join(' '), r.id).not.toMatch(/[[\]{}|=]/)
+        for (const [, id] of m.steps.join(' ').matchAll(/[{[|](\w+)[:=]/g)) expect(r.optional, r.id).toContain(id)
+      }
+      const subsets = r.optional.reduce((sets, id) => [...sets, ...sets.map((s) => [...s, id])], [[]])
+      for (const avoid of subsets) {
+        const kitchen = kitchenOf('lidl', { avoid })
+        const { layers } = kitchen.plateOf(r.id)
+        expect(layers.length, r.id).toBeGreaterThan(0)
+        for (const id of avoid) expect(layers.join(' '), `${r.id} sans ${id}`).not.toMatch(new RegExp(`\\b${id.replace(/s$/, '')}s?\\b(?!:)`))
+        for (const method of r.methods) {
+          const steps = kitchen.stepsOf(method)
+          expect(steps.length, r.id).toBeGreaterThan(0)
+          for (const step of steps) expect(step, r.id).toMatch(/^[A-ZÉ](?!.*  ).*[^\s,]\.$/)
+          for (const id of avoid) {
+            expect(steps.join(' '), `${r.id} sans ${id}`).not.toMatch(words[id] ?? new RegExp(`\\b${id}`, 'i'))
+          }
+        }
+      }
+    }
+  })
+
+  it('ne demande pas une boîte de plus à cause d’un arrondi', () => {
+    for (const [id, size, boxes] of [
+      ['penne_thon_tomate', 1, 1],
+      ['penne_thon_tomate', 2, 2],
+      ['wraps_thon', 2, 2],
+    ]) {
+      expect(line(buildCart([meal(id, 1, size)], lidl).items, 'thon').packs, `${id} ${size}`).toBe(boxes)
+    }
   })
 
   it('respecte chaque filtre', () => {

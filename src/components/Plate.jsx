@@ -22,10 +22,10 @@ const fall = {
 
 /**
  * L'assiette d'une recette vue de dessus, dessinée à partir de ses ingrédients.
+ * `layers` : ses couches, si un ingrédient en a été retiré.
  * `drop` : les couches tombent l'une après l'autre dans l'assiette, après `delay` secondes.
  */
-export default memo(function Plate({ recipeId, drop = false, delay = 0, className = '' }) {
-  const { plate } = recipeById.get(recipeId)
+export default memo(function Plate({ recipeId, layers: plate = recipeById.get(recipeId).plate, drop = false, delay = 0, className = '' }) {
   const isBowl = /^(bol|soupe)/.test(plate[0])
   const { rim, edge, well } = CERAMIC[isBowl ? 'bol' : 'assiette']
   const layers = useMemo(() => {

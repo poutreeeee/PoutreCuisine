@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotionConfig } from 'motion/react'
 import { Clock, RefreshCw } from 'lucide-react'
 import { slotOf } from '../data/options.js'
 import { methodName, recipeById, sumMacros } from '../utils/catalog.js'
@@ -21,7 +21,7 @@ const plateRoll = {
 function MealCard({ id, meal, kitchen, isCoach, showMacros, notice, order, onOpen, onReplace }) {
   const recipe = recipeById.get(meal.recipeId)
   const { icon: Icon, text } = SLOT_LOOK[meal.slot]
-  const { cents, macros } = kitchen.plateOf(meal.recipeId, meal.size)
+  const { cents, macros, layers } = kitchen.plateOf(meal.recipeId, meal.size)
   const method = kitchen.methodOf(meal)
   const [turns, setTurns] = useState(0)
 
@@ -37,11 +37,13 @@ function MealCard({ id, meal, kitchen, isCoach, showMacros, notice, order, onOpe
         <div className="relative size-28 shrink-0 sm:size-32 xl:size-28">
           <AnimatePresence initial={false}>
             <motion.div key={meal.recipeId} variants={plateRoll} initial="enter" animate="rest" exit="leave" className="absolute inset-0">
-              <Plate recipeId={meal.recipeId} drop delay={0.12 + order * 0.08} className="w-full" />
+              <Plate recipeId={meal.recipeId} layers={layers} drop delay={0.12 + order * 0.08} className="w-full" />
             </motion.div>
           </AnimatePresence>
         </div>
-        <motion.div key={meal.recipeId} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="min-w-0 flex-1 py-1 pr-1">
+        <div className="min-w-0 flex-1 py-1 pr-1">
+          {/* Seul le texte réapparaît : « Remplacer » reste en place et garde le focus. */}
+          <motion.div key={meal.recipeId} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
           <p className={`flex items-center gap-1.5 text-sm font-semibold ${text}`}>
             <Icon size={16} strokeWidth={2.5} aria-hidden="true" />
             {slotOf(meal.slot).name}
@@ -64,6 +66,7 @@ function MealCard({ id, meal, kitchen, isCoach, showMacros, notice, order, onOpe
               <strong>{formatInteger(macros.kcal)} kcal</strong>, {formatInteger(macros.protein)} g de protéines
             </p>
           )}
+          </motion.div>
           <div className="mt-2 flex items-center justify-between">
             <span className="flex items-center gap-1.5">
               <Price cents={cents} />
@@ -85,9 +88,9 @@ function MealCard({ id, meal, kitchen, isCoach, showMacros, notice, order, onOpe
               </motion.span>
             </motion.button>
           </div>
-        </motion.div>
+        </div>
       </div>
-      <p role="status" className={notice?.refused ? 'px-4 pb-3 text-sm text-alerte' : 'sr-only'}>
+      <p role="status" className={notice?.warning ? 'px-4 pb-3 text-sm text-alerte' : 'sr-only'}>
         {notice?.text}
       </p>
     </motion.li>
@@ -157,6 +160,7 @@ export default function Menu({ plan, kitchen, day, setDay, showMacros, onShowMac
   // Un glissement ne doit pas aussi ouvrir la recette sous le doigt.
   const swiped = useRef(false)
   const [way, setWay] = useState(1)
+  const still = useReducedMotionConfig()
 
   const go = (next) => {
     if (next < 0 || next >= plan.days || next === day) return
@@ -168,8 +172,8 @@ export default function Menu({ plan, kitchen, day, setDay, showMacros, onShowMac
     // Centre le jour choisi dans la bande, sans faire défiler la page.
     const strip = stripRef.current
     const pill = strip.children[day]
-    strip.scrollTo({ left: pill.offsetLeft - (strip.clientWidth - pill.clientWidth) / 2, behavior: 'smooth' })
-  }, [day])
+    strip.scrollTo({ left: pill.offsetLeft - (strip.clientWidth - pill.clientWidth) / 2, behavior: still ? 'auto' : 'smooth' })
+  }, [day, still])
 
   const today = plan.meals.map((meal, index) => ({ meal, index })).filter(({ meal }) => meal.day === day)
 
