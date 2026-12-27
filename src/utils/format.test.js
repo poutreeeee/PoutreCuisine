@@ -26,9 +26,9 @@ describe('format', () => {
 
   it('produit une liste texte groupée par rayon', () => {
     const { items, total } = buildCart(['toast_avocat_oeuf'], 'lidl')
-    expect(plain(shoppingListText({ items, total, storeId: 'lidl', meals: 1 }))).toBe(
+    expect(plain(shoppingListText({ items, total, storeId: 'lidl', meals: 1, people: 1 }))).toBe(
       [
-        'Liste de courses Lidl (1 repas)',
+        'Liste de courses Lidl (1 repas pour 1 personne)',
         '',
         'FRUITS & LÉGUMES',
         '- Avocat : 1 × pièce, 0,95 €',

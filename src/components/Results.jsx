@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { storeName } from '../data/options.js'
 import { usePersistentState } from '../hooks/usePersistentState.js'
+import { plural } from '../utils/format.js'
 import { recipeById, summarize } from '../utils/planner.js'
 import RecipeCard from './RecipeCard.jsx'
 import ShoppingList from './ShoppingList.jsx'
@@ -14,7 +15,7 @@ const REFUSALS = {
 
 export default function Results({ plan, checked, setChecked, onReplace, onBack }) {
   const [tab, setTab] = usePersistentState('tab', 'meals', (t) => t === 'meals' || t === 'list')
-  const summary = useMemo(() => summarize(plan.recipeIds, plan.storeId), [plan.recipeIds, plan.storeId])
+  const summary = useMemo(() => summarize(plan.recipeIds, plan.storeId, plan.people), [plan])
   const meals = plan.recipeIds.length
 
   // Dernier remplacement demandé : { index, text, refused }
@@ -47,8 +48,8 @@ export default function Results({ plan, checked, setChecked, onReplace, onBack }
           <ArrowLeft size={20} aria-hidden="true" />
           Modifier
         </button>
-        <h1 className="px-2 font-display font-bold">
-          {meals} repas chez {storeName(plan.storeId)}
+        <h1 className="px-2 text-right font-display font-bold text-balance">
+          {meals} repas pour {plural(plan.people, 'personne')} chez {storeName(plan.storeId)}
         </h1>
       </header>
 
@@ -83,6 +84,7 @@ export default function Results({ plan, checked, setChecked, onReplace, onBack }
                 key={index}
                 recipe={recipeById.get(id)}
                 storeId={plan.storeId}
+                people={plan.people}
                 notice={notice?.index === index ? notice : null}
                 onReplace={() => replace(index)}
               />
@@ -93,6 +95,7 @@ export default function Results({ plan, checked, setChecked, onReplace, onBack }
             summary={summary}
             storeId={plan.storeId}
             meals={meals}
+            people={plan.people}
             isChecked={isChecked}
             onToggle={(item) =>
               setChecked(({ [item.ingredient.id]: _, ...rest }) =>

@@ -1,10 +1,10 @@
 import { TriangleAlert } from 'lucide-react'
 import { storeName } from '../data/options.js'
-import { formatEuros } from '../utils/format.js'
+import { formatEuros, plural } from '../utils/format.js'
 import Price from './Price.jsx'
 
 export default function Summary({ summary, plan }) {
-  const { total, perMeal, savings } = summary
+  const { total, perMeal, perPortion, savings } = summary
   const budget = Math.round(plan.budget * 100)
   const over = total > budget
   const percent = Math.round((total / budget) * 100)
@@ -20,8 +20,8 @@ export default function Summary({ summary, plan }) {
               'Les prix ont été mis à jour et ce plan dépasse maintenant ton budget. Génère un nouveau plan.'
             ) : (
               <>
-                <strong>{formatEuros(budget)} ne suffisent pas.</strong> Pour {plan.recipeIds.length} repas chez{' '}
-                {storeName(plan.storeId)}, il faut au moins {formatEuros(plan.minCost)}.{' '}
+                <strong>{formatEuros(budget)} ne suffisent pas.</strong> Pour {plan.recipeIds.length} repas de{' '}
+                {plural(plan.people, 'personne')} chez {storeName(plan.storeId)}, il faut au moins {formatEuros(plan.minCost)}.{' '}
                 {total === plan.minCost ? 'Voici le panier le moins cher.' : 'Ton panier actuel dépasse ce minimum.'}
               </>
             )}
@@ -60,6 +60,7 @@ export default function Summary({ summary, plan }) {
           <div>
             <dt className="text-sm text-doux">Coût moyen par repas</dt>
             <dd className="font-display text-xl font-bold tabular-nums">{formatEuros(perMeal)}</dd>
+            {plan.people > 1 && <dd className="text-sm text-doux">soit {formatEuros(perPortion)} par personne</dd>}
           </div>
           <div>
             <dt className="text-sm text-doux">Économie estimée</dt>

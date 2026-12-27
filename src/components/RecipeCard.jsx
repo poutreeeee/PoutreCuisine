@@ -1,12 +1,12 @@
 import { ChevronDown, Clock, RefreshCw } from 'lucide-react'
 import { FILTERS } from '../data/options.js'
-import { formatQty } from '../utils/format.js'
+import { formatQty, plural } from '../utils/format.js'
 import { ingredientById, portionCost } from '../utils/planner.js'
 import Price from './Price.jsx'
 
 const SHORT_TAGS = { proteine: 'Protéines', vegetarien: 'Végétarien', rapide: 'Rapide' }
 
-export default function RecipeCard({ recipe, storeId, notice, onReplace }) {
+export default function RecipeCard({ recipe, storeId, people, notice, onReplace }) {
   // Les blocs portent l'id de la recette en clé pour repartir de zéro à chaque remplacement ;
   // le bouton n'en a pas, il garde donc le focus.
   return (
@@ -36,13 +36,14 @@ export default function RecipeCard({ recipe, storeId, notice, onReplace }) {
             Voir la recette
             <ChevronDown size={18} aria-hidden="true" className="transition-transform group-open:rotate-180 motion-reduce:transition-none" />
           </summary>
-          <ul className="mt-2 border-t border-trait pt-3 text-[0.95rem]">
+          <p className="mt-2 border-t border-trait pt-3 font-semibold">Pour {plural(people, 'personne')}</p>
+          <ul className="mt-1 text-[0.95rem]">
             {recipe.ingredients.map(({ id, qty }) => {
               const { name, unit } = ingredientById.get(id)
               return (
                 <li key={id} className="flex justify-between gap-3 py-0.5">
                   <span>{name}</span>
-                  <span className="shrink-0 tabular-nums text-doux">{formatQty(qty, unit)}</span>
+                  <span className="shrink-0 tabular-nums text-doux">{formatQty(qty * people, unit)}</span>
                 </li>
               )
             })}

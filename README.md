@@ -13,7 +13,7 @@ npm run build    # version de production dans dist/
 
 ## Comment le budget est calculé
 
-- Un repas correspond à une portion.
+- Les recettes sont écrites pour une portion, puis multipliées par le nombre de personnes.
 - Les quantités sont additionnées entre toutes les recettes, **puis** arrondies au conditionnement vendu : trois recettes à 100 g de pâtes demandent un seul paquet de 500 g.
 - Le budget porte sur ce panier réel, paquets entiers compris. Le sel et le poivre ne sont pas comptés.
 - « Économie estimée » : différence avec le prix des mêmes repas si on faisait les courses recette par recette.

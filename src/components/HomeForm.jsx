@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { ArrowRight, ChefHat } from 'lucide-react'
-import { BUDGET, FILTERS, MEALS, STORES, storeName } from '../data/options.js'
+import { ArrowRight, ChefHat, Minus, Plus } from 'lucide-react'
+import { BUDGET, FILTERS, MEALS, PEOPLE, STORES, storeName } from '../data/options.js'
 import { plural } from '../utils/format.js'
 import { filterRecipes } from '../utils/planner.js'
 
@@ -16,6 +16,20 @@ function Field({ title, aside, children }) {
       </legend>
       {children}
     </fieldset>
+  )
+}
+
+function StepButton({ label, icon: Icon, atLimit, onClick }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-disabled={atLimit}
+      onClick={atLimit ? undefined : onClick}
+      className={`flex size-12 items-center justify-center rounded-lg ${atLimit ? 'text-doux/40' : 'bg-basilic-clair text-basilic'}`}
+    >
+      <Icon size={22} strokeWidth={2.5} aria-hidden="true" />
+    </button>
   )
 }
 
@@ -70,7 +84,7 @@ export default function HomeForm({ prefs, setPrefs, plan, onGenerate, onResume }
           className="mt-5 flex min-h-12 items-center justify-between gap-3 rounded-xl bg-basilic-clair px-4 py-2.5 text-left font-medium text-basilic"
         >
           <span>
-            Reprendre mon plan : {plural(plan.recipeIds.length, 'repas')} chez {storeName(plan.storeId)}
+            Reprendre mon plan : {plan.recipeIds.length} repas pour {plural(plan.people, 'personne')} chez {storeName(plan.storeId)}
           </span>
           <ArrowRight size={20} className="shrink-0" aria-hidden="true" />
         </button>
@@ -133,7 +147,7 @@ export default function HomeForm({ prefs, setPrefs, plan, onGenerate, onResume }
           </div>
         </Field>
 
-        <Field title="Nombre de repas" aside="1 repas = 1 portion">
+        <Field title="Nombre de repas">
           <div className="grid grid-cols-7 gap-1.5">
             {mealNumbers.map((n) => (
               <label key={n} className="relative">
@@ -154,6 +168,24 @@ export default function HomeForm({ prefs, setPrefs, plan, onGenerate, onResume }
                 </span>
               </label>
             ))}
+          </div>
+        </Field>
+
+        <Field title="Personnes par repas">
+          <div className="flex items-center justify-between rounded-xl bg-white p-1.5">
+            <StepButton
+              label="Une personne de moins"
+              icon={Minus}
+              atLimit={prefs.people <= PEOPLE.min}
+              onClick={() => update({ people: prefs.people - 1 })}
+            />
+            <output className="font-display text-xl font-bold tabular-nums">{plural(prefs.people, 'personne')}</output>
+            <StepButton
+              label="Une personne de plus"
+              icon={Plus}
+              atLimit={prefs.people >= PEOPLE.max}
+              onClick={() => update({ people: prefs.people + 1 })}
+            />
           </div>
         </Field>
 

@@ -4,6 +4,7 @@ import { AISLES } from '../data/options.js'
 
 // Tous les montants sont manipulés en centimes (entiers) pour comparer
 // le panier au budget sans erreur d'arrondi.
+// Les recettes sont écrites pour une portion : `people` multiplie les quantités.
 
 export const ingredientById = new Map(ingredients.map((i) => [i.id, i]))
 export const recipeById = new Map(recipes.map((r) => [r.id, r]))
@@ -12,7 +13,7 @@ const SEARCH_TRIES = 40
 const PLANS_COMPARED = 6
 // Garde-fou si la base de recettes grandit beaucoup : la recherche exacte
 // s'arrête là et on garde le meilleur panier trouvé.
-const MAX_STEPS = 3_000_000
+const MAX_STEPS = 200_000
 
 const toCents = (euros) => Math.round(euros * 100)
 
@@ -27,11 +28,11 @@ export function filterRecipes(filters = []) {
 const maxRepeats = (poolSize, meals) => Math.ceil(meals / poolSize)
 
 /** Panier réel : quantités cumulées entre recettes, puis arrondies au conditionnement. */
-export function buildCart(recipeIds, storeId) {
+export function buildCart(recipeIds, storeId, people = 1) {
   const needs = new Map()
   for (const id of recipeIds) {
     for (const { id: ingredientId, qty } of recipeById.get(id).ingredients) {
-      needs.set(ingredientId, (needs.get(ingredientId) ?? 0) + qty)
+      needs.set(ingredientId, (needs.get(ingredientId) ?? 0) + qty * people)
     }
   }
   const items = [...needs].map(([id, qty]) => {
@@ -42,7 +43,7 @@ export function buildCart(recipeIds, storeId) {
   return { items, total: items.reduce((sum, i) => sum + i.cost, 0) }
 }
 
-export const cartCost = (recipeIds, storeId) => buildCart(recipeIds, storeId).total
+export const cartCost = (recipeIds, storeId, people = 1) => buildCart(recipeIds, storeId, people).total
 
 /** Prix de la quantité réellement consommée dans une portion. */
 export function portionCost(recipe, storeId) {
@@ -62,13 +63,14 @@ export function groupByAisle(items) {
   })).filter((group) => group.items.length > 0)
 }
 
-export function summarize(recipeIds, storeId) {
-  const { items, total } = buildCart(recipeIds, storeId)
-  const separate = recipeIds.reduce((sum, id) => sum + cartCost([id], storeId), 0)
+export function summarize(recipeIds, storeId, people = 1) {
+  const { items, total } = buildCart(recipeIds, storeId, people)
+  const separate = recipeIds.reduce((sum, id) => sum + cartCost([id], storeId, people), 0)
   return {
     items,
     total,
     perMeal: Math.round(total / recipeIds.length),
+    perPortion: Math.round(total / recipeIds.length / people),
     // Ce que coûteraient les mêmes repas si on faisait les courses recette par recette.
     savings: separate - total,
   }
@@ -92,26 +94,28 @@ const recipeLines = new Map(
 )
 
 /** Panier modifiable recette par recette, pour tester des milliers d'échanges rapidement. */
-function createBasket(storeId) {
+function createBasket(storeId, people) {
   const prices = ingredients.map((i) => toCents(i.prices[storeId]))
   const needs = new Float64Array(ingredients.length)
   const lineCost = (i, qty) => packsNeeded(qty, packSizes[i]) * prices[i]
   const change = (recipeId, sign) => {
     for (const { i, qty } of recipeLines.get(recipeId)) {
       const before = needs[i]
-      needs[i] = before + sign * qty
+      needs[i] = before + sign * qty * people
       basket.total += lineCost(i, needs[i]) - lineCost(i, before)
     }
   }
   const basket = {
     total: 0,
+    needs,
+    prices,
     add: (recipeId) => change(recipeId, 1),
     remove: (recipeId) => change(recipeId, -1),
     /** Total si on ajoutait cette recette, sans l'ajouter. */
     totalWith: (recipeId) =>
       recipeLines
         .get(recipeId)
-        .reduce((sum, { i, qty }) => sum + lineCost(i, needs[i] + qty) - lineCost(i, needs[i]), basket.total),
+        .reduce((sum, { i, qty }) => sum + lineCost(i, needs[i] + qty * people) - lineCost(i, needs[i]), basket.total),
   }
   return basket
 }
@@ -144,10 +148,10 @@ function applySwap(ids, basket, { index, candidate }) {
  * Bon panier de départ : on part de chaque recette possible, on complète avec
  * la moins coûteuse à ajouter, puis on échange tant que le total baisse.
  */
-function findCheap(poolIds, meals, storeId, repeats) {
+function findCheap(poolIds, meals, storeId, people, repeats) {
   let best = null
   for (const seed of poolIds) {
-    const basket = createBasket(storeId)
+    const basket = createBasket(storeId, people)
     const ids = [seed]
     basket.add(seed)
     while (ids.length < meals) {
@@ -171,33 +175,75 @@ function findCheap(poolIds, meals, storeId, repeats) {
 }
 
 /**
- * Panier le moins cher possible. Ajouter une recette ne fait jamais baisser le
- * total : on explore toutes les combinaisons en abandonnant une piste dès
- * qu'elle atteint le meilleur prix connu. C'est la partie lente : si un panier
- * à `enough` centimes ou moins suffit, on rend le premier trouvé.
+ * Surcoût minimal d'une recette ajoutée au panier, quelles que soient les
+ * recettes ajoutées en même temps :
+ * - ingrédient déjà au panier : seulement ce qui dépasse le reste du paquet entamé ;
+ * - nouvel ingrédient : le prix de la quantité utilisée ou, si toutes les recettes
+ *   réunies ne finissent pas un paquet, sa part du prix de ce paquet.
  */
-export function findCheapest(poolIds, meals, storeId, enough = 0) {
+function createMinExtra(basket, poolIds, repeats, people) {
+  const poolQty = new Float64Array(ingredients.length)
+  for (const id of poolIds) {
+    for (const { i, qty } of recipeLines.get(id)) poolQty[i] += qty * people * repeats
+  }
+  const spread = packSizes.map((size, i) => (poolQty[i] > 0 ? Math.max(1, size / poolQty[i]) : 1))
+  return (recipeId) => {
+    let extra = 0
+    for (const { i, qty } of recipeLines.get(recipeId)) {
+      const unitPrice = basket.prices[i] / packSizes[i]
+      const need = basket.needs[i]
+      if (need > 1e-9) {
+        const paid = packsNeeded(need, packSizes[i]) * basket.prices[i]
+        extra += Math.max(0, (need + qty * people) * unitPrice - paid)
+      } else {
+        extra += qty * people * unitPrice * spread[i]
+      }
+    }
+    return extra
+  }
+}
+
+/**
+ * Panier le moins cher possible : on explore toutes les combinaisons en
+ * abandonnant une piste dès que son total, plus le surcoût minimal des repas
+ * restants, ne peut plus battre le meilleur prix connu. C'est la partie lente :
+ * si un panier à `enough` centimes ou moins suffit, on rend le premier trouvé.
+ */
+export function findCheapest(poolIds, meals, storeId, people = 1, enough = 0) {
   const repeats = maxRepeats(poolIds.length, meals)
-  let best = findCheap(poolIds, meals, storeId, repeats)
+  let best = findCheap(poolIds, meals, storeId, people, repeats)
   if (best.total <= enough) return best
 
   const order = poolIds
-    .map((id) => ({ id, cost: cartCost([id], storeId) }))
+    .map((id) => ({ id, cost: cartCost([id], storeId, people) }))
     .sort((a, b) => a.cost - b.cost)
     .map((r) => r.id)
-  const basket = createBasket(storeId)
+  const basket = createBasket(storeId, people)
+  const minExtra = createMinExtra(basket, poolIds, repeats, people)
   const ids = []
   let steps = 0
 
   const explore = (from, timesUsed) => {
-    if (basket.total >= best.total || best.total <= enough || ++steps > MAX_STEPS) return
-    if (ids.length === meals) {
-      best = { recipeIds: [...ids], total: basket.total }
+    if (best.total <= enough || ++steps > MAX_STEPS) return
+    const left = meals - ids.length
+    if (left === 0) {
+      if (basket.total < best.total) best = { recipeIds: [...ids], total: basket.total }
       return
     }
+    const extras = []
+    for (let r = from; r < order.length; r++) {
+      const copies = r === from ? repeats - timesUsed : repeats
+      const extra = minExtra(order[r])
+      for (let c = 0; c < copies; c++) extras.push(extra)
+    }
+    if (extras.length < left) return
+    extras.sort((a, b) => a - b)
+    const bound = extras.slice(0, left).reduce((sum, extra) => sum + extra, basket.total)
+    // Les totaux sont des centimes entiers : il faut gagner au moins 1 centime.
+    if (bound > best.total - 1 + 1e-6) return
+
     for (let r = from; r < order.length; r++) {
       const used = r === from ? timesUsed : 0
-      if ((order.length - r) * repeats - used < meals - ids.length) return
       if (used >= repeats) continue
       ids.push(order[r])
       basket.add(order[r])
@@ -211,13 +257,13 @@ export function findCheapest(poolIds, meals, storeId, enough = 0) {
 }
 
 /** Tirage au hasard, ramené sous le budget par échanges successifs. Null si c'est un échec. */
-function randomPlanWithin(budget, poolIds, meals, storeId, random) {
+function randomPlanWithin(budget, poolIds, meals, storeId, people, random) {
   const repeats = maxRepeats(poolIds.length, meals)
   const ids = []
   while (ids.length < meals) {
     ids.push(...shuffle(poolIds, random).slice(0, meals - ids.length))
   }
-  const basket = createBasket(storeId)
+  const basket = createBasket(storeId, people)
   ids.forEach(basket.add)
   while (basket.total > budget) {
     const swaps = cheaperSwaps(ids, basket, poolIds, repeats)
@@ -233,12 +279,12 @@ function randomPlanWithin(budget, poolIds, meals, storeId, random) {
  * status : 'ok' (budget respecté) | 'over' (impossible : panier le moins cher, minCost centimes)
  *          | 'empty' (aucune recette)
  */
-export function generatePlan({ budget, storeId, meals, filters = [], random = Math.random }) {
+export function generatePlan({ budget, storeId, meals, people = 1, filters = [], random = Math.random }) {
   const poolIds = filterRecipes(filters).map((r) => r.id)
   if (poolIds.length === 0) return { status: 'empty', recipeIds: [] }
 
   const budgetCents = toCents(budget)
-  const cheapest = findCheapest(poolIds, meals, storeId, budgetCents)
+  const cheapest = findCheapest(poolIds, meals, storeId, people, budgetCents)
   if (cheapest.total > budgetCents) {
     return { status: 'over', recipeIds: cheapest.recipeIds, minCost: cheapest.total }
   }
@@ -248,10 +294,10 @@ export function generatePlan({ budget, storeId, meals, filters = [], random = Ma
   let best = null
   let found = 0
   for (let i = 0; i < SEARCH_TRIES && found < PLANS_COMPARED; i++) {
-    const plan = randomPlanWithin(budgetCents, poolIds, meals, storeId, random)
+    const plan = randomPlanWithin(budgetCents, poolIds, meals, storeId, people, random)
     if (!plan) continue
     found++
-    const { savings, total } = summarize(plan.recipeIds, storeId)
+    const { savings, total } = summarize(plan.recipeIds, storeId, people)
     const sharing = savings / (savings + total)
     if (!best || sharing > best.sharing) best = { recipeIds: plan.recipeIds, sharing }
   }
@@ -263,7 +309,16 @@ export function generatePlan({ budget, storeId, meals, filters = [], random = Ma
  * status : 'ok' | 'over' (le plan dépassait déjà le budget : alternative la moins chère)
  *          | 'none' (rien ne tient dans le budget) | 'exhausted' (toutes les recettes du filtre servent déjà)
  */
-export function replaceMeal({ recipeIds, index, budget, storeId, filters = [], rejected = [], random = Math.random }) {
+export function replaceMeal({
+  recipeIds,
+  index,
+  budget,
+  storeId,
+  people = 1,
+  filters = [],
+  rejected = [],
+  random = Math.random,
+}) {
   const budgetCents = toCents(budget)
   const others = recipeIds.filter((_, i) => i !== index)
   const poolIds = filterRecipes(filters).map((r) => r.id)
@@ -278,7 +333,7 @@ export function replaceMeal({ recipeIds, index, budget, storeId, filters = [], r
   const tiers = unused.length > 0 ? [fresh, unused] : [candidates]
 
   const withRecipe = (id) => recipeIds.map((current, i) => (i === index ? id : current))
-  const costed = tiers.map((ids) => ids.map((id) => ({ id, total: cartCost(withRecipe(id), storeId) })))
+  const costed = tiers.map((ids) => ids.map((id) => ({ id, total: cartCost(withRecipe(id), storeId, people) })))
 
   const oldestRejection = (list) =>
     list.reduce((a, b) => (rejected.lastIndexOf(b.id) < rejected.lastIndexOf(a.id) ? b : a))
@@ -290,7 +345,7 @@ export function replaceMeal({ recipeIds, index, budget, storeId, filters = [], r
     return { status: 'ok', recipeIds: withRecipe(choice.id) }
   }
 
-  if (cartCost(recipeIds, storeId) > budgetCents) {
+  if (cartCost(recipeIds, storeId, people) > budgetCents) {
     const tier = costed.find((t) => t.length > 0)
     if (tier) {
       const cheapest = tier.reduce((a, b) => (b.total < a.total ? b : a))

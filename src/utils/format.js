@@ -31,7 +31,7 @@ export function formatQty(qty, unit) {
   return `${formatCount(qty)}${NBSP}${unit}${qty >= 2 ? 's' : ''}`
 }
 
-export function shoppingListText({ items, total, storeId, meals }) {
+export function shoppingListText({ items, total, storeId, meals, people }) {
   const sections = groupByAisle(items).map(({ aisle, items: aisleItems }) => {
     const lines = aisleItems.map(
       ({ ingredient, packs, cost }) => `- ${ingredient.name} : ${packs} × ${ingredient.pack.label}, ${formatEuros(cost)}`,
@@ -39,7 +39,7 @@ export function shoppingListText({ items, total, storeId, meals }) {
     return [aisle.toUpperCase(), ...lines].join('\n')
   })
   return [
-    `Liste de courses ${storeName(storeId)} (${meals} repas)`,
+    `Liste de courses ${storeName(storeId)} (${meals} repas pour ${plural(people, 'personne')})`,
     ...sections,
     `Total estimé : ${formatEuros(total)}`,
   ].join('\n\n')

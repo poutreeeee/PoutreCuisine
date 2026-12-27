@@ -14,8 +14,8 @@ export const FILTERS = [
 // Ordre du parcours en magasin : les surgelés en dernier.
 export const AISLES = ['Fruits & Légumes', 'Épicerie', 'Conserves', 'Frais', 'Surgelés']
 
-export const BUDGET = { min: 5, sliderMax: 150, max: 500 }
+export const BUDGET = { min: 5, sliderMax: 200, max: 999 }
 export const MEALS = { min: 1, max: 14 }
+export const PEOPLE = { min: 1, max: 10 }
 
 export const storeName = (id) => STORES.find((s) => s.id === id)?.name ?? id
-export const filterName = (id) => FILTERS.find((f) => f.id === id)?.name ?? id

@@ -102,6 +102,19 @@ describe('panier', () => {
     expect(s.savings).toBeGreaterThan(0)
   })
 
+  it('multiplie les quantités par le nombre de personnes avant d’arrondir aux paquets', () => {
+    // 4 × 100 g = un paquet de 500 g ; 6 × 100 g = deux paquets.
+    const spaghetti = (people) =>
+      buildCart(['spaghetti_bolognaise'], 'lidl', people).items.find((i) => i.ingredient.id === 'spaghetti')
+    expect(spaghetti(4)).toMatchObject({ qty: 400, packs: 1 })
+    expect(spaghetti(6)).toMatchObject({ qty: 600, packs: 2 })
+
+    const s = summarize(['spaghetti_bolognaise', 'chili_sin_carne'], 'lidl', 4)
+    expect(s.total).toBe(cartCost(['spaghetti_bolognaise', 'chili_sin_carne'], 'lidl', 4))
+    expect(s.perMeal).toBe(Math.round(s.total / 2))
+    expect(s.perPortion).toBe(Math.round(s.total / 8))
+  })
+
   it('garde tous les articles une fois groupés par rayon', () => {
     const { items } = buildCart(recipes.map((r) => r.id), 'auchan')
     expect(groupByAisle(items).flatMap((g) => g.items)).toHaveLength(ingredients.length)
@@ -117,11 +130,11 @@ describe('panier', () => {
 
 describe('findCheapest', () => {
   // Énumération naïve de toutes les combinaisons, sans élagage.
-  function bruteForce(poolIds, meals, storeId, repeats) {
+  function bruteForce(poolIds, meals, storeId, repeats, people = 1) {
     let min = Infinity
     const go = (from, ids) => {
       if (ids.length === meals) {
-        min = Math.min(min, cartCost(ids, storeId))
+        min = Math.min(min, cartCost(ids, storeId, people))
         return
       }
       for (let r = from; r < poolIds.length; r++) {
@@ -138,11 +151,13 @@ describe('findCheapest', () => {
     for (const { id: storeId } of STORES) {
       for (const meals of [1, 2, 3]) {
         expect(findCheapest(all, meals, storeId).total).toBe(bruteForce(all, meals, storeId, 1))
+        expect(findCheapest(all, meals, storeId, 4).total).toBe(bruteForce(all, meals, storeId, 1, 4))
       }
       for (const meals of [4, 7, 14]) {
         const repeats = Math.ceil(meals / trio.length)
         const { recipeIds, total } = findCheapest(trio, meals, storeId)
         expect(total).toBe(bruteForce(trio, meals, storeId, repeats))
+        expect(findCheapest(trio, meals, storeId, 3).total).toBe(bruteForce(trio, meals, storeId, repeats, 3))
         expect(cartCost(recipeIds, storeId)).toBe(total)
       }
     }
@@ -189,6 +204,25 @@ describe('generatePlan', () => {
               expect(total).toBe(plan.minCost)
             }
           }
+      }
+    }
+  })
+
+  it('respecte aussi le budget pour plusieurs personnes, remplacements compris', () => {
+    for (const people of [2, 4, 10]) {
+      for (const budget of [30, 90, 300]) {
+        const random = seeded(people * budget)
+        const request = { budget, storeId: 'carrefour', people, filters: [] }
+        const plan = generatePlan({ ...request, meals: 5, random })
+        const total = cartCost(plan.recipeIds, 'carrefour', people)
+        if (plan.status === 'over') {
+          expect(total).toBe(plan.minCost)
+          expect(total).toBeGreaterThan(budget * 100)
+          continue
+        }
+        expect(total).toBeLessThanOrEqual(budget * 100)
+        const next = replaceMeal({ ...request, recipeIds: plan.recipeIds, index: 1, random })
+        expect(cartCost(next.recipeIds, 'carrefour', people)).toBeLessThanOrEqual(budget * 100)
       }
     }
   })

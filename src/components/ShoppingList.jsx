@@ -29,7 +29,7 @@ function Item({ item, checked, onToggle }) {
   )
 }
 
-export default function ShoppingList({ summary, storeId, meals, isChecked, onToggle }) {
+export default function ShoppingList({ summary, storeId, meals, people, isChecked, onToggle }) {
   const { items, total } = summary
   const [copyState, setCopyState] = useState('idle')
 
@@ -40,7 +40,7 @@ export default function ShoppingList({ summary, storeId, meals, isChecked, onTog
   }, [copyState])
 
   const copy = async () => {
-    const done = await copyText(shoppingListText({ items, total, storeId, meals }))
+    const done = await copyText(shoppingListText({ items, total, storeId, meals, people }))
     setCopyState(done ? 'done' : 'failed')
   }
 
